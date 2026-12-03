@@ -1,0 +1,238 @@
+"""Génère docs/KOINEO_Presentation.pptx (16:9) — python-pptx."""
+from pptx import Presentation
+from pptx.util import Inches, Pt, Emu
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from PIL import Image
+
+NUIT, NUIT9 = RGBColor(0x18, 0x2B, 0x45), RGBColor(0x0E, 0x1A, 0x2B)
+WINE, GOLD, IVORY, WHITE, MUTED = RGBColor(0x76, 0x2F, 0x43), RGBColor(0xC7, 0xA6, 0x6A), RGBColor(0xF5, 0xF3, 0xEF), RGBColor(255, 255, 255), RGBColor(0x6B, 0x7C, 0x93)
+FONT = "Helvetica Neue"
+W, H = Inches(13.333), Inches(7.5)
+prs = Presentation(); prs.slide_width, prs.slide_height = W, H
+BLANK = prs.slide_layouts[6]
+IMG, SCR, AS = "public/img/", "docs/screens/", "docs/assets/"
+
+
+def bg(s, color):
+    f = s.background.fill; f.solid(); f.fore_color.rgb = color
+
+
+def rect(s, x, y, w, h, color, shape=MSO_SHAPE.RECTANGLE, alpha=None, radius=None):
+    r = s.shapes.add_shape(shape, x, y, w, h)
+    r.fill.solid(); r.fill.fore_color.rgb = color; r.line.fill.background(); r.shadow.inherit = False
+    if radius is not None and shape == MSO_SHAPE.ROUNDED_RECTANGLE: r.adjustments[0] = radius
+    if alpha is not None:
+        from pptx.oxml.ns import qn
+        sf = r.fill._xPr.find(qn("a:solidFill"))[0]
+        a = sf.makeelement(qn("a:alpha"), {"val": str(int(alpha * 100000))}); sf.append(a)
+    return r
+
+
+def text(s, x, y, w, h, t, size=16, color=NUIT, bold=False, align=PP_ALIGN.LEFT, spacing=None, anchor=MSO_ANCHOR.TOP, line=1.1):
+    tb = s.shapes.add_textbox(x, y, w, h); tf = tb.text_frame; tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0; tf.vertical_anchor = anchor
+    parts = t if isinstance(t, list) else [t]
+    for i, para in enumerate(parts):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.alignment = align; p.line_spacing = line
+        runs = para if isinstance(para, list) else [(para, color)]
+        for rt, rc in runs:
+            r = p.add_run(); r.text = rt; f = r.font; f.size = Pt(size); f.bold = bold; f.color.rgb = rc; f.name = FONT
+            if spacing is not None:
+                r._r.get_or_add_rPr().set("spc", str(spacing))
+    return tb
+
+
+def eyebrow(s, x, y, t, color=WINE):
+    text(s, x, y, Inches(8), Inches(0.3), t.upper(), 11, color, True, spacing=300)
+
+
+def pic_cover(s, path, x, y, w, h):
+    """Image recadrée pour remplir exactement le cadre (object-fit: cover)."""
+    im = Image.open(path); iw, ih = im.size; tr = w / h; ir = iw / ih
+    p = s.shapes.add_picture(path, x, y, w, h)
+    if ir > tr:
+        c = (1 - tr / ir) / 2; p.crop_left = p.crop_right = c
+    else:
+        c = (1 - ir / tr) / 2; p.crop_top = p.crop_bottom = c
+    return p
+
+
+def footer(s, n, dark=False):
+    c = RGBColor(0x8A, 0x99, 0xAD) if not dark else RGBColor(0x7F, 0x93, 0xB0)
+    text(s, Inches(0.7), Inches(7.0), Inches(6), Inches(0.3), "KOINÉO  ·  L'écosystème qui nous connecte", 9, c, spacing=100)
+    text(s, Inches(11.6), Inches(7.0), Inches(1), Inches(0.3), f"{n:02d}", 9, c, True, PP_ALIGN.RIGHT)
+
+
+def bullets(s, x, y, w, items, size=15, color=NUIT, dot=WINE, gap=0.42):
+    for i, it in enumerate(items):
+        rect(s, x, y + Inches(gap * i + 0.09), Inches(0.08), Inches(0.08), dot, MSO_SHAPE.OVAL)
+        text(s, x + Inches(0.25), y + Inches(gap * i), w, Inches(0.4), it, size, color)
+
+
+def logo_tile(s, x, y, size=0.6):
+    rect(s, x, y, Inches(size), Inches(size), IVORY, MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.22)
+    pad = size * 0.16
+    s.shapes.add_picture(AS + "logo.png", x + Inches(pad), y + Inches(pad * 1.1), Inches(size - 2 * pad))
+
+
+n = 0
+def new(color=IVORY):
+    global n; n += 1; s = prs.slides.add_slide(BLANK); bg(s, color); return s
+
+# 1 — Couverture
+s = new(NUIT9)
+pic_cover(s, IMG + "hero-worship.jpg", 0, 0, W, H)
+rect(s, 0, 0, W, H, NUIT9, alpha=0.62)
+logo_tile(s, Inches(0.8), Inches(0.7)); text(s, Inches(1.6), Inches(0.82), Inches(4), Inches(0.4), "KOINÉO", 20, WHITE, True, spacing=400)
+eyebrow(s, Inches(0.8), Inches(3.3), "Dossier projet · Décembre 2026", GOLD)
+text(s, Inches(0.8), Inches(3.7), Inches(11), Inches(2.4), [[("Les talents se rencontrent.", WHITE)], [("Les opportunités circulent.", GOLD)]], 54, bold=True, line=1.0)
+text(s, Inches(0.8), Inches(5.6), Inches(8), Inches(0.8), "La plateforme communautaire, professionnelle et solidaire de la communauté chrétienne francophone.", 18, RGBColor(0xDD, 0xE3, 0xEA))
+for i, c in enumerate([NUIT, WINE, GOLD, IVORY]):
+    rect(s, Inches(0.8 + i * 0.5), Inches(6.6), Inches(0.36), Inches(0.36), c, MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.25)
+
+# 2 — Concept
+s = new()
+eyebrow(s, Inches(0.8), Inches(0.8), "Le concept")
+text(s, Inches(0.8), Inches(1.2), Inches(6.2), Inches(2), "Bien plus qu'un annuaire : une infrastructure communautaire.", 32, NUIT, True, line=1.0)
+text(s, Inches(0.8), Inches(3.55), Inches(5.8), Inches(1.4), "KOINÉO réunit dans une seule application le commerce, les services, l'entrepreneuriat, l'emploi, la solidarité, la géolocalisation et la vie des églises.", 17, MUTED, line=1.25)
+bullets(s, Inches(0.8), Inches(5.0), Inches(5.6), ["Particuliers, pros, entreprises, églises, associations", "France → Belgique, Suisse → Afrique → Canada", "Gratuit pendant le lancement (accès fondateur)"], 15)
+pic_cover(s, IMG + "friends.jpg", Inches(7.4), Inches(0.6), Inches(5.3), Inches(6.3))
+footer(s, n)
+
+# 3 — Six pôles
+s = new()
+eyebrow(s, Inches(0.8), Inches(0.6), "Architecture")
+text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.9), "Six espaces, une seule application.", 34, NUIT, True)
+poles = [("Marketplace", "Acheter, vendre, proposer, louer", "cat-photo"), ("Business", "Réseau, partenariats, appels d'offres", "biz-talk"), ("Emploi", "CDI, alternance, stages, freelance", "biz-cowork"),
+         ("Solidarité", "Dons, troc, entraide, collectes", "sol-volunteer"), ("KOINÉO Map", "La communauté autour de soi", "community-sunset"), ("Églises", "Pages officielles, événements, besoins", "worship-hands")]
+for i, (t, d, p) in enumerate(poles):
+    x = Inches(0.8 + (i % 3) * 3.97); y = Inches(2.0 + (i // 3) * 2.5); w, h = Inches(3.75), Inches(2.3)
+    pic_cover(s, IMG + p + ".jpg", x, y, w, h)
+    rect(s, x, y + Inches(1.15), w, Inches(1.15), NUIT9, alpha=0.75)
+    text(s, x + Inches(0.25), y + Inches(1.3), w, Inches(0.4), f"0{i+1}  {t}", 18, WHITE, True)
+    text(s, x + Inches(0.25), y + Inches(1.75), w - Inches(0.4), Inches(0.4), d, 12.5, RGBColor(0xDD, 0xE3, 0xEA))
+footer(s, n)
+
+# 4 — Landing
+s = new(NUIT9)
+eyebrow(s, Inches(0.8), Inches(0.6), "Site public", GOLD)
+text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Une landing page qui donne envie d'entrer.", 32, WHITE, True)
+s.shapes.add_picture(SCR + "d-landing.png", Inches(1.67), Inches(1.95), Inches(10))
+footer(s, n, True)
+
+# 5 — Effets & parcours
+s = new()
+eyebrow(s, Inches(0.8), Inches(0.6), "Expérience")
+text(s, Inches(0.8), Inches(0.95), Inches(5.5), Inches(1.5), "Pensé comme une app, dès l'ouverture.", 32, NUIT, True, line=1.0)
+bullets(s, Inches(0.8), Inches(2.6), Inches(4.6), ["Logo qui s'assemble à l'ouverture", "Hero photo qui se range en carte", "Texte qui s'éclaire au défilement", "Narration « sticky » des 6 espaces", "Constellation de membres (KOINÉO Map)", "Recherche Quoi · Où · Catégorie"], 15, gap=0.5)
+for i, f in enumerate(["m-splash", "m-landing", "m-home", "m-map-profile"]):
+    x = Inches(5.7 + i * 1.85)
+    s.shapes.add_picture(SCR + f + ".png", x, Inches(1.0), Inches(1.7))
+footer(s, n)
+
+# 6 — Espace connecté
+s = new()
+eyebrow(s, Inches(0.8), Inches(0.6), "Espace connecté")
+text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Votre communauté, personnalisée.", 32, NUIT, True)
+s.shapes.add_picture(SCR + "d-home.png", Inches(0.8), Inches(1.95), Inches(7.6))
+text(s, Inches(8.8), Inches(2.1), Inches(3.8), Inches(4), [[("Accueil personnalisé", NUIT)]], 18, bold=True)
+bullets(s, Inches(8.8), Inches(2.7), Inches(3.6), ["Actions rapides", "Événements près de chez soi", "« Autour de moi »", "Recommandations", "Opportunités pro", "Actualités du réseau"], 14, gap=0.45)
+footer(s, n)
+
+# 7 — KOINÉO MAP
+s = new()
+eyebrow(s, Inches(0.8), Inches(0.6), "Fonctionnalité différenciante")
+text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "KOINÉO Map — la communauté autour de vous.", 32, NUIT, True)
+s.shapes.add_picture(SCR + "d-map.png", Inches(0.8), Inches(1.95), Inches(7.6))
+bullets(s, Inches(8.8), Inches(2.1), Inches(3.8), ["Rayons 1 · 5 · 10 · 25 · 50 · 100 km", "Filtres : membres, pros, églises, événements, emplois", "Fiche profil + message", "Invisible par défaut", "Zone approximative ~500 m", "Contact maîtrisé, RGPD art. 9"], 14, gap=0.55)
+footer(s, n)
+
+# 8 — Direction artistique
+s = new()
+eyebrow(s, Inches(0.8), Inches(0.6), "Direction artistique")
+text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Élégance, chaleur, confiance.", 32, NUIT, True)
+rect(s, Inches(0.8), Inches(2.0), Inches(4.2), Inches(4.4), WHITE, MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+s.shapes.add_picture(AS + "logo.png", Inches(1.4), Inches(2.6), Inches(3.0))
+for i, (nme, c, hx, tc) in enumerate([("Bleu nuit", NUIT, "#182B45", WHITE), ("Bordeaux", WINE, "#762F43", WHITE), ("Or doux", GOLD, "#C7A66A", NUIT), ("Ivoire", RGBColor(0xEC, 0xE8, 0xE1), "#F5F3EF", NUIT)]):
+    x = Inches(5.4 + i * 1.85)
+    rect(s, x, Inches(2.0), Inches(1.7), Inches(2.2), c, MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.1)
+    text(s, x + Inches(0.2), Inches(3.5), Inches(1.4), Inches(0.6), [[(nme, tc)], [(hx, tc)]], 12, bold=True)
+text(s, Inches(5.4), Inches(4.6), Inches(7.2), Inches(2), [[("Plus Jakarta Sans", NUIT)]], 26, bold=True)
+text(s, Inches(5.4), Inches(5.15), Inches(7.2), Inches(1.4), "Une seule famille typographique, de vraies photos de la communauté, des pictogrammes au trait monochromes. Le bordeaux pour l'action, l'or pour la confiance. Aucun dégradé décoratif.", 14, MUTED, line=1.3)
+footer(s, n)
+
+# 9 — Modèle économique
+s = new()
+eyebrow(s, Inches(0.8), Inches(0.6), "Modèle économique")
+text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Freemium — gratuit pendant le lancement.", 32, NUIT, True)
+tiers = [("Gratuit", "0 €", "pour tous", ["Profil communautaire", "Consultation & recherche", "Messagerie", "Annonces limitées"], False),
+         ("Pro", "9,90–19,90 €", "par mois", ["Profil pro enrichi", "Plus d'annonces", "Statistiques", "Visibilité améliorée"], True),
+         ("Business", "29,90–59,90 €", "par mois", ["Page entreprise", "Gestion d'équipe", "Appels d'offres & emploi", "Multi-établissements"], False)]
+for i, (t, p, u, f, hi) in enumerate(tiers):
+    x = Inches(0.8 + i * 4.0); y = Inches(2.0)
+    rect(s, x, y, Inches(3.75), Inches(4.5), NUIT if hi else WHITE, MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.06)
+    tc = WHITE if hi else NUIT
+    text(s, x + Inches(0.35), y + Inches(0.35), Inches(3), Inches(0.3), t.upper(), 11, GOLD if hi else WINE, True, spacing=200)
+    text(s, x + Inches(0.35), y + Inches(0.75), Inches(3.2), Inches(0.7), p, 28, tc, True)
+    text(s, x + Inches(0.35), y + Inches(1.35), Inches(3), Inches(0.3), u, 12, RGBColor(0xB5, 0xC0, 0xCF) if hi else MUTED)
+    bullets(s, x + Inches(0.35), y + Inches(2.0), Inches(3), f, 14, tc, GOLD if hi else WINE)
+text(s, Inches(0.8), Inches(6.6), Inches(11.5), Inches(0.4), "Autres revenus : commissions sur transactions (Stripe Connect), mise en avant d'annonces, options de visibilité, publicité sponsorisée.", 12, MUTED)
+footer(s, n)
+
+# 10 — Stack
+s = new(NUIT9)
+eyebrow(s, Inches(0.8), Inches(0.6), "Technique", GOLD)
+text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Une stack moderne, à 0 € pour démarrer.", 32, WHITE, True)
+rows = [("Frontend", "React 18 · TypeScript · Tailwind · Framer Motion", "—"), ("Hébergement", "Vercel", "0 € (Hobby)"), ("Base de données", "Supabase : PostgreSQL, Auth, Storage, Realtime", "0 € (Free)"),
+        ("Géolocalisation", "PostGIS + Leaflet, tuiles OpenStreetMap / CARTO", "0 €"), ("Sécurité", "RLS sur toutes les tables, rôles, journal admin", "inclus"), ("Paiement", "Stripe Connect (phase 2)", "à la transaction"), ("IA", "Assistant KOINÉO (phase 3)", "à l'usage")]
+for i, (a, b, c) in enumerate(rows):
+    y = Inches(2.05 + i * 0.66)
+    rect(s, Inches(0.8), y + Inches(0.58), Inches(11.7), Emu(9000), RGBColor(0x2A, 0x44, 0x68))
+    text(s, Inches(0.8), y + Inches(0.15), Inches(2.6), Inches(0.4), a, 15, GOLD, True)
+    text(s, Inches(3.5), y + Inches(0.15), Inches(6.6), Inches(0.4), b, 15, WHITE)
+    text(s, Inches(10.2), y + Inches(0.15), Inches(2.3), Inches(0.4), c, 15, RGBColor(0xB5, 0xC0, 0xCF), align=PP_ALIGN.RIGHT)
+footer(s, n, True)
+
+# 11 — Plan de dev
+s = new()
+eyebrow(s, Inches(0.8), Inches(0.6), "Plan de développement")
+text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "De la démo à l'écosystème.", 32, NUIT, True)
+phases = [("Sprint 0", "Livré", "Design system, logo animé, landing, pages publiques, authentification, 11 écrans connectés, schéma Supabase + RLS", GOLD),
+          ("Phase 1 · MVP", "8 semaines", "Auth réelle, profils, marketplace, recherche, messagerie temps réel, avis, KOINÉO Map, églises, back-office", WINE),
+          ("Phase 2 · Commercial", "10 semaines", "Paiements, commandes, réservations, devis, appels d'offres, abonnements, emploi, notifications", NUIT),
+          ("Phase 3 · Écosystème", "12 semaines", "Troc, solidarité complète, assistant IA, réseau avancé, apps iOS/Android, international", RGBColor(0x7F, 0x93, 0xB0))]
+rect(s, Inches(0.8), Inches(2.6), Inches(11.7), Inches(0.05), RGBColor(0xDE, 0xD8, 0xCE))
+for i, (t, d, c, col) in enumerate(phases):
+    x = Inches(0.8 + i * 2.95)
+    rect(s, x, Inches(2.48), Inches(0.3), Inches(0.3), col, MSO_SHAPE.OVAL)
+    text(s, x, Inches(3.0), Inches(2.7), Inches(0.3), d.upper(), 10, WINE, True, spacing=150)
+    text(s, x, Inches(3.35), Inches(2.7), Inches(0.5), t, 19, NUIT, True)
+    text(s, x, Inches(3.95), Inches(2.7), Inches(2.5), c, 13, MUTED, line=1.3)
+footer(s, n)
+
+# 12 — Indicateurs
+s = new()
+eyebrow(s, Inches(0.8), Inches(0.6), "Indicateurs de succès")
+text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Mesurer ce qui compte : les connexions réelles.", 32, NUIT, True)
+kpis = ["Membres inscrits", "Profils pro actifs", "Entreprises", "Églises référencées", "Annonces publiées", "Demandes de devis", "Mises en relation", "Transactions", "Taux de conversion", "Rétention J30", "Actifs par ville", "Connexions via la carte"]
+for i, k in enumerate(kpis):
+    x = Inches(0.8 + (i % 4) * 2.95); y = Inches(2.1 + (i // 4) * 1.4)
+    rect(s, x, y, Inches(2.75), Inches(1.2), WHITE, MSO_SHAPE.ROUNDED_RECTANGLE, radius=0.12)
+    text(s, x + Inches(0.25), y + Inches(0.2), Inches(2.3), Inches(0.3), f"{i+1:02d}", 12, GOLD, True)
+    text(s, x + Inches(0.25), y + Inches(0.55), Inches(2.4), Inches(0.5), k, 15, NUIT, True)
+footer(s, n)
+
+# 13 — Clôture
+s = new(NUIT9)
+pic_cover(s, IMG + "community-sunset.jpg", 0, 0, W, H)
+rect(s, 0, 0, W, H, NUIT9, alpha=0.65)
+text(s, Inches(1.5), Inches(1.6), Inches(10.3), Inches(1), "« Car là où deux ou trois sont assemblés en mon nom, je suis au milieu d'eux. »", 22, RGBColor(0xE6, 0xEA, 0xF0), align=PP_ALIGN.CENTER)
+text(s, Inches(1.5), Inches(2.5), Inches(10.3), Inches(0.4), "MATTHIEU 18:20", 11, GOLD, True, PP_ALIGN.CENTER, spacing=300)
+text(s, Inches(1), Inches(3.4), Inches(11.3), Inches(2), [[("Les talents se rencontrent.", WHITE)], [("Les opportunités circulent.", GOLD)], [("La communauté grandit.", WHITE)]], 40, bold=True, align=PP_ALIGN.CENTER, line=1.05)
+logo_tile(s, Inches(5.65), Inches(6.0), 0.55); text(s, Inches(6.35), Inches(6.12), Inches(3), Inches(0.4), "KOINÉO", 18, WHITE, True, spacing=400)
+
+prs.save("docs/KOINEO_Presentation.pptx")
+print("pptx ok", n, "slides")

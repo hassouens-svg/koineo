@@ -10,9 +10,13 @@
 
 ## Aperçu
 
-| Accueil | KOINÉO MAP | Fiche profil (mobile) |
+![Landing page](docs/screens/d-landing.png)
+
+| Espace connecté | KOINÉO MAP | Mobile |
 |---|---|---|
 | ![Accueil](docs/screens/d-home.png) | ![Carte](docs/screens/d-map.png) | ![Profil](docs/screens/m-map-profile.png) |
+
+**Parcours :** splash (logo animé) → landing `/` → pages publiques (`/annonces`, `/membres`, `/a-propos`, `/contact`) → `/connexion`, `/inscription` (3 étapes + consentements) → espace connecté `/app` (accueil, carte, marketplace, business, emploi, solidarité, églises, messages, notifications, mon espace, back-office).
 
 > Les captures de la carte utilisent un fond de carte simulé (l'environnement de build n'a pas accès aux tuiles). En production, ce sont les vraies tuiles CARTO / OpenStreetMap.
 
@@ -87,7 +91,7 @@ scripts/                            Génération du logo, captures, PDF, PPTX
 |---|---|---|---|
 | `#182B45` | `#762F43` | `#C7A66A` | `#F5F3EF` |
 
-Typographies : **Fraunces** (titres) · **Plus Jakarta Sans** (texte).
+Typographie unique : **Plus Jakarta Sans**. Vraies photos libres (Unsplash, voir `docs/CREDITS.md`), pictogrammes au trait monochromes, aucun dégradé décoratif.
 
 ---
 

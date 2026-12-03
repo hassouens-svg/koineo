@@ -11,15 +11,14 @@ const img = (n) => R(`docs/screens/${n}.png`);
 
 const poles = [
   ["01", "Marketplace", "Acheter, vendre, proposer et louer.", ["Annonces, prestations, produits, location", "Réservation et demande de devis", "Comparaison de prestataires", "Messagerie acheteur / vendeur", "Paiement en ligne, commandes, suivi", "Avis et évaluations vérifiés"], "#762F43"],
-  ["02", "Business Network", "Entreprendre, collaborer, développer.", ["Profil pro et page entreprise", "Projets, actualités, portfolio", "Recherche de partenaires et fournisseurs", "Appels d'offres communautaires", "Besoin publié → propositions multiples", "Groupes thématiques, réseautage"], "#2563EB"],
-  ["03", "Career & Jobs", "Travailler, recruter et évoluer.", ["CDI, CDD, alternance, stages", "Missions freelance", "CV, profil candidat, candidature en ligne", "Suivi des candidatures", "Alertes métier / ville / distance", "Formation et mentorat"], "#0F766E"],
-  ["04", "Solidarity", "Partager, donner et s'entraider.", ["Dons d'objets et de matériel", "Services gratuits, entraide familles", "Logement, déménagement, administratif", "Troc de compétences", "Appels à solidarité", "Collectes de projets communautaires"], "#BE185D"],
+  ["02", "Business Network", "Entreprendre, collaborer, développer.", ["Profil pro et page entreprise", "Projets, actualités, portfolio", "Recherche de partenaires et fournisseurs", "Appels d'offres communautaires", "Besoin publié → propositions multiples", "Groupes thématiques, réseautage"], "#2A4468"],
+  ["03", "Career & Jobs", "Travailler, recruter et évoluer.", ["CDI, CDD, alternance, stages", "Missions freelance", "CV, profil candidat, candidature en ligne", "Suivi des candidatures", "Alertes métier / ville / distance", "Formation et mentorat"], "#182B45"],
+  ["04", "Solidarity", "Partager, donner et s'entraider.", ["Dons d'objets et de matériel", "Services gratuits, entraide familles", "Logement, déménagement, administratif", "Troc de compétences", "Appels à solidarité", "Collectes de projets communautaires"], "#933B54"],
   ["05", "KOINÉO MAP", "Découvrir la communauté autour de soi.", ["Carte interactive des membres visibles", "Rayons 1 à 100 km, ville, région", "Filtres : membres, pros, églises, événements…", "Fiche profil + prise de contact", "Page « Autour de moi »", "Vie privée : visibilité facultative, zone approximative"], "#9E7F45"],
-  ["06", "Church & Community", "Connecter églises, associations et membres.", ["Page officielle d'église / association", "Activités et événements", "Recherche de prestataires", "Publication de besoins", "Mise en relation entre églises", "Annuaire et communautés locales"], "#B45309"],
+  ["06", "Church & Community", "Connecter églises, associations et membres.", ["Page officielle d'église / association", "Activités et événements", "Recherche de prestataires", "Publication de besoins", "Mise en relation entre églises", "Annuaire et communautés locales"], "#9E7F45"],
 ];
 
 const css = `
-@font-face{font-family:Fraunces;src:url(${font("fraunces", "fraunces-latin-wght-normal.woff2")}) format("woff2");font-weight:100 900}
 @font-face{font-family:Jakarta;src:url(${font("plus-jakarta-sans", "plus-jakarta-sans-latin-wght-normal.woff2")}) format("woff2");font-weight:200 800}
 @font-face{font-family:Jakarta;src:url(${font("plus-jakarta-sans", "plus-jakarta-sans-latin-ext-wght-normal.woff2")}) format("woff2");font-weight:200 800;unicode-range:U+0100-02AF}
 @page{size:A4;margin:0}
@@ -27,7 +26,7 @@ const css = `
 body{font-family:Jakarta,sans-serif;color:#182B45;font-size:10.5pt;line-height:1.55;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .page{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;background:#F5F3EF;padding:22mm 20mm 20mm}
 .dark{background:#0E1A2B;color:#fff}
-h1,h2,h3{font-family:Fraunces,serif;font-weight:600;letter-spacing:-.01em;line-height:1.08}
+h1,h2,h3{font-family:Jakarta,sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1.05}
 h2{font-size:30pt;margin-bottom:6mm}
 h3{font-size:14pt;margin-bottom:2mm}
 .eyebrow{font-size:8pt;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#9E7F45;margin-bottom:3mm}
@@ -41,14 +40,14 @@ li{padding-left:5mm;position:relative;margin:1.2mm 0}
 li:before{content:"";position:absolute;left:0;top:2.1mm;width:2mm;height:2mm;border-radius:1mm;background:#C7A66A}
 .foot{position:absolute;bottom:10mm;left:20mm;right:20mm;display:flex;justify-content:space-between;font-size:7.5pt;color:#8A99AD;letter-spacing:.08em}
 .dark .foot{color:rgba(255,255,255,.4)}
-.num{font-family:Fraunces;font-size:44pt;color:#C7A66A;line-height:1}
+.num{font-family:Jakarta;font-weight:700;letter-spacing:-.03em;font-size:44pt;color:#C7A66A;line-height:1}
 .tag{display:inline-block;font-size:7.5pt;font-weight:800;padding:1mm 3mm;border-radius:10mm;background:#FAF5EB;color:#9E7F45;letter-spacing:.06em}
 .shot{border-radius:4mm;box-shadow:0 8mm 20mm -8mm rgba(14,26,43,.45);display:block}
 .blob{position:absolute;border-radius:50%;filter:blur(18mm)}
 table{width:100%;border-collapse:collapse;font-size:9pt}
 th{text-align:left;font-size:7.5pt;letter-spacing:.12em;text-transform:uppercase;color:#9E7F45;padding:2.5mm 3mm;border-bottom:1px solid #E5DFD4}
 td{padding:2.5mm 3mm;border-bottom:1px solid #ECE8E1;vertical-align:top}
-.price{font-family:Fraunces;font-size:24pt;font-weight:600}
+.price{font-family:Jakarta;font-weight:700;letter-spacing:-.03em;font-size:24pt;font-weight:600}
 `;
 
 const foot = (n, title) => `<div class="foot"><span>KOINÉO · ${title}</span><span>${String(n).padStart(2, "0")}</span></div>`;
@@ -56,10 +55,10 @@ const foot = (n, title) => `<div class="foot"><span>KOINÉO · ${title}</span><s
 const pages = [];
 // 1 — Couverture
 pages.push(`<section class="page dark" style="padding:0">
-  <div class="blob" style="width:140mm;height:140mm;background:#762F43;opacity:.55;left:-40mm;top:-30mm"></div>
-  <div class="blob" style="width:130mm;height:130mm;background:#C7A66A;opacity:.28;right:-40mm;bottom:20mm"></div>
+  <img src="${R("public/img/hero-worship.jpg")}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55">
+  <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,26,43,.55),rgba(14,26,43,.95))"></div>
   <div style="position:absolute;inset:0;padding:24mm 22mm;display:flex;flex-direction:column">
-    <div style="display:flex;align-items:center;gap:4mm"><div style="width:16mm;height:16mm;border-radius:5mm;background:#F5F3EF;display:grid;place-items:center"><img src="${R("docs/assets/logo.png")}" style="width:11mm"></div><span style="font-family:Fraunces;font-weight:700;letter-spacing:.16em;font-size:13pt">KOINÉO</span></div>
+    <div style="display:flex;align-items:center;gap:4mm"><div style="width:16mm;height:16mm;border-radius:5mm;background:#F5F3EF;display:grid;place-items:center"><img src="${R("docs/assets/logo.png")}" style="width:11mm"></div><span style="font-family:Jakarta;font-weight:700;letter-spacing:-.03em;font-weight:700;letter-spacing:.16em;font-size:13pt">KOINÉO</span></div>
     <div style="margin-top:auto">
       <div class="eyebrow" style="color:#DCC394">Cahier des charges fonctionnel & technique · Version 1.0 · Décembre 2026</div>
       <h1 style="font-size:58pt;font-weight:600">L'écosystème<br>qui nous <span style="color:#DCC394">connecte.</span></h1>
@@ -67,33 +66,32 @@ pages.push(`<section class="page dark" style="padding:0">
     </div>
     <div style="margin-top:14mm;display:flex;gap:3mm">${["#182B45", "#762F43", "#C7A66A", "#F5F3EF"].map((c) => `<span style="width:12mm;height:12mm;border-radius:3mm;background:${c};border:1px solid rgba(255,255,255,.2)"></span>`).join("")}</div>
   </div>
-  <img src="${R("docs/assets/logo-white.png")}" style="position:absolute;right:-18mm;top:26mm;width:120mm;opacity:.09">
 </section>`);
 
 // 2 — Sommaire
 const toc = ["Présentation du projet", "Architecture : les 6 pôles", "Pôles 1 à 4 en détail", "KOINÉO MAP", "Églises & fonctionnalités transversales", "Expérience utilisateur & maquettes", "Direction artistique", "Tableau de bord & administration", "Modèle économique", "Exigences techniques & sécurité", "Plan de développement", "Indicateurs & positionnement"];
 pages.push(`<section class="page"><div class="eyebrow">Sommaire</div><h2>Au programme</h2>
-<div style="margin-top:10mm">${toc.map((t, i) => `<div style="display:flex;align-items:baseline;gap:6mm;padding:4mm 0;border-bottom:1px solid #E5DFD4"><span style="font-family:Fraunces;font-size:20pt;color:#C7A66A;width:14mm">${String(i + 1).padStart(2, "0")}</span><span style="font-size:13pt;font-weight:600">${t}</span></div>`).join("")}</div>${foot(2, "Sommaire")}</section>`);
+<div style="margin-top:10mm">${toc.map((t, i) => `<div style="display:flex;align-items:baseline;gap:6mm;padding:4mm 0;border-bottom:1px solid #E5DFD4"><span style="font-family:Jakarta;font-weight:700;letter-spacing:-.03em;font-size:20pt;color:#C7A66A;width:14mm">${String(i + 1).padStart(2, "0")}</span><span style="font-size:13pt;font-weight:600">${t}</span></div>`).join("")}</div>${foot(2, "Sommaire")}</section>`);
 
 // 3 — Présentation
 pages.push(`<section class="page"><div class="eyebrow">01 · Présentation</div><h2>Bien plus qu'un annuaire :<br>une infrastructure communautaire.</h2>
 <p class="lead">KOINÉO facilite les connexions entre chrétiens, valorise les talents, développe les activités professionnelles et crée des opportunités économiques et solidaires — dans un environnement unique.</p>
 <div class="grid2">
  <div class="card"><h3>Vision</h3><p class="muted">Devenir la plateforme de référence permettant à chaque membre de la communauté chrétienne francophone de trouver des opportunités, de développer son activité, de rencontrer des personnes et de bénéficier des ressources de son environnement.</p></div>
- <div class="card"><h3>Promesse</h3><p style="font-family:Fraunces;font-size:14pt;line-height:1.35">« Les talents se rencontrent. Les opportunités circulent. La communauté grandit. »</p></div>
+ <div class="card"><h3>Promesse</h3><p style="font-family:Jakarta;font-weight:700;letter-spacing:-.03em;font-size:14pt;line-height:1.35">« Les talents se rencontrent. Les opportunités circulent. La communauté grandit. »</p></div>
  <div class="card"><h3>Public cible</h3><ul>${["Particuliers chrétiens", "Entrepreneurs & indépendants", "Professionnels & prestataires", "Entreprises", "Églises & ministères", "Associations chrétiennes", "Étudiants & jeunes diplômés", "Porteurs de projets"].map((x) => `<li>${x}</li>`).join("")}</ul></div>
  <div class="card"><h3>Déploiement progressif</h3>${["France", "Belgique & Suisse", "Afrique francophone", "Canada francophone", "International"].map((x, i) => `<div style="display:flex;align-items:center;gap:3mm;margin:2.2mm 0"><span style="width:7mm;height:7mm;border-radius:50%;background:${i === 0 ? "#762F43" : "#EFD5DD"};color:${i === 0 ? "#fff" : "#762F43"};display:grid;place-items:center;font-size:8pt;font-weight:800">${i + 1}</span>${x}</div>`).join("")}</div>
 </div>${foot(3, "Présentation")}</section>`);
 
 // 4 — 6 pôles
-pages.push(`<section class="page dark"><div class="blob" style="width:120mm;height:120mm;background:#762F43;opacity:.4;right:-40mm;top:-30mm"></div>
+pages.push(`<section class="page dark"><img src="${R("public/img/community-sunset.jpg")}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.18">
 <div style="position:relative"><div class="eyebrow" style="color:#DCC394">02 · Architecture</div><h2>Six pôles, une seule app.</h2>
 <p class="lead" style="color:rgba(255,255,255,.65)">Chaque pôle répond à un besoin concret de la communauté, avec une navigation commune, une messagerie unique et un système de confiance partagé.</p>
-<div class="grid2" style="margin-top:4mm">${poles.map(([n, t, d, , c]) => `<div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:5mm;padding:6mm;display:flex;gap:5mm;align-items:flex-start"><span style="width:13mm;height:13mm;flex-shrink:0;border-radius:4mm;background:${c};display:grid;place-items:center;font-family:Fraunces;font-size:13pt">${n}</span><div><h3 style="color:#fff">${t}</h3><p style="color:rgba(255,255,255,.6)">${d}</p></div></div>`).join("")}</div></div>${foot(4, "Architecture")}</section>`);
+<div class="grid2" style="margin-top:4mm">${poles.map(([n, t, d, , c]) => `<div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:5mm;padding:6mm;display:flex;gap:5mm;align-items:flex-start"><span style="width:13mm;height:13mm;flex-shrink:0;border-radius:4mm;background:${c};display:grid;place-items:center;font-family:Jakarta;font-weight:700;letter-spacing:-.03em;font-size:13pt">${n}</span><div><h3 style="color:#fff">${t}</h3><p style="color:rgba(255,255,255,.6)">${d}</p></div></div>`).join("")}</div></div>${foot(4, "Architecture")}</section>`);
 
 // 5 — Pôles 1-4
 pages.push(`<section class="page"><div class="eyebrow">03 · Pôles 1 à 4</div><h2>Commerce, réseau, emploi, solidarité.</h2>
-<div class="grid2">${poles.slice(0, 4).map(([n, t, d, f, c]) => `<div class="card" style="border-top:2mm solid ${c}"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${t}</h3><span style="font-family:Fraunces;color:${c};font-size:16pt">${n}</span></div><p class="muted" style="margin-bottom:2mm">${d}</p><ul>${f.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>
+<div class="grid2">${poles.slice(0, 4).map(([n, t, d, f, c]) => `<div class="card" style="border-top:2mm solid ${c}"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${t}</h3><span style="font-family:Jakarta;font-weight:700;letter-spacing:-.03em;color:${c};font-size:16pt">${n}</span></div><p class="muted" style="margin-bottom:2mm">${d}</p><ul>${f.map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>
 <div class="card" style="margin-top:5mm;display:flex;gap:6mm;align-items:center;background:#0E1A2B;color:#fff"><span class="num" style="font-size:30pt">12</span><div><b>catégories Marketplace</b><p style="color:rgba(255,255,255,.6);font-size:9pt">Informatique · Graphisme · Beauté · Événementiel · Audiovisuel · Formation · Bâtiment · Transport · Administratif · Immobilier · Traiteur · Bien-être</p></div></div>
 ${foot(5, "Pôles 1 à 4")}</section>`);
 
@@ -123,9 +121,9 @@ ${foot(7, "Transversal")}</section>`);
 
 // 8 — UX
 pages.push(`<section class="page"><div class="eyebrow">06 · Expérience utilisateur</div><h2>Une vraie app, dès l'ouverture.</h2>
-<p class="lead">Splash animé du logo, barre d'onglets flottante, icônes d'application, transitions fluides et cartes en verre dépoli — un parcours court : <b>ouvrir → découvrir → contacter</b>.</p>
+<p class="lead">Splash animé du logo, vraies photos de la communauté, typographie nette, palette stricte (bleu nuit, bordeaux, or, ivoire) et animations au défilement — un parcours court : <b>découvrir → s'inscrire → contacter</b>.</p>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4mm">
- ${["m-splash", "m-home", "m-map", "m-me"].map((s, i) => `<div><img class="shot" src="${img(s)}" style="width:100%;border-radius:6mm"><p style="text-align:center;font-size:8.5pt;font-weight:700;margin-top:3mm">${["Ouverture", "Accueil", "KOINÉO MAP", "Mon espace"][i]}</p></div>`).join("")}
+ ${["m-splash", "m-landing", "m-home", "m-map-profile"].map((s, i) => `<div><img class="shot" src="${img(s)}" style="width:100%;border-radius:6mm"><p style="text-align:center;font-size:8.5pt;font-weight:700;margin-top:3mm">${["Ouverture", "Landing", "Accueil connecté", "KOINÉO Map"][i]}</p></div>`).join("")}
 </div>
 <div class="grid2" style="margin-top:7mm">
  <div class="card"><h3>Menu principal</h3><p class="muted">Accueil · Marketplace · Business · Emploi · Solidarité · KOINÉO MAP · Églises · Messages · Notifications · Mon espace</p></div>
@@ -133,19 +131,19 @@ pages.push(`<section class="page"><div class="eyebrow">06 · Expérience utilisa
 </div>${foot(8, "UX")}</section>`);
 
 // 9 — Desktop screens
-pages.push(`<section class="page" style="background:#0E1A2B;color:#fff"><div class="eyebrow" style="color:#DCC394">06 · Maquettes desktop</div><h2>Accueil personnalisé & Marketplace</h2>
-<img class="shot" src="${img("d-home")}" style="width:100%;margin-bottom:6mm">
-<img class="shot" src="${img("d-market")}" style="width:100%">${foot(9, "Maquettes")}</section>`);
+pages.push(`<section class="page" style="background:#0E1A2B;color:#fff"><div class="eyebrow" style="color:#DCC394">06 · Maquettes desktop</div><h2>Site public & espace connecté</h2>
+<img class="shot" src="${img("d-landing")}" style="width:100%;margin-bottom:6mm">
+<img class="shot" src="${img("d-home")}" style="width:100%">${foot(9, "Maquettes")}</section>`);
 
 // 10 — DA
 pages.push(`<section class="page"><div class="eyebrow">07 · Direction artistique</div><h2>Élégance, chaleur, confiance.</h2>
 <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:6mm;align-items:center">
  <div class="card" style="display:grid;place-items:center;height:80mm"><img src="${R("docs/assets/logo.png")}" style="width:60mm"></div>
  <div><h3>Le symbole</h3><p class="muted">Des molécules qui s'assemblent : la <i>koinonia</i>, la communion. Le bleu nuit (l'individu) rejoint le bordeaux (la communauté). À l'ouverture de l'app, les cercles s'assemblent de façon « liquide » avant que le nom n'apparaisse.</p>
- <h3 style="margin-top:5mm">Typographies</h3><p style="font-family:Fraunces;font-size:22pt">Fraunces — titres</p><p style="font-size:14pt;font-weight:600">Plus Jakarta Sans — interface</p></div>
+ <h3 style="margin-top:5mm">Typographies</h3><p style="font-size:24pt;font-weight:800;letter-spacing:-.035em">Plus Jakarta Sans</p><p class="muted">Une seule famille : titres en Bold serré, interface en Medium/Semibold.</p></div>
 </div>
 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin-top:8mm">${[["Bleu nuit", "#182B45", "#fff"], ["Bordeaux", "#762F43", "#fff"], ["Or doux", "#C7A66A", "#182B45"], ["Ivoire", "#F5F3EF", "#182B45"]].map(([n, c, t]) => `<div style="height:42mm;border-radius:5mm;background:${c};color:${t};padding:5mm;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #E5DFD4"><b>${n}</b><span style="opacity:.7;font-size:9pt">${c}</span></div>`).join("")}</div>
-<div class="grid3" style="margin-top:8mm">${[["Style", "Américain premium : grands titres serif, beaucoup d'air, contrastes nets, verre dépoli."], ["Mouvement", "Ressorts physiques (Framer Motion), apparitions en cascade, micro-interactions."], ["Icônes", "Tuiles en dégradé façon app iOS, pictogrammes Lucide, avatars colorés par catégorie."]].map(([a, b]) => `<div class="card"><h3>${a}</h3><p class="muted">${b}</p></div>`).join("")}</div>
+<div class="grid3" style="margin-top:8mm">${[["Style", "Inspiré d'Apple : grands titres sans-serif serrés, beaucoup d'air, vraies photographies, aucun dégradé décoratif."], ["Mouvement", "Hero qui se range en carte au défilement, texte qui s'éclaire mot à mot, narration « sticky », constellation de membres."], ["Icônes", "Pictogrammes au trait monochromes bleu nuit ; le bordeaux et l'or réservés aux actions et à la confiance."]].map(([a, b]) => `<div class="card"><h3>${a}</h3><p class="muted">${b}</p></div>`).join("")}</div>
 ${foot(10, "Direction artistique")}</section>`);
 
 // 11 — Dashboard & admin
@@ -180,13 +178,13 @@ ${[["Frontend", "React 18 · TypeScript · Tailwind CSS · Framer Motion", "—"
 
 // 14 — Plan de dev
 const phases = [
-  ["Sprint 0", "Livré", "Design system, logo animé, 12 écrans, schéma Supabase + RLS, PWA, prêt Vercel", "#C7A66A"],
+  ["Sprint 0", "Livré", "Design system, logo animé, landing + pages publiques, authentification, 11 écrans connectés, schéma Supabase + RLS, PWA, prêt Vercel", "#C7A66A"],
   ["Phase 1 · MVP", "8 semaines", "Auth (e-mail, Google, Apple) · profils · marketplace · recherche · messagerie temps réel · avis · KOINÉO MAP réelle · pages églises · back-office", "#762F43"],
   ["Phase 2 · Commercial", "10 semaines", "Stripe Connect · commandes · réservations · devis · appels d'offres · abonnements · tableau de bord pro · emploi · notifications", "#2A4468"],
-  ["Phase 3 · Écosystème", "12 semaines", "Troc · solidarité complète · assistant IA · réseau avancé · apps iOS/Android · international", "#0F766E"],
+  ["Phase 3 · Écosystème", "12 semaines", "Troc · solidarité complète · assistant IA · réseau avancé · apps iOS/Android · international", "#182B45"],
 ];
 pages.push(`<section class="page"><div class="eyebrow">11 · Plan de développement</div><h2>De la démo à l'écosystème.</h2>
-<div style="position:relative;margin-top:6mm;padding-left:10mm"><div style="position:absolute;left:3mm;top:2mm;bottom:2mm;width:1mm;background:linear-gradient(#C7A66A,#0F766E);border-radius:1mm"></div>
+<div style="position:relative;margin-top:6mm;padding-left:10mm"><div style="position:absolute;left:3mm;top:2mm;bottom:2mm;width:1mm;background:linear-gradient(#C7A66A,#182B45);border-radius:1mm"></div>
 ${phases.map(([t, d, c, col]) => `<div style="position:relative;margin-bottom:6mm"><span style="position:absolute;left:-9.5mm;top:1.5mm;width:6mm;height:6mm;border-radius:50%;background:${col};border:1.2mm solid #F5F3EF"></span><div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>${t}</h3><span class="tag">${d}</span></div><p class="muted">${c}</p></div></div>`).join("")}
 </div>
 <h3 style="margin-top:4mm">Détail du MVP</h3>
@@ -195,11 +193,11 @@ ${[["S1 Branchement Supabase", "1 sem.", "Inscription fonctionnelle, profil cré
 ${foot(14, "Plan de développement")}</section>`);
 
 // 15 — KPI + fin
-pages.push(`<section class="page dark"><div class="blob" style="width:150mm;height:150mm;background:#762F43;opacity:.45;left:-50mm;bottom:-40mm"></div><div class="blob" style="width:110mm;height:110mm;background:#C7A66A;opacity:.25;right:-30mm;top:-20mm"></div>
+pages.push(`<section class="page dark"><img src="${R("public/img/friends.jpg")}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.22">
 <div style="position:relative"><div class="eyebrow" style="color:#DCC394">12 · Indicateurs & positionnement</div><h2>Mesurer ce qui compte :<br>les connexions réelles.</h2>
 <div class="grid3" style="margin-top:6mm">${["Membres inscrits", "Profils pro actifs", "Entreprises inscrites", "Églises référencées", "Annonces publiées", "Demandes de devis", "Mises en relation", "Transactions", "Rétention J30", "Actifs par ville", "Connexions via MAP", "Taux de conversion"].map((k) => `<div style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:4mm;padding:4mm;font-weight:600">${k}</div>`).join("")}</div>
-<p style="font-family:Fraunces;font-size:24pt;line-height:1.25;margin-top:16mm;max-width:160mm">« Les talents se rencontrent.<br><span style="color:#DCC394">Les opportunités circulent.</span><br>La communauté grandit. »</p>
-<div style="display:flex;align-items:center;gap:4mm;margin-top:14mm"><div style="width:14mm;height:14mm;border-radius:4mm;background:#F5F3EF;display:grid;place-items:center"><img src="${R("docs/assets/logo.png")}" style="width:10mm"></div><span style="font-family:Fraunces;font-weight:700;letter-spacing:.16em">KOINÉO</span><span style="opacity:.5">— L'écosystème qui nous connecte.</span></div></div>
+<p style="font-family:Jakarta;font-weight:700;letter-spacing:-.03em;font-size:24pt;line-height:1.25;margin-top:16mm;max-width:160mm">« Les talents se rencontrent.<br><span style="color:#DCC394">Les opportunités circulent.</span><br>La communauté grandit. »</p>
+<div style="display:flex;align-items:center;gap:4mm;margin-top:14mm"><div style="width:14mm;height:14mm;border-radius:4mm;background:#F5F3EF;display:grid;place-items:center"><img src="${R("docs/assets/logo.png")}" style="width:10mm"></div><span style="font-family:Jakarta;font-weight:700;letter-spacing:-.03em;font-weight:700;letter-spacing:.16em">KOINÉO</span><span style="opacity:.5">— L'écosystème qui nous connecte.</span></div></div>
 ${foot(15, "Positionnement")}</section>`);
 
 const html = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>${css}</style></head><body>${pages.join("")}</body></html>`;

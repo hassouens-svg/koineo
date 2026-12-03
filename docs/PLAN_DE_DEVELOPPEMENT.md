@@ -10,7 +10,10 @@
 | Élément | Statut |
 |---|---|
 | Socle React 18 + TypeScript + Vite + Tailwind | ✅ |
-| Identité visuelle : logo vectoriel (SVG), palette Bleu nuit / Bordeaux / Or doux / Ivoire, typographies Fraunces + Plus Jakarta Sans | ✅ |
+| Identité visuelle : logo vectoriel (SVG), palette Bleu nuit / Bordeaux / Or doux / Ivoire, typographie Plus Jakarta Sans, photos réelles de la communauté | ✅ |
+| Landing page premium (hero photo animé, recherche Quoi/Où/Catégorie, narration des 6 pôles, constellation KOINÉO Map, pros vérifiés, CTA) | ✅ |
+| Pages publiques : annonces, annuaire des professionnels, à propos / confidentialité, contact | ✅ |
+| Authentification : connexion (e-mail, Google, Apple), mot de passe oublié, inscription en 3 étapes branchées sur Supabase Auth | ✅ |
 | Splash screen animé (assemblage « liquide » du logo) | ✅ |
 | Navigation type application : sidebar desktop, barre d'onglets flottante mobile, transitions de page | ✅ |
 | Écrans : Accueil, KOINÉO MAP, Marketplace, Business, Emploi, Solidarité, Églises, Messages, Notifications, Mon espace, Inscription (3 étapes + consentements RGPD), Back-office | ✅ (données de démo) |
