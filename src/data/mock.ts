@@ -174,3 +174,28 @@ export const NOTIFS = [
   { t: "Une offre correspond à votre alerte « Communication · Dijon »", time: "hier", kind: "emploi", unread: false },
   { t: "Votre annonce « Accompagnement marketing » a été validée", time: "lun.", kind: "annonce", unread: false },
 ];
+
+/* Détails des événements (photo, description, catégorie) */
+export const EVENT_DETAILS: Record<string, { photo: string; kind: string; desc: string }> = {
+  e1: { photo: img("worship-neon"), kind: "Louange", desc: "Une soirée de louange qui réunit les églises de Dijon. Entrée libre, ouverte à tous." },
+  e2: { photo: img("biz-cowork"), kind: "Business", desc: "Rencontrer d'autres entrepreneurs chrétiens, présenter son activité, trouver des partenaires." },
+  e3: { photo: img("sol-boxes"), kind: "Solidarité", desc: "Collecte de manteaux, couvertures et vêtements chauds pour les familles accompagnées." },
+  e4: { photo: img("conference"), kind: "Formation", desc: "Atelier pratique : rédiger son CV, préparer un entretien, se présenter en deux minutes." },
+};
+
+/* Pages entreprises (Business Network) */
+export const COMPANIES_PUB = [
+  { id: "co1", name: "Lumen Tech", sector: "Numérique", city: "Dijon", staff: "6–20 salariés", photo: img("biz-laptop"), logo: img("p-marc"), verified: true, desc: "Agence web : sites, applications et intranets pour les entreprises, églises et associations." },
+  { id: "co2", name: "Groupe Horizon", sector: "Conseil", city: "Dijon", staff: "21–50 salariés", photo: img("biz-meeting"), logo: img("p-david"), verified: true, desc: "Conseil en organisation et accompagnement des dirigeants." },
+  { id: "co3", name: "Kai Studio", sector: "Audiovisuel", city: "Dijon", staff: "1–5 salariés", photo: img("cat-photo"), logo: img("p-kai"), verified: true, desc: "Photo, vidéo et captation de cultes et d'événements." },
+  { id: "co4", name: "Mission Espoir", sector: "Associatif", city: "Lyon", staff: "6–20 salariés", photo: img("sol-volunteer"), logo: img("p-sarah"), verified: true, desc: "Association d'accompagnement social et d'insertion professionnelle." },
+  { id: "co5", name: "Bâti Concept", sector: "Bâtiment", city: "Chenôve", staff: "6–20 salariés", photo: img("cat-build"), logo: img("p-samuel"), verified: false, desc: "Rénovation intérieure, peinture, plâtrerie et petits travaux." },
+  { id: "co6", name: "Ava Traiteur", sector: "Restauration", city: "Dijon", staff: "1–5 salariés", photo: img("cat-food"), logo: img("p-ava"), verified: true, desc: "Traiteur pour mariages, baptêmes, repas d'église et séminaires." },
+];
+
+/* Détails des appels d'offres */
+export const TENDER_DETAILS: Record<string, { desc: string; needs: string[]; city: string; cat: string }> = {
+  t1: { desc: "Une fédération de 40 églises souhaite refaire son intranet : annuaire, agenda partagé, documents et espace par église.", needs: ["Développement web", "Gestion des droits par église", "Formation des administrateurs"], city: "Dijon / à distance", cat: "Numérique" },
+  t2: { desc: "Concert de louange en plein air : sonorisation, lumières et régie pour environ 800 personnes.", needs: ["Sonorisation façade et retours", "Éclairage scène", "Technicien sur place"], city: "Lyon", cat: "Événementiel" },
+  t3: { desc: "Création de l'identité visuelle d'une association jeunesse : logo, charte, gabarits pour les réseaux sociaux.", needs: ["Logo et déclinaisons", "Charte graphique", "Gabarits réseaux sociaux"], city: "À distance", cat: "Graphisme" },
+};

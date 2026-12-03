@@ -17,7 +17,8 @@ img { user-select: none; }
 @media (pointer: fine) { .has-cursor, .has-cursor a, .has-cursor button { cursor: none; } .has-cursor input, .has-cursor textarea, .has-cursor select { cursor: text; } }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-10; }
+  html, body { overflow-x: clip; }
+  .wrap { @apply mx-auto w-full max-w-site px-4 sm:px-6 lg:px-10 2xl:px-14; }
   .card { @apply bg-white border border-ligne rounded-lg transition duration-300; }
   .card-hover { @apply hover:border-nuit-200 hover:shadow-lift; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded px-5 py-3 text-[14px] font-medium transition duration-200 active:translate-y-px whitespace-nowrap; }

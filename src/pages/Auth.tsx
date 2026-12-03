@@ -11,7 +11,7 @@ import { signIn } from "../lib/session";
 /** Gabarit écran d'authentification : panneau de marque + formulaire */
 function AuthFrame({ children, back = "/" }: { children: ReactNode; photo?: string; quote?: string; who?: string; back?: string }) {
   return (
-    <div className="grid min-h-[100svh] bg-white lg:grid-cols-[1fr_1.1fr]">
+    <div className="grid min-h-[100svh] bg-white lg:grid-cols-[1fr_1.1fr] grid-cols-1 [&>*]:min-w-0">
       <div className="relative hidden overflow-hidden bg-nuit text-white lg:flex lg:flex-col">
         <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.06)_1px,transparent_1px)] [background-size:48px_48px]" />
         <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 0.06, scale: 1 }} transition={{ duration: 1.4, ease: [0.2, 0.8, 0.2, 1] }} className="pointer-events-none absolute -right-24 top-1/2 -translate-y-1/2"><LogoMark size={560} mono="#FFFFFF" /></motion.div>

@@ -7,6 +7,9 @@ import { CAT_ICON } from "../components/catIcons";
 import { ListingCard } from "./Landing";
 import { CATEGORIES, LISTINGS, LISTING_DETAILS, PROS } from "../data/mock";
 import { useSession } from "../lib/session";
+import { FormDrawer, toast, useDrawer, useGate, useSet } from "../lib/demo";
+
+const share = () => { try { navigator.clipboard?.writeText(location.href); } catch { /* ignore */ } toast("Lien copié"); };
 
 const TYPES = ["Prestations", "Produits", "Location", "Sur devis"];
 const SORTS = ["Pertinence", "Mieux notés", "Plus récents", "Distance"];
@@ -22,6 +25,7 @@ export function Listings() {
   const [sort, setSort] = useState(SORTS[0]);
   const [view, setView] = useState<"grid" | "list">("grid");
   const [filters, setFilters] = useState(false);
+  const assist = useDrawer<boolean>();
   const c = CATEGORIES.find((x) => x.slug === cat);
 
   const list = useMemo(() => {
@@ -66,16 +70,16 @@ export function Listings() {
   return (
     <>
       <PageTop crumbs={c ? [["Marketplace", "/annonces"], [c.label]] : [["Marketplace"]]} title={c ? c.label : "Marketplace"} subtitle={c ? `${c.count} prestataires · ${c.subs.join(" · ")}` : "Acheter, vendre, proposer et louer. Prestations, produits, locations et demandes de devis."}>
-        <div className="mt-6 flex border border-nuit-200 bg-white focus-within:border-ciel">
+        <form onSubmit={(e) => { e.preventDefault(); const n = new URLSearchParams(params); if (q) n.set("q", q); else n.delete("q"); setParams(n); }} className="mt-6 flex border border-nuit-200 bg-white focus-within:border-ciel">
           <Search className="ml-4 h-5 w-5 self-center text-nuit-300" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Que recherchez-vous ?" className="min-w-0 flex-1 bg-transparent px-3 py-3 text-[14px] outline-none placeholder:text-nuit-300" />
           <span className="hidden items-center gap-1.5 border-l border-ligne px-4 text-[13px] text-nuit-500 sm:flex"><MapPin className="h-4 w-4 text-ciel-600" />Dijon · {radius} km</span>
-          <button className="bg-bordeaux px-6 text-[14px] font-medium text-white hover:bg-bordeaux-500">Rechercher</button>
-        </div>
+          <button className="bg-bordeaux px-4 text-[14px] font-medium text-white hover:bg-bordeaux-500 sm:px-6"><Search className="h-4 w-4 sm:hidden" /><span className="hidden sm:inline">Rechercher</span></button>
+        </form>
         {c && <div className="mt-4 flex flex-wrap gap-2">{c.subs.map((s) => <button key={s} onClick={() => setQ(s)} className={`chip ${q === s ? "chip-on" : "chip-off"}`}>{s}</button>)}</div>}
       </PageTop>
 
-      <div className="wrap grid gap-10 py-8 lg:grid-cols-[230px_1fr]">
+      <div className="wrap grid gap-10 py-8 lg:grid-cols-[230px_1fr] grid-cols-1 [&>*]:min-w-0">
         <aside className="hidden lg:block">{Filters}</aside>
         <div className="min-w-0">
           <div className="mb-6 flex items-center justify-between gap-3 border-b border-ligne pb-4">
@@ -96,7 +100,7 @@ export function Listings() {
           <div className="mb-8 flex items-center gap-4 border-l-2 border-ciel bg-ciel-50 px-5 py-4">
             <Sparkles className="h-5 w-5 shrink-0 text-ciel-600" strokeWidth={1.6} />
             <p className="flex-1 text-[14px] text-nuit-500"><b className="font-semibold text-nuit">Assistant KOINÉO</b> — décrivez votre besoin, l'assistant vous aide à rédiger la demande et recommande des prestataires.</p>
-            <button className="btn-ghost btn-sm hidden sm:inline-flex">Décrire mon besoin</button>
+            <button onClick={() => assist.show(true)} className="btn-ghost btn-sm shrink-0">Décrire mon besoin</button>
           </div>
 
           <motion.div key={view + cat} variants={stagger} initial="hidden" animate="show" className={view === "grid" ? "grid gap-x-5 gap-y-9 sm:grid-cols-2 xl:grid-cols-3" : "divide-y divide-ligne border-y border-ligne"}>
@@ -111,7 +115,9 @@ export function Listings() {
               </motion.div>
             ))}
           </motion.div>
-          <div className="mt-12 flex justify-center gap-1">{[1, 2, 3, "…", 12].map((n, i) => <button key={i} className={`grid h-9 min-w-9 place-items-center border px-2 text-[13px] ${n === 1 ? "border-nuit bg-nuit text-white" : "border-ligne hover:border-nuit-300"}`}>{n}</button>)}</div>
+          <div className="mt-12 flex flex-col items-center gap-2 border-t border-ligne pt-8 text-center text-[14px] text-nuit-400">{list.length ? `${list.length} annonce${list.length > 1 ? "s" : ""} affichée${list.length > 1 ? "s" : ""}.` : "Aucune annonce ne correspond."} Vous ne trouvez pas ?<Link to="/proposer" className="link">Publier une demande</Link></div>
+          <FormDrawer open={!!assist.open} onClose={assist.close} title="Assistant KOINÉO" intro="Décrivez votre besoin en quelques mots. L'assistant prépare la demande et vous montre les prestataires qui correspondent." done="Voici les prestataires qui correspondent à votre besoin"
+            onDone={(v) => setQ(v.quoi)} fields={[{ name: "quoi", label: "De quoi avez-vous besoin ?", required: true, placeholder: "Ex. un vidéaste pour un mariage" }, { name: "quand", label: "Pour quand ?", type: "date" }, { name: "ou", label: "Où ?", value: "Dijon" }, { name: "details", label: "Précisions", type: "textarea" }]} submit="Trouver des prestataires" />
         </div>
       </div>
 
@@ -136,16 +142,19 @@ export function ListingDetail() {
   const d = LISTING_DETAILS[l.id];
   const c = CATEGORIES.find((x) => x.slug === d.cat)!;
   const pro = PROS.find((p) => p.name.split(" ")[0] === l.seller.split(" ")[0]) ?? PROS[0];
-  const [fav, setFav] = useState(false);
+  const favs = useSet("fav");
+  const fav = favs.has(l.id);
+  const gate = useGate();
+  const rep = useDrawer<boolean>();
   const [sent, setSent] = useState(false);
   const gallery = [l.photo, c.photo, LISTINGS[(+l.id.slice(1) + 2) % LISTINGS.length].photo];
 
   return (
     <div className="wrap py-8">
       <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-[12px] text-nuit-300"><Link to="/">Accueil</Link> / <Link to="/annonces">Marketplace</Link> / <Link to={`/annonces?cat=${c.slug}`}>{c.short}</Link> / <span className="text-nuit-500">{l.title}</span></nav>
-      <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
+      <div className="grid gap-10 lg:grid-cols-[1fr_380px] grid-cols-1 [&>*]:min-w-0">
         <div className="min-w-0">
-          <div className="grid gap-2 sm:grid-cols-[2fr_1fr]">
+          <div className="grid gap-2 sm:grid-cols-[2fr_1fr] grid-cols-1 [&>*]:min-w-0">
             <div className="relative aspect-[4/3] overflow-hidden rounded sm:row-span-2"><img src={gallery[0]} alt="" className="img-cover" /></div>
             <div className="hidden aspect-[4/3] overflow-hidden rounded sm:block"><img src={gallery[1]} alt="" className="img-cover" /></div>
             <div className="hidden aspect-[4/3] overflow-hidden rounded sm:block"><img src={gallery[2]} alt="" className="img-cover" /></div>
@@ -157,8 +166,8 @@ export function ListingDetail() {
               <div className="mt-2 flex flex-wrap items-center gap-4 text-[14px] text-nuit-400"><Stars value={l.rating} reviews={l.reviews} /><span className="flex items-center gap-1"><MapPin className="h-4 w-4" />{l.city}</span><span className="flex items-center gap-1"><Clock className="h-4 w-4" />{d.delay}</span></div>
             </div>
             <div className="flex gap-2">
-              <button onClick={() => setFav((f) => !f)} className="grid h-10 w-10 place-items-center border border-ligne hover:border-nuit-300" aria-label="Favori"><motion.span animate={{ scale: fav ? [1, 1.35, 1] : 1 }}><Heart className={`h-5 w-5 ${fav ? "fill-bordeaux text-bordeaux" : ""}`} /></motion.span></button>
-              <button className="grid h-10 w-10 place-items-center border border-ligne hover:border-nuit-300" aria-label="Partager"><Share2 className="h-5 w-5" /></button>
+              <button onClick={() => gate(() => toast(favs.toggle(l.id) ? "Ajouté aux favoris" : "Retiré des favoris", "info"))} className="grid h-10 w-10 place-items-center border border-ligne hover:border-nuit-300" aria-label="Favori"><motion.span animate={{ scale: fav ? [1, 1.35, 1] : 1 }}><Heart className={`h-5 w-5 ${fav ? "fill-bordeaux text-bordeaux" : ""}`} /></motion.span></button>
+              <button onClick={share} className="grid h-10 w-10 place-items-center border border-ligne hover:border-nuit-300" aria-label="Partager"><Share2 className="h-5 w-5" /></button>
             </div>
           </div>
           <section className="mt-8 border-t border-ligne pt-6">
@@ -201,9 +210,11 @@ export function ListingDetail() {
             <div className="min-w-0 flex-1"><div className="flex items-center gap-1 font-medium">{l.seller} {l.verified && <Verified />}</div><div className="text-[13px] text-nuit-400">{pro.role}</div><div className="text-[12px] text-nuit-300">Répond en moins de 2 h</div></div>
             <ArrowRight className="h-4 w-4 text-nuit-300" />
           </Link>
-          <button className="mt-3 flex items-center gap-1.5 text-[12px] text-nuit-300 hover:text-bordeaux"><Flag className="h-3.5 w-3.5" />Signaler cette annonce</button>
+          <button onClick={() => gate(() => rep.show(true))} className="mt-3 flex items-center gap-1.5 text-[12px] text-nuit-300 hover:text-bordeaux"><Flag className="h-3.5 w-3.5" />Signaler cette annonce</button>
         </aside>
       </div>
+      <FormDrawer open={!!rep.open} onClose={rep.close} title="Signaler cette annonce" intro="Le signalement est confidentiel. L'équipe de modération l'examine rapidement." done="Merci, l'annonce a été signalée"
+        fields={[{ name: "motif", label: "Motif", type: "select", options: ["Arnaque ou fraude", "Contenu trompeur", "Contraire à la charte", "Doublon", "Autre"] }, { name: "details", label: "Détails", type: "textarea" }]} submit="Signaler" />
 
       <section className="mt-16 border-t border-ligne pt-8">
         <h2 className="mb-6 text-[20px] font-semibold">Comparer avec d'autres prestataires</h2>
@@ -268,6 +279,8 @@ export function ProProfile() {
   const p = PROS.find((x) => x.id === id) ?? PROS[0];
   const [tab, setTab] = useState("Services");
   const listings = LISTINGS.filter((l) => l.seller.split(" ")[0] === p.name.split(" ")[0]);
+  const follow = useSet("follow-pro");
+  const gate = useGate();
   return (
     <>
       <div className="h-36 bg-nuit sm:h-44"><div className="h-full w-full opacity-30 [background-image:linear-gradient(rgba(255,255,255,.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.08)_1px,transparent_1px)] [background-size:40px_40px]" /></div>
@@ -279,14 +292,14 @@ export function ProProfile() {
             <div className="text-nuit-400">{p.role} · {p.city}</div>
             <div className="mt-1 flex flex-wrap gap-4 text-[13px] text-nuit-400"><Stars value={p.rating} reviews={p.reviews} /><span>Membre depuis 2026</span><span>Répond en moins de 2 h</span></div>
           </div>
-          <div className="flex gap-2"><Link to="/messages" className="btn-primary"><MessageSquare className="h-4 w-4" />Contacter</Link><button className="btn-ghost">Se connecter</button></div>
+          <div className="flex gap-2"><Link to="/messages" className="btn-primary"><MessageSquare className="h-4 w-4" />Contacter</Link><button onClick={() => gate(() => toast(follow.toggle(p.id) ? `Vous suivez ${p.name}` : "Vous ne suivez plus ce professionnel", "info"))} className={follow.has(p.id) ? "btn-soft" : "btn-ghost"}>{follow.has(p.id) ? <><Check className="h-4 w-4" />Suivi</> : "Suivre"}</button></div>
         </div>
         <div className="flex gap-6 border-b border-ligne">
           {["Services", "Présentation", "Réalisations", "Avis"].map((t) => (
             <button key={t} onClick={() => setTab(t)} className={`relative py-4 text-[14px] font-medium ${tab === t ? "text-nuit" : "text-nuit-300 hover:text-nuit"}`}>{t}{tab === t && <motion.span layoutId="pt" className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-bordeaux" />}</button>
           ))}
         </div>
-        <div className="grid gap-10 py-8 lg:grid-cols-[1fr_320px]">
+        <div className="grid gap-10 py-8 lg:grid-cols-[1fr_320px] grid-cols-1 [&>*]:min-w-0">
           <div>
             {tab === "Services" && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2">{(listings.length ? listings : LISTINGS.slice(0, 2)).map((l) => <ListingCard key={l.id} l={l} />)}</div>}
             {tab === "Présentation" && <p className="text-[15px] leading-relaxed text-nuit-500">{p.bio} Basé à {p.city}, j'interviens auprès des particuliers, des entreprises et des églises.</p>}

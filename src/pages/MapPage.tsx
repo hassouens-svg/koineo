@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, LocateFixed, MessageCircle, Minus, Plus, Search, ShieldCheck, SlidersHorizontal, UserPlus, X } from "lucide-react";
 import { CENTER, KIND_META, MAP_ITEMS, type MapItem, type MapKind } from "../data/mock";
+import { toast, useGate, useSet } from "../lib/demo";
 import { Avatar, Verified } from "../components/ui";
 
 const RADII = [1, 5, 10, 25, 50, 100] as const;
@@ -53,6 +54,15 @@ function FitRadius({ radius }: { radius: number }) {
   return null;
 }
 
+/** Fonds de carte gratuits, sans clé d'API. On passe au suivant si le précédent échoue.
+ *  VITE_MAP_TILES permet d'imposer une autre URL (ex. un fournisseur avec clé plus tard). */
+const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
+const TILES: { layers: string[]; attribution: string; maxNative: number }[] = [
+  ...(import.meta.env.VITE_MAP_TILES ? [{ layers: [import.meta.env.VITE_MAP_TILES as string], attribution: "&copy; OpenStreetMap", maxNative: 19 }] : []),
+  { layers: [ESRI + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}", ESRI + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"], attribution: 'Fond &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, &copy; OpenStreetMap', maxNative: 16 },
+  { layers: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"], attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxNative: 19 },
+];
+
 export default function MapPage() {
   const [kinds, setKinds] = useState<Set<MapKind>>(new Set(Object.keys(KIND_META) as MapKind[]));
   const [radius, setRadius] = useState<number>(5);
@@ -60,6 +70,9 @@ export default function MapPage() {
   const [visible, setVisible] = useState(false);
   const [query, setQuery] = useState("");
   const [tilesOk, setTilesOk] = useState(true);
+  const [prov, setProv] = useState(0);
+  const connect = useSet("connect");
+  const gate = useGate();
   const errors = useRef(0);
 
   const items = useMemo(
@@ -119,11 +132,16 @@ export default function MapPage() {
 
       <div className="relative flex-1">
         <MapContainer center={[CENTER.lat, CENTER.lng]} zoom={13} zoomControl={false} zoomSnap={0.5} className={`h-full w-full ${tilesOk ? "" : "k-fallback"}`} attributionControl>
-          <TileLayer
-            url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>'
-            eventHandlers={{ tileerror: () => { if (++errors.current > 4) setTilesOk(false); } }}
-          />
+          {TILES[prov].layers.map((l, i) => (
+            <TileLayer
+              key={prov + "-" + i}
+              url={l}
+              maxNativeZoom={TILES[prov].maxNative}
+              maxZoom={19}
+              attribution={i === 0 ? TILES[prov].attribution : undefined}
+              eventHandlers={i === 0 ? { tileerror: () => { if (++errors.current > 4) { errors.current = 0; if (prov < TILES.length - 1) setProv(prov + 1); else setTilesOk(false); } } } : undefined}
+            />
+          ))}
           <Circle center={[CENTER.lat, CENTER.lng]} radius={radius * 1000} pathOptions={{ color: "#4E95CF", weight: 1.5, fillColor: "#4E95CF", fillOpacity: 0.06, dashArray: "4 6" }} />
           <Marker position={[CENTER.lat, CENTER.lng]} icon={meIcon} />
           {items.map((m) => <Marker key={m.id} position={[m.lat, m.lng]} icon={pinIcon(m, selected?.id === m.id)} eventHandlers={{ click: () => setSelected(m) }} />)}
@@ -148,7 +166,7 @@ export default function MapPage() {
               <div className="mt-3 flex flex-wrap gap-1.5">{selected.tags.map((t) => <span key={t} className="tag bg-nuit-50 normal-case tracking-normal text-nuit-500">{t}</span>)}</div>
               <div className="mt-5 grid grid-cols-2 gap-2">
                 <Link to="/messages" className="btn-primary btn-sm"><MessageCircle className="h-4 w-4" /> Message</Link>
-                <button className="btn-ghost btn-sm"><UserPlus className="h-4 w-4" /> Se connecter</button>
+                <button onClick={() => gate(() => toast(connect.toggle(selected.id) ? `Demande de connexion envoyée à ${selected.name}` : "Demande annulée", "info"))} className={`${connect.has(selected.id) ? "btn-soft" : "btn-ghost"} btn-sm`}><UserPlus className="h-4 w-4" /> {connect.has(selected.id) ? "Demande envoyée" : "Se connecter"}</button>
               </div>
               <div className="mt-3 flex items-center gap-1.5 text-[11px] text-nuit-300"><ShieldCheck className="h-3.5 w-3.5" /> Le membre contrôle qui peut le contacter.</div>
             </motion.div>

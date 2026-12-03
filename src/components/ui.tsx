@@ -53,8 +53,8 @@ export function Magnetic({ children, className = "", strength = 0.3 }: { childre
 /** Titre de section avec trait qui se dessine (style « Top catégories ») */
 export function SectionTitle({ eyebrow, title, action, light = false, className = "" }: { eyebrow?: string; title: ReactNode; action?: ReactNode; light?: boolean; className?: string }) {
   return (
-    <div className={`mb-8 flex items-end justify-between gap-6 ${className}`}>
-      <div>
+    <div className={`mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 ${className}`}>
+      <div className="min-w-0">
         {eyebrow && <div className={`eyebrow mb-2 ${light ? "!text-ciel-300" : ""}`}>{eyebrow}</div>}
         <h2 className={`title text-[26px] leading-tight sm:text-[32px] ${light ? "!text-white" : ""}`}>{title}</h2>
         <motion.div initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 0.9, ease, delay: 0.15 }} className="mt-3 h-[3px] w-14 origin-left bg-bordeaux" />

@@ -1,14 +1,15 @@
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Briefcase, Building2, Check, Church, EyeOff, Handshake, HeartHandshake, Lock, MapPin, Network, Search, ShieldCheck, ShoppingBag, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Briefcase, Heart, Building2, Check, Church, EyeOff, Handshake, HeartHandshake, Lock, MapPin, Network, Search, ShieldCheck, ShoppingBag, Users } from "lucide-react";
 import { Avatar, Magnetic, MoreLink, Reveal, SectionTitle, Stars, Verified, ease, spot } from "../components/ui";
 import { CAT_ICON } from "../components/catIcons";
 import { CATEGORIES, CHURCHES, JOBS, LISTINGS, MAP_ITEMS, PROS, TENDERS, img } from "../data/mock";
+import { toast, useGate, useSet } from "../lib/demo";
 
 /* ───────────── HERO ───────────── */
 const TABS = ["Services", "Professionnels", "Emplois", "Églises", "Événements"] as const;
-const TAB_TO: Record<(typeof TABS)[number], string> = { Services: "/annonces", Professionnels: "/professionnels", Emplois: "/emploi", Églises: "/eglises", Événements: "/eglises#evenements" };
+const TAB_TO: Record<(typeof TABS)[number], string> = { Services: "/annonces", Professionnels: "/recherche?type=Professionnels", Emplois: "/recherche?type=Emplois", Églises: "/recherche?type=Églises", Événements: "/recherche?type=Événements" };
 
 function Hero() {
   const nav = useNavigate();
@@ -18,7 +19,7 @@ function Hero() {
   const mx = useMotionValue(0), my = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 60, damping: 20 }), sy = useSpring(my, { stiffness: 60, damping: 20 });
   const ix = useTransform(sx, (v) => v * -18), iy = useTransform(sy, (v) => v * -12);
-  const submit = (e: FormEvent) => { e.preventDefault(); nav(`${TAB_TO[tab]}?q=${encodeURIComponent(q)}${cat ? `&cat=${cat}` : ""}`); };
+  const submit = (e: FormEvent) => { e.preventDefault(); nav(`${TAB_TO[tab]}${TAB_TO[tab].includes("?") ? "&" : "?"}q=${encodeURIComponent(q)}${cat ? `&cat=${cat}` : ""}`); };
   const words = ["L'écosystème", "qui", "nous", "connecte."];
 
   return (
@@ -52,7 +53,7 @@ function Hero() {
               <button key={t} onClick={() => setTab(t)} className={`relative shrink-0 px-4 py-2.5 text-[13px] font-medium transition ${tab === t ? "bg-white text-nuit" : "bg-nuit/55 text-white/85 backdrop-blur hover:bg-nuit/75"}`}>{t}</button>
             ))}
           </div>
-          <form onSubmit={submit} className="grid bg-white shadow-bar md:grid-cols-[1.4fr_1fr_1fr_auto]">
+          <form onSubmit={submit} className="grid bg-white shadow-bar md:grid-cols-[1.4fr_1fr_1fr_auto] grid-cols-1 [&>*]:min-w-0">
             <label className="flex items-center gap-3 border-b border-ligne px-5 py-4 md:border-b-0 md:border-r">
               <Search className="h-5 w-5 shrink-0 text-nuit-300" />
               <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Que recherchez-vous ?" className="w-full bg-transparent text-[15px] outline-none placeholder:text-nuit-300" />
@@ -121,11 +122,15 @@ function TopCategories() {
 
 /* ───────────── SERVICES POPULAIRES ───────────── */
 export function ListingCard({ l }: { l: (typeof LISTINGS)[number] }) {
+  const fav = useSet("fav");
+  const gate = useGate();
+  const on = fav.has(l.id);
   return (
     <Link to={`/annonces/${l.id}`} data-cursor="Voir" className="group block">
       <div className="relative aspect-[16/11] overflow-hidden rounded bg-nuit-50">
         <img src={l.photo} alt={l.title} loading="lazy" className="img-cover transition-transform duration-[1.1s] ease-out group-hover:scale-105" />
         {l.tag && <span className="tag absolute left-0 top-3 bg-white text-nuit">{l.tag}</span>}
+        <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); gate(() => toast(fav.toggle(l.id) ? "Ajouté aux favoris" : "Retiré des favoris", "info")); }} className={`absolute right-3 top-3 grid h-9 w-9 place-items-center bg-white/95 transition ${on ? "opacity-100" : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100"}`} aria-label="Favori"><Heart className={`h-4 w-4 ${on ? "fill-bordeaux text-bordeaux" : "text-nuit"}`} /></button>
       </div>
       <div className="pt-3.5">
         <div className="flex items-center gap-2 text-[12px] text-nuit-300"><Avatar src={l.sellerPhoto} name={l.seller} size={20} />{l.seller}{l.verified && <Verified className="!h-3.5 !w-3.5" />}<span className="ml-auto">{l.city}</span></div>
@@ -225,7 +230,7 @@ function MapTeaser() {
   const shown = pins.filter((p) => p.d <= r * 1.2 || r >= 50);
   return (
     <section className="mt-20 bg-nuit text-white">
-      <div className="wrap grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.1fr]">
+      <div className="wrap grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.1fr] grid-cols-1 [&>*]:min-w-0">
         <div>
           <div className="eyebrow !text-ciel-300">Pôle 5 · KOINÉO MAP</div>
           <h2 className="mt-2 text-[30px] font-semibold leading-tight tracking-[-.02em] sm:text-[40px]">Découvrir la communauté autour de soi.</h2>
@@ -294,7 +299,7 @@ function Providers() {
 function Churches() {
   return (
     <section id="eglises" className="wrap pt-20">
-      <div className="grid overflow-hidden rounded border border-ligne lg:grid-cols-[1fr_1.3fr]">
+      <div className="grid overflow-hidden rounded border border-ligne lg:grid-cols-[1fr_1.3fr] grid-cols-1 [&>*]:min-w-0">
         <div className="relative min-h-[260px] bg-nuit">
           <img src={img("worship-hands")} alt="" className="img-cover absolute inset-0 opacity-90" />
           <div className="absolute inset-0 bg-gradient-to-t from-nuit-950/90 to-nuit-950/10" />
@@ -356,7 +361,7 @@ function Vision() {
   const publics = ["Particuliers chrétiens", "Entrepreneurs et indépendants", "Professionnels et prestataires", "Entreprises", "Églises et ministères", "Associations chrétiennes", "Étudiants et jeunes diplômés", "Porteurs de projets"];
   return (
     <section className="mt-20 border-t border-ligne">
-      <div className="wrap grid gap-12 py-16 lg:grid-cols-[1.2fr_1fr]">
+      <div className="wrap grid gap-12 py-16 lg:grid-cols-[1.2fr_1fr] grid-cols-1 [&>*]:min-w-0">
         <div>
           <div className="eyebrow">Vision</div>
           <Reveal><p className="mt-3 text-[22px] font-medium leading-snug tracking-[-.01em] sm:text-[28px]">Devenir une plateforme de référence permettant à chaque membre de la communauté chrétienne francophone de <span className="text-ciel-600">trouver des opportunités</span>, de <span className="text-ciel-600">développer son activité</span>, de <span className="text-ciel-600">rencontrer des personnes</span> et de bénéficier des ressources de son environnement communautaire.</p></Reveal>

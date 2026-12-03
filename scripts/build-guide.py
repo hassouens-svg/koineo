@@ -138,8 +138,8 @@ def section_slide(i):
     text(s, Inches(0.6), Inches(4.6), Inches(6.3), Inches(1.2), d, 14, RGBColor(0xB5, 0xC0, 0xCF), line=1.3)
     pages = [p for p in PAGES if p["sec"] == i]
     for j, p in enumerate(pages):
-        col, row = j // 8, j % 8
-        x, y = Inches(7.7 + col * 2.8), Inches(1.4 + row * 0.62)
+        col, row = j // 10, j % 10
+        x, y = Inches(7.4 + col * 2.95), Inches(1.0 + row * 0.55)
         text(s, x, y, Inches(0.5), Inches(0.3), f"{j+1:02d}", 11, SKY, True)
         text(s, x + Inches(0.45), y - Inches(0.02), Inches(2.3), Inches(0.6), p["title"], 12, WHITE, line=1.1)
     footer(s, K.n, True)

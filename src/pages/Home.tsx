@@ -24,14 +24,14 @@ export default function Home() {
   const s = useSession()!;
   const nav = useNavigate();
   const [q, setQ] = useState("");
-  const go = (e: FormEvent) => { e.preventDefault(); nav(`/annonces?q=${encodeURIComponent(q)}`); };
+  const go = (e: FormEvent) => { e.preventDefault(); nav(`/recherche?q=${encodeURIComponent(q)}`); };
   const hour = new Date().getHours();
   const around = MAP_ITEMS.slice(0, 6);
 
   return (
     <>
       <div className="border-b border-ligne bg-nuit-50/60">
-        <div className="wrap grid items-center gap-6 py-8 lg:grid-cols-[1fr_1.2fr]">
+        <div className="wrap grid items-center gap-6 py-8 lg:grid-cols-[1fr_1.2fr] grid-cols-1 [&>*]:min-w-0">
           <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
             <div className="text-[13px] text-nuit-300">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })} · {s.city}</div>
             <h1 className="title mt-1 text-[28px] sm:text-[34px]">{hour < 18 ? "Bonjour" : "Bonsoir"} {s.first}.</h1>
@@ -44,7 +44,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="wrap grid gap-10 py-10 lg:grid-cols-[1fr_340px]">
+      <div className="wrap grid gap-10 py-10 lg:grid-cols-[1fr_340px] grid-cols-1 [&>*]:min-w-0">
         <div className="min-w-0 space-y-12">
           {/* Accès rapides */}
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded border border-ligne bg-ligne md:grid-cols-4">

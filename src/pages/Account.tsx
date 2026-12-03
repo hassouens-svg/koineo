@@ -4,7 +4,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Bookmark, Briefcase, Calendar, Camera, Check, Download, Eye, FileText, Heart, ImagePlus, MapPin, MessageSquare, Package, Sparkles, Star, Trash2, TrendingUp, Users, } from "lucide-react";
 import { Avatar, Stars, Toggle, Verified, ease, spot } from "../components/ui";
 import { CATEGORIES, CONVERSATIONS, JOBS, LISTINGS, ME, PROS } from "../data/mock";
-import { useSession } from "../lib/session";
+import { signOut, useSession } from "../lib/session";
+import { FormDrawer, toast, useDrawer } from "../lib/demo";
 
 const TABS = [
   ["profil", "Mon profil", Users], ["annonces", "Mes annonces", Package], ["services", "Mes services", Briefcase], ["commandes", "Mes commandes", FileText],
@@ -28,6 +29,15 @@ export function MySpace() {
   const [p, setP] = useState({ map: false, approx: true, contact: true, faith: false, emails: true, profile: true });
   const set = (k: keyof typeof p) => (v: boolean) => setP((x) => ({ ...x, [k]: v }));
   const [radius, setRadius] = useState(25);
+  const [interests, setInterests] = useState(CATEGORIES.slice(0, 3).map((c) => c.slug));
+  const [cancelled, setCancelled] = useState(false);
+  const del = useDrawer<boolean>();
+  const nav = useNavigate();
+  const exportData = () => {
+    const data = { profil: { nom: s.name, ville: s.city }, preferences: p, rayon_km: radius, centres_interet: interests, exporte_le: new Date().toISOString() };
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" })); a.download = "koineo-mes-donnees.json"; a.click();
+    toast("Vos données ont été téléchargées");
+  };
 
   return (
     <div className="wrap py-8">
@@ -37,7 +47,7 @@ export function MySpace() {
         <div className="grid grid-cols-3 divide-x divide-ligne border border-ligne text-center">{[["86", "Connexions"], ["4,9", "Note"], ["312", "Vues / mois"]].map(([v, l]) => <div key={l} className="px-5 py-2"><div className="text-[18px] font-semibold">{v}</div><div className="text-[11px] text-nuit-300">{l}</div></div>)}</div>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-[240px_1fr]">
+      <div className="grid gap-8 lg:grid-cols-[240px_1fr] grid-cols-1 [&>*]:min-w-0">
         <nav className="flex gap-1 overflow-x-auto scrollbar-none lg:flex-col">
           {TABS.map(([k, l, I]) => (
             <button key={k} onClick={() => setParams({ tab: k })} className={`relative flex shrink-0 items-center gap-3 rounded px-3 py-2.5 text-left text-[14px] ${tab === k ? "bg-nuit-50 font-medium text-nuit" : "text-nuit-400 hover:text-nuit"}`}>
@@ -53,7 +63,7 @@ export function MySpace() {
             {tab === "profil" && (
               <div className="max-w-2xl">
                 <h2 className="mb-5 text-[20px] font-semibold">Mon profil</h2>
-                <div className="mb-6 flex items-center gap-4"><Avatar src={s.photo} name={s.name} size={64} /><button className="btn-ghost btn-sm"><Camera className="h-4 w-4" />Changer la photo</button></div>
+                <div className="mb-6 flex items-center gap-4"><Avatar src={s.photo} name={s.name} size={64} /><label className="btn-ghost btn-sm cursor-pointer"><Camera className="h-4 w-4" />Changer la photo<input type="file" accept="image/*" className="hidden" onChange={(e) => { if (e.target.files?.[0]) toast("Photo mise à jour"); }} /></label></div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div><label className="label">Nom public</label><input className="input" defaultValue={s.name} /></div>
                   <div><label className="label">Type de compte</label><select className="input"><option>Particulier</option><option>Professionnel</option><option>Entreprise</option><option>Église ou association</option></select></div>
@@ -61,18 +71,18 @@ export function MySpace() {
                   <div><label className="label">Ville</label><input className="input" defaultValue={s.city} /></div>
                   <div className="sm:col-span-2"><label className="label">Présentation</label><textarea rows={3} className="input resize-none" defaultValue="Consultant marketing, j'accompagne les entrepreneurs et les églises dans leur communication." /></div>
                   <div className="sm:col-span-2"><label className="label">Compétences</label><input className="input" defaultValue="Marketing, Communication, Stratégie digitale" /></div>
-                  <div className="sm:col-span-2"><label className="label">Catégories d'intérêt</label><div className="flex flex-wrap gap-2">{CATEGORIES.slice(0, 8).map((c, i) => <button key={c.slug} className={`chip ${i < 3 ? "chip-on" : "chip-off"}`}>{c.short}</button>)}</div></div>
+                  <div className="sm:col-span-2"><label className="label">Catégories d'intérêt</label><div className="flex flex-wrap gap-2">{CATEGORIES.slice(0, 8).map((c, i) => <button key={c.slug} type="button" onClick={() => setInterests((x) => x.includes(c.slug) ? x.filter((y) => y !== c.slug) : [...x, c.slug])} className={`chip ${interests.includes(c.slug) ? "chip-on" : "chip-off"}`}>{c.short}</button>)}</div></div>
                 </div>
-                <button className="btn-primary mt-6">Enregistrer</button>
+                <button onClick={() => toast("Modifications enregistrées")} className="btn-primary mt-6">Enregistrer</button>
               </div>
             )}
             {tab === "annonces" && (
               <><div className="mb-4 flex items-center justify-between"><h2 className="text-[20px] font-semibold">Mes annonces</h2><Link to="/proposer" className="btn-primary btn-sm">Nouvelle annonce</Link></div>
-                {LISTINGS.slice(0, 3).map((l, i) => <Row key={l.id} cols="grid-cols-[64px_1fr_auto_auto]"><img src={l.photo} alt="" className="h-12 w-16 rounded object-cover" /><div><div className="font-medium">{l.title}</div><div className="text-[12px] text-nuit-300">{[128, 64, 31][i]} vues · {[6, 2, 1][i]} demandes</div></div><Status s={["En ligne", "En attente de validation", "En ligne"][i]} /><button className="text-[13px] text-ciel-600">Modifier</button></Row>)}</>
+                {LISTINGS.slice(0, 3).map((l, i) => <Row key={l.id} cols="grid-cols-[64px_1fr_auto_auto]"><img src={l.photo} alt="" className="h-12 w-16 rounded object-cover" /><div><div className="font-medium">{l.title}</div><div className="text-[12px] text-nuit-300">{[128, 64, 31][i]} vues · {[6, 2, 1][i]} demandes</div></div><Status s={["En ligne", "En attente de validation", "En ligne"][i]} /><Link to="/proposer" className="text-[13px] text-ciel-600">Modifier</Link></Row>)}</>
             )}
             {tab === "services" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes services</h2>{["Accompagnement marketing", "Audit de communication"].map((t, i) => <Row key={t} cols="grid-cols-[1fr_auto_auto]"><div className="font-medium">{t}</div><span className="text-nuit-400">{["12 demandes", "4 demandes"][i]}</span><Status s="En ligne" /></Row>)}</>)}
             {tab === "commandes" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes demandes</h2>{[["DEM-1042", "Site vitrine premium", "Ben Lefèvre", "En cours"], ["DEM-1031", "Captation vidéo de culte", "Kai Studio", "Terminée"]].map((r) => <Row key={r[0]} cols="grid-cols-[90px_1fr_auto]"><span className="text-[12px] text-nuit-300">{r[0]}</span><div><div className="font-medium">{r[1]}</div><div className="text-[12px] text-nuit-300">{r[2]}</div></div><Status s={r[3]} /></Row>)}</>)}
-            {tab === "reservations" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes réservations</h2><Row cols="grid-cols-[1fr_auto_auto]"><div><div className="font-medium">Tresses & soins naturels</div><div className="text-[12px] text-nuit-300">Grâce Beauté · sam. 20 déc. · 10 h</div></div><Status s="Confirmée" /><button className="text-[13px] text-bordeaux">Annuler</button></Row></>)}
+            {tab === "reservations" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes réservations</h2><Row cols="grid-cols-[1fr_auto_auto]"><div><div className="font-medium">Tresses & soins naturels</div><div className="text-[12px] text-nuit-300">Grâce Beauté · sam. 20 déc. · 10 h</div></div><Status s={cancelled ? "Annulée" : "Confirmée"} />{cancelled ? <span className="text-[13px] text-nuit-300">—</span> : <button onClick={() => { setCancelled(true); toast("Réservation annulée. Le prestataire est prévenu.", "info"); }} className="text-[13px] text-bordeaux">Annuler</button>}</Row></>)}
             {tab === "candidatures" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes candidatures</h2>{JOBS.slice(0, 3).map((j, i) => <Row key={j.id} cols="grid-cols-[1fr_auto]"><div><div className="font-medium">{j.title}</div><div className="text-[12px] text-nuit-300">{j.company} · envoyée {j.posted}</div></div><Status s={["Envoyée", "Entretien proposé", "Refusée"][i]} /></Row>)}</>)}
             {tab === "favoris" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes favoris</h2>{LISTINGS.slice(0, 4).map((l) => <Row key={l.id} cols="grid-cols-[64px_1fr_auto]"><img src={l.photo} alt="" className="h-12 w-16 rounded object-cover" /><Link to={`/annonces/${l.id}`} className="font-medium hover:text-ciel-600">{l.title}</Link><span>{l.price}</span></Row>)}</>)}
             {tab === "connexions" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes connexions <span className="text-nuit-300">· 86</span></h2><div className="grid gap-3 sm:grid-cols-2">{PROS.slice(0, 6).map((x) => <div key={x.id} className="flex items-center gap-3 border border-ligne p-3"><Avatar src={x.photo} name={x.name} size={44} /><div className="min-w-0 flex-1"><div className="font-medium">{x.name}</div><div className="truncate text-[12px] text-nuit-300">{x.role}</div></div><Link to="/messages" className="text-nuit-400 hover:text-nuit" aria-label="Message"><MessageSquare className="h-4 w-4" /></Link></div>)}</div></>)}
@@ -87,7 +97,7 @@ export function MySpace() {
                   ))}
                 </div>
                 <h3 className="mt-8 font-semibold">Mes données</h3>
-                <div className="mt-3 flex flex-wrap gap-2"><button className="btn-ghost"><Download className="h-4 w-4" />Exporter mes données</button><button className="btn-ghost !text-bordeaux"><Trash2 className="h-4 w-4" />Supprimer mon compte</button></div>
+                <div className="mt-3 flex flex-wrap gap-2"><button onClick={exportData} className="btn-ghost"><Download className="h-4 w-4" />Exporter mes données</button><button onClick={() => del.show(true)} className="btn-ghost !text-bordeaux"><Trash2 className="h-4 w-4" />Supprimer mon compte</button></div>
               </div>
             )}
             {tab === "geo" && (
@@ -96,12 +106,14 @@ export function MySpace() {
                 <div className="mt-5 grid gap-4 sm:grid-cols-2"><div><label className="label">Ville de référence</label><input className="input" defaultValue="Dijon" /></div><div><label className="label">Région</label><input className="input" defaultValue="Bourgogne-Franche-Comté" /></div></div>
                 <label className="label mt-6">Rayon par défaut</label>
                 <div className="flex flex-wrap gap-2">{[1, 5, 10, 25, 50, 100].map((r) => <button key={r} onClick={() => setRadius(r)} className={`chip ${radius === r ? "chip-on" : "chip-off"}`}>{r} km</button>)}<button className="chip chip-off">Toute la ville</button><button className="chip chip-off">Toute la région</button></div>
-                <button className="btn-primary mt-6">Enregistrer</button>
+                <button onClick={() => toast("Modifications enregistrées")} className="btn-primary mt-6">Enregistrer</button>
               </div>
             )}
           </motion.div>
         </AnimatePresence>
       </div>
+      <FormDrawer open={!!del.open} onClose={del.close} title="Supprimer mon compte" intro="Votre profil, vos annonces et vos messages seront supprimés. Cette action est définitive. Pensez à exporter vos données avant." done="Votre compte a été supprimé"
+        onDone={() => { signOut(); nav("/"); }} fields={[{ name: "confirm", label: "Tapez SUPPRIMER pour confirmer", required: true, placeholder: "SUPPRIMER" }, { name: "raison", label: "Pourquoi partez-vous ? (facultatif)", type: "textarea" }]} submit="Supprimer définitivement" />
     </div>
   );
 }
@@ -109,11 +121,12 @@ export function MySpace() {
 /* ───────────── ESPACE PROFESSIONNEL ───────────── */
 export function ProSpace() {
   const bars = [42, 55, 48, 66, 71, 64, 82, 90, 78, 95, 88, 100];
+  const assist = useDrawer<boolean>();
   return (
     <div className="wrap py-8">
       <div className="mb-8 flex flex-col justify-between gap-4 border-b border-ligne pb-6 sm:flex-row sm:items-end">
         <div><div className="eyebrow">Espace professionnel</div><h1 className="title mt-1 text-[28px]">Lumen Studio</h1><div className="text-[14px] text-nuit-400">Professionnel vérifié · Dijon</div></div>
-        <div className="flex gap-2"><Link to="/proposer" className="btn-primary">Publier un service</Link><Link to="/professionnels/p1" className="btn-ghost">Voir ma page publique</Link></div>
+        <div className="flex flex-wrap gap-2"><Link to="/proposer" className="btn-primary">Publier un service</Link><Link to="/professionnels/p1" className="btn-ghost">Voir ma page publique</Link></div>
       </div>
       <div className="grid gap-px overflow-hidden rounded border border-ligne bg-ligne sm:grid-cols-2 lg:grid-cols-4">
         {[[Eye, "Vues du profil", "1 284", "+18 %"], [MessageSquare, "Demandes reçues", "37", "+9"], [FileText, "Devis envoyés", "21", "62 % acceptés"], [Users, "Mises en relation", "29", "+7"]].map(([I, l, v, d]) => {
@@ -121,7 +134,7 @@ export function ProSpace() {
           return <div key={l as string} onMouseMove={spot} className="spot bg-white p-5"><div className="flex items-center gap-2 text-[13px] text-nuit-400"><Ic className="h-4 w-4" />{l as string}</div><div className="mt-2 text-[28px] font-semibold tracking-tight">{v as string}</div><div className="text-[12px] font-medium text-ciel-600">{d as string}</div></div>;
         })}
       </div>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr] [&>*]:min-w-0 grid-cols-1 [&>*]:min-w-0">
         <section className="card p-6">
           <div className="flex items-center justify-between"><h2 className="font-semibold">Vues du profil — 12 derniers mois</h2><TrendingUp className="h-4 w-4 text-ciel" /></div>
           <div className="mt-6 flex h-44 items-end gap-2">{bars.map((b, i) => <motion.div key={i} initial={{ height: 0 }} whileInView={{ height: `${b}%` }} viewport={{ once: true }} transition={{ delay: i * 0.04, duration: 0.7, ease }} className={`flex-1 ${i === bars.length - 1 ? "bg-bordeaux" : "bg-ciel-200 hover:bg-ciel"}`} />)}</div>
@@ -129,14 +142,16 @@ export function ProSpace() {
         </section>
         <section className="card p-6">
           <h2 className="font-semibold">Demandes en attente</h2>
-          {CONVERSATIONS.slice(0, 3).map((c) => <div key={c.id} className="flex items-center gap-3 border-b border-ligne py-3"><Avatar src={c.photo} name={c.name} size={36} /><div className="min-w-0 flex-1"><div className="text-[14px] font-medium">{c.name}</div><div className="truncate text-[12px] text-nuit-300">{c.last}</div></div><button className="btn-primary btn-sm">Répondre</button></div>)}
+          {CONVERSATIONS.slice(0, 3).map((c) => <div key={c.id} className="flex items-center gap-3 border-b border-ligne py-3"><Avatar src={c.photo} name={c.name} size={36} /><div className="min-w-0 flex-1"><div className="text-[14px] font-medium">{c.name}</div><div className="truncate text-[12px] text-nuit-300">{c.last}</div></div><Link to="/messages" className="btn-primary btn-sm">Répondre</Link></div>)}
         </section>
       </div>
       <section className="mt-8">
         <h2 className="mb-3 border-b border-ligne pb-3 font-semibold">Mes prestations</h2>
         {[["Accompagnement marketing", "En ligne", 12, "4,9"], ["Audit de communication", "En ligne", 5, "5,0"], ["Formation réseaux sociaux", "Brouillon", 0, "—"]].map((r) => <Row key={r[0] as string} cols="grid-cols-[1fr_auto_auto_auto]"><span className="font-medium">{r[0]}</span><Status s={r[1] as string} /><span className="text-nuit-400">{r[2]} commandes</span><span className="text-nuit-400">★ {r[3]}</span></Row>)}
       </section>
-      <div className="mt-8 flex items-center gap-4 border-l-2 border-ciel bg-ciel-50 px-5 py-4"><Sparkles className="h-5 w-5 text-ciel-600" /><p className="flex-1 text-[14px] text-nuit-500"><b className="text-nuit">Assistant KOINÉO</b> — préparer un devis, rédiger une réponse commerciale, optimiser votre profil.</p><button className="btn-ghost btn-sm">Ouvrir</button></div>
+      <div className="mt-8 flex items-center gap-4 border-l-2 border-ciel bg-ciel-50 px-5 py-4"><Sparkles className="h-5 w-5 text-ciel-600" /><p className="flex-1 text-[14px] text-nuit-500"><b className="text-nuit">Assistant KOINÉO</b> — préparer un devis, rédiger une réponse commerciale, optimiser votre profil.</p><button onClick={() => assist.show(true)} className="btn-ghost btn-sm shrink-0">Ouvrir</button></div>
+      <FormDrawer open={!!assist.open} onClose={assist.close} title="Assistant KOINÉO" intro="Dites ce que vous voulez préparer : l'assistant rédige un premier jet que vous relisez avant d'envoyer." done="Brouillon prêt dans vos messages"
+        fields={[{ name: "quoi", label: "Je veux", type: "select", options: ["Préparer un devis", "Rédiger une réponse à une demande", "Améliorer la présentation de mon profil", "Décrire un nouveau service"] }, { name: "details", label: "Les éléments à prendre en compte", type: "textarea", required: true }]} submit="Préparer le brouillon" />
     </div>
   );
 }
@@ -195,7 +210,7 @@ export function Publish() {
 
       <div className="mt-8 flex justify-between border-t border-ligne pt-6">
         <button onClick={() => (step ? setStep(step - 1) : nav(-1))} className="btn-ghost">{step ? "Précédent" : "Annuler"}</button>
-        <button onClick={() => (step < 3 ? setStep(step + 1) : nav("/mon-espace?tab=annonces"))} className="btn-accent">{step < 3 ? "Continuer" : "Publier l'annonce"}</button>
+        <button onClick={() => (step < 3 ? setStep(step + 1) : (toast("Annonce envoyée : elle sera en ligne après vérification"), nav("/mon-espace?tab=annonces")))} className="btn-accent">{step < 3 ? "Continuer" : "Publier l'annonce"}</button>
       </div>
     </div>
   );

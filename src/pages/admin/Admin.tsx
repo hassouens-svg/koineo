@@ -109,7 +109,7 @@ export function Dashboard() {
     <>
       <Head title="Tableau de bord" sub="Mercredi 3 décembre 2026 · vue d'ensemble de la plateforme"><select className="border border-ligne bg-white px-3 py-2 text-[13px]"><option>30 derniers jours</option><option>7 jours</option><option>12 mois</option></select><button className="btn-primary btn-sm"><Download className="h-4 w-4" />Rapport PDF</button></Head>
       <Stats items={KPIS.slice(0, 8)} />
-      <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[1.6fr_1fr] grid-cols-1 [&>*]:min-w-0">
         <Panel title="Inscriptions — 12 derniers mois" action={<span className="text-[12px] text-nuit-300">2 431 membres</span>}><div className="p-5"><Bars data={[82, 96, 120, 131, 150, 162, 171, 188, 205, 236, 281, 309]} /><div className="mt-2 flex justify-between text-[11px] text-nuit-300">{MONTHS.filter((_, i) => i % 2 === 0).map((m) => <span key={m}>{m}</span>)}</div></div></Panel>
         <Panel title="Répartition des comptes">
           <div className="p-5">
@@ -326,7 +326,7 @@ export function Commissions() {
   return (
     <>
       <Head title="Commissions" sub="Taux par catégorie, conformes aux obligations applicables aux marketplaces"><button className="btn-primary btn-sm"><Save className="h-4 w-4" />Enregistrer</button></Head>
-      <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr]">
+      <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr] grid-cols-1 [&>*]:min-w-0">
         <Panel title="Taux par catégorie">
           {CATEGORIES.map((c) => (
             <div key={c.slug} className="flex items-center gap-4 border-b border-ligne px-5 py-2.5 last:border-0">
@@ -453,7 +453,7 @@ export function Roles() {
           <tbody>{PERMS.map(([p], i) => <tr key={p} className="border-b border-ligne last:border-0 hover:bg-nuit-50/40"><td className="px-5 py-2.5">{p}</td>{ROLES.map((r, j) => <td key={r} className="px-3 py-2.5 text-center"><button disabled={j === 0} onClick={() => setM((x) => x.map((row, a) => (a === i ? row.map((v, b) => (b === j ? !v : v)) : row)))} className={`mx-auto grid h-5 w-5 place-items-center border transition ${m[i][j] ? "border-nuit bg-nuit text-white" : "border-nuit-200 bg-white"} ${j === 0 ? "opacity-60" : ""}`}>{m[i][j] && <Check className="h-3.5 w-3.5" />}</button></td>)}</tr>)}</tbody>
         </table></div>
       </Panel>
-      <div className="mt-6"><Panel title="Équipe d'administration">{team.map((u) => <div key={u.id} className="flex items-center gap-4 border-b border-ligne px-5 py-3 last:border-0"><Who name={u.name} sub={u.email} photo={u.photo} /><select defaultValue={u.role} className="ml-auto border border-ligne px-2 py-1.5 text-[13px]">{ROLES.map((r) => <option key={r}>{r}</option>)}</select><span className="hidden text-[12px] text-nuit-300 sm:block">2FA activée</span><button className="text-[12px] text-bordeaux">Retirer</button></div>)}</Panel></div>
+      <div className="mt-6"><Panel title="Équipe d'administration">{team.map((u) => <div key={u.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-ligne px-5 py-3 last:border-0"><Who name={u.name} sub={u.email} photo={u.photo} /><select defaultValue={u.role} className="ml-auto max-w-full border border-ligne px-2 py-1.5 text-[13px]">{ROLES.map((r) => <option key={r}>{r}</option>)}</select><span className="hidden text-[12px] text-nuit-300 sm:block">2FA activée</span><button className="text-[12px] text-bordeaux">Retirer</button></div>)}</Panel></div>
     </>
   );
 }

@@ -20,7 +20,7 @@
 
 1. **Ouverture** : le logo s'assemble, puis le nom KOINÉO apparaît.
 2. **Accueil public** `/` : les 12 catégories sont visibles en haut ; au survol, sous-services, prestataires recommandés et photo.
-3. **Découverte libre** : `/annonces`, `/professionnels`, `/eglises`, `/emploi`, `/business`, `/solidarite`, `/carte`, `/a-propos`, `/tarifs`.
+3. **Découverte libre** : `/annonces`, `/professionnels`, `/entreprises`, `/eglises`, `/evenements`, `/emploi`, `/business`, `/appels-offres/:id`, `/solidarite`, `/carte`, `/recherche`, `/a-propos`.
 4. **Passage à l'action** (contacter, devis, favori, postuler) : `/connexion` ou `/inscription` (type de compte → compte → consentements).
 5. **Membre connecté** : le même site, avec un accueil personnalisé, `/messages`, `/favoris`, `/notifications`, `/mon-espace` (11 onglets).
 6. **Espace professionnel (facultatif)** : `/proposer` (publication en 4 étapes) et `/espace-pro` (demandes, devis, revenus).
@@ -57,6 +57,8 @@ npm run dev
 ```
 
 Sans variables d'environnement, l'application tourne en **mode démo** (données fictives autour de Dijon).
+Fond de carte : Esri (gris clair) puis OpenStreetMap en secours, sans clé d'API. `VITE_MAP_TILES` permet d'imposer une autre URL de tuiles.
+
 Ajoutez `?nosplash` à l'URL pour passer l'écran d'ouverture, `?nocursor` pour le curseur natif.
 
 **Accès démo :** `?as=membre` ouvre la session d'un membre, `?as=admin` celle du super-administrateur (ou connectez-vous avec une adresse qui commence par `admin`, par ex. `admin@koineo.fr`).

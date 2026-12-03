@@ -15,6 +15,8 @@ import { About, Contact, Legal } from "./pages/PublicPages";
 import AdminLayout from "./pages/admin/AdminLayout";
 import * as A from "./pages/admin/Admin";
 import { useSession } from "./lib/session";
+import { Toaster } from "./lib/demo";
+import { Companies, CompanyPage, EventPage, Events, SearchPage, TenderPage } from "./pages/More";
 
 function shouldSplash() {
   try {
@@ -40,6 +42,7 @@ export default function App() {
   return (
     <>
       <Cursor />
+      <Toaster />
       <AnimatePresence>{splash && <Splash key="splash" />}</AnimatePresence>
       <Routes>
         <Route element={<SiteLayout />}>
@@ -55,6 +58,12 @@ export default function App() {
           <Route path="solidarite" element={<Solidarity />} />
           <Route path="eglises" element={<Churches />} />
           <Route path="eglises/:id" element={<ChurchPage />} />
+          <Route path="evenements" element={<Events />} />
+          <Route path="evenements/:id" element={<EventPage />} />
+          <Route path="entreprises" element={<Companies />} />
+          <Route path="entreprises/:id" element={<CompanyPage />} />
+          <Route path="appels-offres/:id" element={<TenderPage />} />
+          <Route path="recherche" element={<SearchPage />} />
           <Route path="a-propos" element={<About />} />
           <Route path="tarifs" element={<Navigate to="/" replace />} />
           <Route path="contact" element={<Contact />} />

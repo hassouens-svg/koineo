@@ -20,7 +20,7 @@ export default {
         bar: "0 12px 40px -12px rgba(24,43,69,.28)",
       },
       opacity: { 7: ".07", 12: ".12" },
-      maxWidth: { site: "1320px" },
+      maxWidth: { site: "1600px" },
     },
   },
   plugins: [],

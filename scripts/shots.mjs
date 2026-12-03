@@ -27,9 +27,12 @@ function tile(z, x, y) {
   r += `<path d="${d}" stroke="#BFD9EE" stroke-width="${Math.max(6, 22 * scale)}" fill="none" stroke-linecap="round"/>`;
   return r + "</svg>";
 }
-for (const c of [desk, mob]) await c.route(/basemaps\.cartocdn\.com/, (route) => {
-  const m = route.request().url().match(/\/(\d+)\/(\d+)\/(\d+)(@2x)?\.png/);
-  route.fulfill({ contentType: "image/svg+xml", body: tile(+m[1], +m[2], +m[3]) });
+for (const c of [desk, mob]) await c.route(/arcgisonline\.com|openstreetmap\.org\//, (route) => {
+  const u = route.request().url();
+  if (u.includes("Reference")) return route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>' });
+  const m = u.match(/\/(\d+)\/(\d+)\/(\d+)(\.png)?$/);
+  const esri = u.includes("arcgis"); // Esri : z/y/x
+  route.fulfill({ contentType: "image/svg+xml", body: tile(+m[1], esri ? +m[3] : +m[2], esri ? +m[2] : +m[3]) });
 });
 async function shot(ctx, path, file, opts = {}) {
   const p = await ctx.newPage();
@@ -50,9 +53,12 @@ const S = (ctx, path, file, opts) => (!only || only.test(file) ? shot(ctx, path,
 const deskM = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 const deskA = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 const mobM = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
-for (const c of [deskM, deskA, mobM]) await c.route(/basemaps\.cartocdn\.com/, (route) => {
-  const m = route.request().url().match(/\/(\d+)\/(\d+)\/(\d+)(@2x)?\.png/);
-  route.fulfill({ contentType: "image/svg+xml", body: tile(+m[1], +m[2], +m[3]) });
+for (const c of [deskM, deskA, mobM]) await c.route(/arcgisonline\.com|openstreetmap\.org\//, (route) => {
+  const u = route.request().url();
+  if (u.includes("Reference")) return route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>' });
+  const m = u.match(/\/(\d+)\/(\d+)\/(\d+)(\.png)?$/);
+  const esri = u.includes("arcgis"); // Esri : z/y/x
+  route.fulfill({ contentType: "image/svg+xml", body: tile(+m[1], esri ? +m[3] : +m[2], esri ? +m[2] : +m[3]) });
 });
 // Visiteur
 await S(desk, "/", "d-landing");
@@ -72,6 +78,12 @@ await S(desk, "/legal", "d-legal");
 await S(desk, "/mot-de-passe", "d-password");
 await S(desk, "/carte", "d-map-visitor", { wait: 3500 });
 await S(mob, "/annonces/l2", "m-listing");
+await S(desk, "/evenements", "d-events");
+await S(desk, "/evenements/e1", "d-event");
+await S(desk, "/entreprises", "d-companies");
+await S(desk, "/entreprises/co1", "d-company");
+await S(desk, "/appels-offres/t1", "d-tender");
+await S(desk, "/recherche?q=dijon", "d-search");
 await S(mob, "/", "m-splash", { splash: true, wait: 2300 });
 await S(mob, "/", "m-landing");
 await S(mob, "/inscription", "m-auth");

@@ -35,9 +35,9 @@ function Brand() {
   );
 }
 
-function Action({ to, icon: I, label, badge }: { to: string; icon: typeof Heart; label: string; badge?: number }) {
+function Action({ to, icon: I, label, badge, className = "" }: { to: string; icon: typeof Heart; label: string; badge?: number; className?: string }) {
   return (
-    <Link to={to} className="group relative flex flex-col items-center gap-1 px-3 text-white/85 transition hover:text-white">
+    <Link to={to} className={`group relative flex flex-col items-center gap-1 px-3 text-white/85 transition hover:text-white ${className}`}>
       <span className="relative">
         <I className="h-[21px] w-[21px] transition-transform duration-300 group-hover:-translate-y-0.5" strokeWidth={1.6} />
         {!!badge && <span className="absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-bordeaux px-1 text-[10px] font-semibold text-white">{badge}</span>}
@@ -156,20 +156,21 @@ export default function Header() {
       <div className={`bg-nuit transition-[height] duration-300 ${scrolled ? "h-[62px]" : "h-[72px]"}`}>
         <div className="wrap flex h-full items-center gap-6">
           <Brand />
-          <nav className="ml-4 hidden items-center gap-5 lg:flex">
+          <nav className="ml-2 hidden items-center gap-4 xl:flex 2xl:ml-4 2xl:gap-6">
             {POLES.map((p) => (
               <NavLink key={p.to} to={p.to} className={({ isActive }) => `u-line whitespace-nowrap text-[14px] font-medium transition ${isActive ? "on text-white" : "text-white/70 hover:text-white"}`}>{p.label}</NavLink>
             ))}
           </nav>
           <div className="ml-auto hidden items-center md:flex">
+            <Action to="/recherche" icon={Search} label="Rechercher" className="hidden lg:flex" />
             <Action to={guard("/favoris")} icon={Heart} label="Favoris" />
             <Action to={guard("/messages")} icon={Mail} label="Messages" badge={s ? 3 : 0} />
             <Action to={guard("/proposer")} icon={CirclePlus} label="Proposer" />
             <AccountMenu />
           </div>
-          <div className="ml-auto flex items-center gap-1 md:hidden">
-            <Link to="/annonces" className="grid h-10 w-10 place-items-center text-white" aria-label="Rechercher"><Search className="h-5 w-5" /></Link>
-            <Link to={guard("/messages")} className="grid h-10 w-10 place-items-center text-white" aria-label="Messages"><Mail className="h-5 w-5" /></Link>
+          <div className="ml-auto flex items-center gap-1 md:ml-0 xl:hidden">
+            <Link to="/recherche" className="grid h-10 w-10 place-items-center text-white md:hidden" aria-label="Rechercher"><Search className="h-5 w-5" /></Link>
+            <Link to={guard("/messages")} className="grid h-10 w-10 place-items-center text-white md:hidden" aria-label="Messages"><Mail className="h-5 w-5" /></Link>
             <button onClick={() => setMobile(true)} className="grid h-10 w-10 place-items-center text-white" aria-label="Menu"><Menu className="h-6 w-6" /></button>
           </div>
         </div>
@@ -206,7 +207,7 @@ export default function Header() {
       {/* Menu mobile */}
       <AnimatePresence>
         {mobile && (
-          <motion.div className="fixed inset-0 z-[950] flex flex-col bg-white" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", stiffness: 300, damping: 34 }}>
+          <motion.div className="fixed inset-0 z-[950] flex flex-col bg-white sm:left-auto sm:w-[440px] sm:shadow-bar" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", stiffness: 300, damping: 34 }}>
             <div className="flex h-[72px] items-center justify-between bg-nuit px-4"><Brand /><button onClick={() => setMobile(false)} className="grid h-10 w-10 place-items-center text-white" aria-label="Fermer"><X className="h-6 w-6" /></button></div>
             <div className="flex-1 overflow-y-auto px-5 py-6">
               {s ? (

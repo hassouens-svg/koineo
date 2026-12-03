@@ -69,7 +69,7 @@ export function Contact() {
   return (
     <>
       <PageTop crumbs={[["Contact"]]} title="Nous contacter" subtitle="Une question, un partenariat, la page de votre église : écrivez-nous." />
-      <div className="wrap grid gap-12 py-12 lg:grid-cols-[1fr_1.4fr]">
+      <div className="wrap grid gap-12 py-12 lg:grid-cols-[1fr_1.4fr] grid-cols-1 [&>*]:min-w-0">
         <div className="space-y-6">{[[Mail, "E-mail", "contact@koineo.app"], [MapPin, "Siège", "Dijon, France"], [MessageSquare, "Délai de réponse", "Sous 48 heures ouvrées"]].map(([I, t, v]) => { const Ic = I as typeof Mail; return <div key={t as string} className="flex gap-4 border-b border-ligne pb-5"><Ic className="h-5 w-5 text-ciel-600" /><div><div className="text-[13px] text-nuit-300">{t as string}</div><div className="font-medium">{v as string}</div></div></div>; })}</div>
         <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="grid gap-4 sm:grid-cols-2">
           <div><label className="label">Nom</label><input required className="input" /></div>
@@ -94,7 +94,7 @@ export function Legal() {
   return (
     <>
       <PageTop crumbs={[["Informations légales"]]} title="Informations légales" />
-      <div className="wrap grid gap-10 py-12 lg:grid-cols-[220px_1fr]">
+      <div className="wrap grid gap-10 py-12 lg:grid-cols-[220px_1fr] grid-cols-1 [&>*]:min-w-0">
         <nav className="hidden space-y-1 lg:block lg:sticky lg:top-[140px] lg:self-start">{S.map(([id, t]) => <a key={id} href={`#${id}`} className="block py-1.5 text-[14px] text-nuit-400 hover:text-nuit">{t}</a>)}</nav>
         <div className="max-w-3xl space-y-12">{S.map(([id, t, ps]) => <section key={id} id={id} className="scroll-mt-40"><h2 className="text-[22px] font-semibold">{t}</h2>{ps.map((p) => <p key={p} className="mt-3 text-[15px] leading-relaxed text-nuit-500">{p}</p>)}</section>)}</div>
       </div>
