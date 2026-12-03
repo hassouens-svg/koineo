@@ -10,13 +10,14 @@
 | Élément | Statut |
 |---|---|
 | Socle React 18 + TypeScript + Vite + Tailwind | ✅ |
-| Identité visuelle : logo vectoriel (SVG), palette Bleu nuit / Bordeaux / Or doux / Ivoire, typographie Plus Jakarta Sans, photos réelles de la communauté | ✅ |
+| Identité visuelle : logo vectoriel (SVG), palette Bleu nuit / Bordeaux / Bleu ciel / Or doux / Ivoire, typographie Poppins, fond blanc et angles nets, photos réelles | ✅ |
 | Landing page premium (hero photo animé, recherche Quoi/Où/Catégorie, narration des 6 pôles, constellation KOINÉO Map, pros vérifiés, CTA) | ✅ |
 | Pages publiques : annonces, annuaire des professionnels, à propos / confidentialité, contact | ✅ |
 | Authentification : connexion (e-mail, Google, Apple), mot de passe oublié, inscription en 3 étapes branchées sur Supabase Auth | ✅ |
 | Splash screen animé (assemblage « liquide » du logo) | ✅ |
-| Navigation type application : sidebar desktop, barre d'onglets flottante mobile, transitions de page | ✅ |
-| Écrans : Accueil, KOINÉO MAP, Marketplace, Business, Emploi, Solidarité, Églises, Messages, Notifications, Mon espace, Inscription (3 étapes + consentements RGPD), Back-office | ✅ (données de démo) |
+| En-tête à deux niveaux : pôles + barre des 12 catégories avec menu au survol (sous-services, prestataires) ; effets souris (curseur, lueur, boutons magnétiques) | ✅ |
+| ~30 pages : accueil personnalisé, annonces + fiche, catégories, annuaire pros + profil, Business, Emploi, Solidarité, Églises + page église, Messages, Favoris, Notifications, Mon espace (11 onglets), Espace pro, Publier, À propos, Tarifs, Contact, Légal | ✅ (données de démo) |
+| Back-office super-admin : 20 écrans (comptes, vérifications, contenus, signalements, transactions, commissions, abonnements, catégories, zones, activités suspectes, rôles et permissions, journal, paramètres) | ✅ (données de démo) |
 | KOINÉO MAP : carte Leaflet, filtres catégories, rayons 1→100 km, fiche profil, mode invisible | ✅ |
 | Schéma Supabase complet : tables, PostGIS, RLS, triggers, fonction `nearby_members` | ✅ (`supabase/migrations/0001_init.sql`) |
 | PWA installable (manifest + icônes) | ✅ |

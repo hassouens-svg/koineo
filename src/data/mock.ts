@@ -8,14 +8,14 @@ export type MapKind = "membre" | "entrepreneur" | "pro" | "service" | "eglise" |
 
 /** Uniquement des teintes de la charte (bleu nuit, bordeaux, or) */
 export const KIND_META: Record<MapKind, { label: string; color: string }> = {
-  membre: { label: "Membres", color: "#182B45" },
+  membre: { label: "Membres", color: "#4E95CF" },
   entrepreneur: { label: "Entrepreneurs", color: "#762F43" },
-  pro: { label: "Professionnels", color: "#2A4468" },
-  service: { label: "Prestataires", color: "#933B54" },
-  eglise: { label: "Églises", color: "#9E7F45" },
-  asso: { label: "Associations", color: "#C7A66A" },
-  evenement: { label: "Événements", color: "#C27D91" },
-  emploi: { label: "Opportunités", color: "#7F93B0" },
+  pro: { label: "Professionnels", color: "#182B45" },
+  service: { label: "Prestataires", color: "#2F76B4" },
+  eglise: { label: "Églises", color: "#C7A66A" },
+  asso: { label: "Associations", color: "#9E7F45" },
+  evenement: { label: "Événements", color: "#933B54" },
+  emploi: { label: "Opportunités", color: "#56698A" },
 };
 
 export type MapItem = {
@@ -55,16 +55,6 @@ export const LISTINGS: Listing[] = [
   { id: "l8", title: "Reportage photo de mariage", seller: "Kai Studio", sellerPhoto: img("p-kai"), price: "dès 890 €", category: "Audiovisuel", rating: 4.9, reviews: 17, city: "Dijon", photo: img("cat-wedding") },
 ];
 
-export const CATEGORIES = [
-  { label: "Informatique & web", photo: img("cat-tech"), count: 128 },
-  { label: "Photo & vidéo", photo: img("cat-photo2"), count: 64 },
-  { label: "Événementiel", photo: img("cat-event"), count: 91 },
-  { label: "Traiteur", photo: img("cat-food2"), count: 47 },
-  { label: "Coiffure & beauté", photo: img("cat-salon"), count: 76 },
-  { label: "Bâtiment & travaux", photo: img("cat-build"), count: 58 },
-  { label: "Formation & coaching", photo: img("cat-training"), count: 83 },
-  { label: "Mariage", photo: img("cat-wedding"), count: 39 },
-];
 export const CATEGORY_NAMES = ["Informatique", "Audiovisuel", "Événementiel", "Restauration", "Beauté", "Bâtiment", "Formation", "Transport", "Administratif", "Immobilier", "Bien-être", "Graphisme"];
 
 export const JOBS = [
@@ -113,3 +103,74 @@ export const MEMBERS = [
 ];
 
 export const ME = { name: "Nathan Mbeki", first: "Nathan", role: "Consultant marketing · Fondateur de Lumen Studio", city: "Dijon", photo: img("p-nathan") };
+
+/* ───────── Catégories du cahier des charges (Pôle 1) ───────── */
+export type Category = { slug: string; label: string; short: string; photo: string; count: number; subs: string[] };
+export const CATEGORIES: Category[] = [
+  { slug: "numerique", label: "Informatique et numérique", short: "Numérique", photo: img("cat-tech"), count: 128, subs: ["Création de site web", "Application mobile", "Maintenance informatique", "Référencement (SEO)", "Formation bureautique"] },
+  { slug: "graphisme", label: "Communication et graphisme", short: "Graphisme", photo: img("notes"), count: 74, subs: ["Logo et identité", "Flyers et affiches", "Réseaux sociaux", "Rédaction", "Impression"] },
+  { slug: "beaute", label: "Coiffure et beauté", short: "Beauté", photo: img("cat-salon"), count: 96, subs: ["Coiffure afro", "Tresses et locks", "Maquillage", "Onglerie", "Barbier"] },
+  { slug: "evenementiel", label: "Événementiel et décoration", short: "Événementiel", photo: img("cat-event"), count: 91, subs: ["Décoration de mariage", "Sonorisation", "Location de salle", "Animation", "Wedding planner"] },
+  { slug: "audiovisuel", label: "Photographie et audiovisuel", short: "Audiovisuel", photo: img("cat-photo2"), count: 64, subs: ["Photographe", "Vidéaste", "Captation de culte", "Montage vidéo", "Drone"] },
+  { slug: "formation", label: "Formation et accompagnement", short: "Formation", photo: img("cat-training"), count: 83, subs: ["Soutien scolaire", "Cours de musique", "Coaching professionnel", "Langues", "Prise de parole"] },
+  { slug: "batiment", label: "Bâtiment et bricolage", short: "Bâtiment", photo: img("cat-build"), count: 58, subs: ["Peinture", "Plomberie", "Électricité", "Rénovation", "Petits travaux"] },
+  { slug: "transport", label: "Transport et logistique", short: "Transport", photo: img("sol-boxes"), count: 37, subs: ["Déménagement", "Livraison", "Chauffeur", "Location de véhicule", "Transport de groupe"] },
+  { slug: "administratif", label: "Services administratifs", short: "Administratif", photo: img("bible-hands"), count: 42, subs: ["Comptabilité", "Juridique", "Démarches administratives", "Secrétariat", "Assurances"] },
+  { slug: "immobilier", label: "Immobilier", short: "Immobilier", photo: img("biz-team"), count: 29, subs: ["Location", "Achat et vente", "Colocation", "Gestion locative", "Diagnostics"] },
+  { slug: "traiteur", label: "Restauration et traiteur", short: "Traiteur", photo: img("cat-food2"), count: 47, subs: ["Traiteur mariage", "Pâtisserie", "Cuisine africaine", "Repas d'église", "Chef à domicile"] },
+  { slug: "bien-etre", label: "Bien-être et accompagnement", short: "Bien-être", photo: img("hands-help"), count: 33, subs: ["Écoute et accompagnement", "Sport et coaching", "Massage", "Nutrition", "Aide aux aînés"] },
+];
+
+export const LISTING_DETAILS: Record<string, { desc: string; includes: string[]; delay: string; cat: string }> = {
+  l1: { cat: "numerique", desc: "Site vitrine sur mesure pour indépendants, associations et églises : maquette, développement, mise en ligne et formation à la prise en main.", includes: ["Maquette personnalisée", "Jusqu'à 6 pages", "Formulaire de contact", "Référencement de base", "Formation 1 h"], delay: "3 semaines" },
+  l2: { cat: "audiovisuel", desc: "Captation de culte, conférence ou concert en multicaméra 4K, avec son professionnel et diffusion en direct possible.", includes: ["3 caméras 4K", "Prise de son", "Montage", "Diffusion en direct (option)"], delay: "Sous 7 jours" },
+  l3: { cat: "traiteur", desc: "Cuisine afro-fusion pour mariages, baptêmes et séminaires. Service, vaisselle et dressage inclus.", includes: ["Menu personnalisé", "Dégustation", "Service en salle", "Vaisselle"], delay: "Réservation 2 mois avant" },
+  l4: { cat: "evenementiel", desc: "Décoration complète de salle de réception : arches, centres de table, éclairage et mise en place le jour J.", includes: ["Visite technique", "Installation", "Démontage"], delay: "Selon date" },
+  l5: { cat: "formation", desc: "Gagner en assurance à l'oral : prédication, présentation professionnelle, prise de parole en réunion.", includes: ["Séance individuelle", "Exercices filmés", "Plan de progression"], delay: "Sous 48 h" },
+  l6: { cat: "beaute", desc: "Tresses, locks et soins naturels, à domicile ou en salon, pour femmes, hommes et enfants.", includes: ["Conseil", "Soin du cuir chevelu", "Produits naturels"], delay: "Sous 3 jours" },
+  l7: { cat: "batiment", desc: "Peinture, placo, petits travaux de rénovation. Devis gratuit envoyé sous 48 heures.", includes: ["Visite gratuite", "Devis détaillé", "Nettoyage du chantier"], delay: "Devis sous 48 h" },
+  l8: { cat: "audiovisuel", desc: "Reportage photo de mariage, de la préparation à la soirée, avec galerie en ligne.", includes: ["Préparatifs", "Cérémonie", "Soirée", "Galerie privée"], delay: "Livraison 4 semaines" },
+};
+
+export const PROS = MEMBERS.map((m, i) => ({
+  id: `p${i + 1}`, ...m,
+  rating: [4.9, 4.8, 5.0, 4.6, 4.9, 5.0, 4.7, 4.5, 4.9, 4.6, 4.8, 4.9][i],
+  reviews: [38, 54, 9, 33, 21, 17, 26, 8, 87, 12, 19, 44][i],
+  skills: [["React", "Shopify", "SEO"], ["Traiteur", "Mariage"], ["Coaching", "Prise de parole"], ["Peinture", "Placo"], ["Droit du travail", "Associations"], ["Vidéo", "Drone"], ["Comptabilité", "Paie"], ["Location", "Vente"], ["Tresses", "Locks"], ["Recrutement", "RH"], ["Identité visuelle", "Print"], ["Direction", "Digital"]][i],
+  bio: "Membre de la communauté, je mets mes compétences au service des particuliers, des entreprises et des églises.",
+}));
+
+export const EVENTS = [
+  { id: "e1", title: "Soirée louange inter-églises", date: "Sam. 13 déc.", time: "20 h", place: "Place Darcy, Dijon", by: "Collectif Dijon Louange", going: 214 },
+  { id: "e2", title: "Afterwork entrepreneurs chrétiens", date: "Jeu. 18 déc.", time: "18 h 30", place: "Lumen Studio, Dijon", by: "KOINÉO Business", going: 24 },
+  { id: "e3", title: "Collecte de vêtements d'hiver", date: "Dim. 21 déc.", time: "14 h", place: "Les Mains Ouvertes", by: "Les Mains Ouvertes", going: 38 },
+  { id: "e4", title: "Atelier CV et entretien", date: "Mer. 7 janv.", time: "19 h", place: "Église Le Rocher", by: "Église Le Rocher", going: 17 },
+];
+
+export const CHURCHES = [
+  { id: "c1", name: "Église Le Rocher", type: "Église évangélique", city: "Dijon", members: 350, photo: img("worship-hands"), verified: true, need: "Recherche un vidéaste pour la captation du dimanche" },
+  { id: "c2", name: "Paroisse Saint-Michel", type: "Paroisse catholique", city: "Dijon", members: 600, photo: img("bible"), verified: true, need: "Recherche un développeur web pour le site paroissial" },
+  { id: "c3", name: "Les Mains Ouvertes", type: "Association solidaire", city: "Dijon", members: 45, photo: img("sol-boxes"), verified: true, need: "Recherche des bénévoles pour l'aide aux devoirs" },
+  { id: "c4", name: "Centre Chrétien de Lyon", type: "Église protestante", city: "Lyon", members: 900, photo: img("conference"), verified: true, need: "Recherche un prestataire de sonorisation" },
+  { id: "c5", name: "Jeunesse en Mission", type: "Ministère jeunesse", city: "Besançon", members: 120, photo: img("biz-students"), need: "Recherche un décorateur pour le camp d'été" },
+  { id: "c6", name: "Église Vie Nouvelle", type: "Église évangélique", city: "Beaune", members: 180, photo: img("worship-neon"), need: "Recherche un traiteur pour le repas de Noël" },
+];
+
+export const TENDERS = [
+  { id: "t1", title: "Refonte de l'intranet d'une fédération d'églises", by: "Lumen Tech", budget: "8–12 k€", deadline: "20 déc.", offers: 6 },
+  { id: "t2", title: "Sonorisation pour un concert de 800 personnes", by: "Centre Chrétien de Lyon", budget: "3–5 k€", deadline: "5 janv.", offers: 3 },
+  { id: "t3", title: "Identité visuelle d'une association jeunesse", by: "Jeunesse en Mission", budget: "1,5 k€", deadline: "10 janv.", offers: 9 },
+];
+
+export const GROUPS = [
+  { name: "Entrepreneurs Bourgogne", members: 312 }, { name: "Créatifs & médias", members: 198 },
+  { name: "Femmes entrepreneures", members: 254 }, { name: "Tech & numérique", members: 176 },
+];
+
+export const NOTIFS = [
+  { t: "Ben Lefèvre a répondu à votre demande de devis", time: "il y a 5 min", kind: "devis", unread: true },
+  { t: "Nouvel événement près de chez vous : Soirée louange inter-églises", time: "il y a 1 h", kind: "evenement", unread: true },
+  { t: "Ava Mensah a accepté votre demande de connexion", time: "il y a 3 h", kind: "connexion", unread: false },
+  { t: "Une offre correspond à votre alerte « Communication · Dijon »", time: "hier", kind: "emploi", unread: false },
+  { t: "Votre annonce « Accompagnement marketing » a été validée", time: "lun.", kind: "annonce", unread: false },
+];

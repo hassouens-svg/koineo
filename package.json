@@ -10,7 +10,7 @@
     "typecheck": "tsc -b --noEmit"
   },
   "dependencies": {
-    "@fontsource-variable/plus-jakarta-sans": "5.1.1",
+    "@fontsource/poppins": "^5.1.1",
     "@supabase/supabase-js": "2.47.10",
     "framer-motion": "11.15.0",
     "leaflet": "1.9.4",

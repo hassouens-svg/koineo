@@ -1,66 +1,100 @@
 import { AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import AppShell from "./components/AppShell";
-import PublicLayout from "./components/PublicLayout";
+import SiteLayout from "./components/SiteLayout";
 import Splash from "./components/Splash";
+import Cursor from "./components/Cursor";
 import Landing from "./pages/Landing";
 import Home from "./pages/Home";
 import MapPage from "./pages/MapPage";
-import Marketplace from "./pages/Marketplace";
-import { Business, Churches, Jobs, Messages, Notifications, Solidarity } from "./pages/Sections";
-import { Admin, Me } from "./pages/Account";
+import { Categories, ListingDetail, Listings, ProProfile, Pros } from "./pages/Marketplace";
+import { Business, ChurchPage, Churches, Favorites, Jobs, Messages, Notifications, Solidarity } from "./pages/Sections";
+import { MySpace, ProSpace, Publish } from "./pages/Account";
 import { ForgotPassword, Login, Register } from "./pages/Auth";
-import { About, Contact, Directory, PublicListings } from "./pages/PublicPages";
+import { About, Contact, Legal, Pricing } from "./pages/PublicPages";
+import AdminLayout from "./pages/admin/AdminLayout";
+import * as A from "./pages/admin/Admin";
+import { useSession } from "./lib/session";
 
 function shouldSplash() {
   try {
     if (new URLSearchParams(location.search).has("nosplash")) return false;
     return !sessionStorage.getItem("koineo-splash");
-  } catch {
-    return true;
-  }
+  } catch { return true; }
+}
+
+/** Pages réservées aux membres connectés */
+function Member({ children }: { children: JSX.Element }) {
+  return useSession() ? children : <Navigate to="/connexion" replace />;
 }
 
 export default function App() {
   const [splash, setSplash] = useState(shouldSplash);
+  const s = useSession();
   useEffect(() => {
     if (!splash) return;
-    const t = setTimeout(() => {
-      setSplash(false);
-      try { sessionStorage.setItem("koineo-splash", "1"); } catch { /* ignore */ }
-    }, 2700);
+    const t = setTimeout(() => { setSplash(false); try { sessionStorage.setItem("koineo-splash", "1"); } catch { /* ignore */ } }, 2700);
     return () => clearTimeout(t);
   }, [splash]);
 
   return (
     <>
+      <Cursor />
       <AnimatePresence>{splash && <Splash key="splash" />}</AnimatePresence>
       <Routes>
-        <Route element={<PublicLayout />}>
-          <Route index element={<Landing />} />
-          <Route path="annonces" element={<PublicListings />} />
-          <Route path="membres" element={<Directory />} />
-          <Route path="a-propos" element={<About />} />
-          <Route path="contact" element={<Contact />} />
-        </Route>
-        <Route path="connexion" element={<Login />} />
-        <Route path="inscription" element={<Register />} />
-        <Route path="mot-de-passe" element={<ForgotPassword />} />
-        <Route path="bienvenue" element={<Navigate to="/inscription" replace />} />
-        <Route path="app" element={<AppShell />}>
-          <Route index element={<Home />} />
-          <Route path="map" element={<MapPage />} />
-          <Route path="marketplace" element={<Marketplace />} />
+        <Route element={<SiteLayout />}>
+          <Route index element={s ? <Home /> : <Landing />} />
+          <Route path="decouvrir" element={<Landing />} />
+          <Route path="annonces" element={<Listings />} />
+          <Route path="annonces/:id" element={<ListingDetail />} />
+          <Route path="categories" element={<Categories />} />
+          <Route path="professionnels" element={<Pros />} />
+          <Route path="professionnels/:id" element={<ProProfile />} />
           <Route path="business" element={<Business />} />
           <Route path="emploi" element={<Jobs />} />
           <Route path="solidarite" element={<Solidarity />} />
           <Route path="eglises" element={<Churches />} />
-          <Route path="messages" element={<Messages />} />
-          <Route path="notifications" element={<Notifications />} />
-          <Route path="moi" element={<Me />} />
-          <Route path="admin" element={<Admin />} />
+          <Route path="eglises/:id" element={<ChurchPage />} />
+          <Route path="a-propos" element={<About />} />
+          <Route path="tarifs" element={<Pricing />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="legal" element={<Legal />} />
+          <Route path="messages" element={<Member><Messages /></Member>} />
+          <Route path="favoris" element={<Member><Favorites /></Member>} />
+          <Route path="notifications" element={<Member><Notifications /></Member>} />
+          <Route path="mon-espace" element={<Member><MySpace /></Member>} />
+          <Route path="espace-pro" element={<Member><ProSpace /></Member>} />
+          <Route path="proposer" element={<Member><Publish /></Member>} />
         </Route>
+        <Route element={<SiteLayout footer={false} />}><Route path="carte" element={<MapPage />} /></Route>
+        <Route path="connexion" element={<Login />} />
+        <Route path="inscription" element={<Register />} />
+        <Route path="mot-de-passe" element={<ForgotPassword />} />
+        <Route path="admin" element={<AdminLayout />}>
+          <Route index element={<A.Dashboard />} />
+          <Route path="statistiques" element={<A.Statistics />} />
+          <Route path="utilisateurs" element={<A.UsersPage />} />
+          <Route path="professionnels" element={<A.ProsPage />} />
+          <Route path="verifications" element={<A.Verifications />} />
+          <Route path="entreprises" element={<A.Companies />} />
+          <Route path="structures" element={<A.Orgs />} />
+          <Route path="annonces" element={<A.ListingsPage />} />
+          <Route path="publications" element={<A.PostsPage />} />
+          <Route path="signalements" element={<A.ReportsPage />} />
+          <Route path="editorial" element={<A.Editorial />} />
+          <Route path="categories" element={<A.CategoriesAdmin />} />
+          <Route path="transactions" element={<A.TransactionsPage />} />
+          <Route path="commissions" element={<A.Commissions />} />
+          <Route path="abonnements" element={<A.Subscriptions />} />
+          <Route path="zones" element={<A.Zones />} />
+          <Route path="suspect" element={<A.Suspicious />} />
+          <Route path="roles" element={<A.Roles />} />
+          <Route path="journal" element={<A.AuditLog />} />
+          <Route path="parametres" element={<A.Settings />} />
+        </Route>
+        {/* Anciennes adresses */}
+        <Route path="app/*" element={<Navigate to="/" replace />} />
+        <Route path="membres" element={<Navigate to="/professionnels" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

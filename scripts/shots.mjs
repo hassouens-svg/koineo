@@ -35,36 +35,57 @@ async function shot(ctx, path, file, opts = {}) {
   const p = await ctx.newPage();
   await p.goto(base + path + (path.includes("?") ? "&" : "?") + (opts.splash ? "" : "nosplash=1"));
   await p.waitForTimeout(opts.wait ?? 1800);
+  if (opts.hover) { await p.hover(opts.hover); await p.waitForTimeout(700); }
   if (opts.full) {
     const h = await p.evaluate(() => document.body.scrollHeight);
     for (let y = 0; y < h; y += 500) { await p.evaluate((yy) => scrollTo(0, yy), y); await p.waitForTimeout(120); }
     await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(600);
   }
-  if (opts.click) { await p.locator(opts.click).nth(4).click({ force: true }); await p.waitForTimeout(900); }
+  if (opts.click) { await p.locator(opts.click).nth(opts.nth ?? 4).click({ force: true }); await p.waitForTimeout(900); }
   await p.screenshot({ path: `${out}/${file}.png`, fullPage: !!opts.full });
   await p.close();
 }
-await shot(desk, "/", "d-landing");
-await shot(desk, "/", "d-landing-full", { full: true, wait: 2500 });
-await shot(desk, "/app", "d-home");
-await shot(desk, "/app/map", "d-map", { wait: 3500 });
-await shot(desk, "/app/marketplace", "d-market");
-await shot(desk, "/app/moi", "d-me");
-await shot(desk, "/connexion", "d-login");
-await shot(desk, "/inscription", "d-auth");
-await shot(desk, "/membres", "d-directory");
-await shot(desk, "/app/business", "d-business");
-await shot(desk, "/app/eglises", "d-churches");
-await shot(desk, "/app/emploi", "d-jobs");
-await shot(desk, "/app/solidarite", "d-solidarity");
-await shot(desk, "/app/admin", "d-admin");
-await shot(mob, "/", "m-splash", { splash: true, wait: 2300 });
-await shot(mob, "/", "m-landing");
-await shot(mob, "/app", "m-home");
-await shot(mob, "/app/map", "m-map", { wait: 3500 });
-await shot(mob, "/app/map", "m-map-profile", { wait: 3500, click: ".leaflet-marker-icon" });
-await shot(mob, "/app/marketplace", "m-market");
-await shot(mob, "/app/moi", "m-me");
-await shot(mob, "/inscription", "m-auth");
+const only = process.argv[4] ? new RegExp(process.argv[4]) : null;
+const S = (ctx, path, file, opts) => (!only || only.test(file) ? shot(ctx, path, file, opts) : null);
+const deskM = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const deskA = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const mobM = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+for (const c of [deskM, deskA, mobM]) await c.route(/basemaps\.cartocdn\.com/, (route) => {
+  const m = route.request().url().match(/\/(\d+)\/(\d+)\/(\d+)(@2x)?\.png/);
+  route.fulfill({ contentType: "image/svg+xml", body: tile(+m[1], +m[2], +m[3]) });
+});
+// Visiteur
+await S(desk, "/", "d-landing");
+await S(desk, "/", "d-landing-full", { full: true, wait: 2500 });
+await S(desk, "/", "d-mega", { hover: "header button:has-text('Audiovisuel')" });
+await S(desk, "/annonces", "d-market");
+await S(desk, "/annonces/l2", "d-listing");
+await S(desk, "/professionnels", "d-directory");
+await S(desk, "/a-propos", "d-about");
+await S(desk, "/connexion", "d-login");
+await S(desk, "/inscription", "d-auth");
+await S(mob, "/", "m-splash", { splash: true, wait: 2300 });
+await S(mob, "/", "m-landing");
+await S(mob, "/inscription", "m-auth");
+// Membre connecté
+await S(deskM, "/?as=membre", "d-home");
+await S(deskM, "/carte", "d-map", { wait: 3500 });
+await S(deskM, "/business", "d-business");
+await S(deskM, "/emploi", "d-jobs");
+await S(deskM, "/solidarite", "d-solidarity");
+await S(deskM, "/eglises", "d-churches");
+await S(deskM, "/messages", "d-messages");
+await S(deskM, "/mon-espace?tab=confidentialite", "d-me");
+await S(deskM, "/espace-pro", "d-pro");
+await S(deskM, "/proposer", "d-publish");
+await S(mobM, "/?as=membre", "m-home");
+await S(mobM, "/carte", "m-map", { wait: 3500 });
+await S(mobM, "/carte", "m-map-profile", { wait: 3500, click: ".leaflet-marker-icon" });
+await S(mobM, "/annonces", "m-market");
+await S(mobM, "/mon-espace", "m-me");
+// Super administrateur
+await S(deskA, "/admin?as=admin", "a-dashboard");
+for (const [r, f] of [["statistiques", "a-stats"], ["utilisateurs", "a-users"], ["verifications", "a-verifs"], ["annonces", "a-listings"], ["signalements", "a-reports"], ["transactions", "a-transactions"], ["commissions", "a-commissions"], ["categories", "a-categories"], ["zones", "a-zones"], ["roles", "a-roles"], ["suspect", "a-suspect"], ["parametres", "a-settings"], ["journal", "a-journal"]]) await S(deskA, "/admin/" + r, f);
+await S(deskA, "/admin/utilisateurs", "a-user-drawer", { click: "tbody tr button[aria-label=Ouvrir]", nth: 1 });
 await b.close();
 console.log("shots ok");

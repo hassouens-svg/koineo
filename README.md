@@ -12,11 +12,19 @@
 
 ![Landing page](docs/screens/d-landing.png)
 
-| Espace connecté | KOINÉO MAP | Mobile |
+| Menu catégories au survol | Accueil membre | Back-office super-admin |
 |---|---|---|
-| ![Accueil](docs/screens/d-home.png) | ![Carte](docs/screens/d-map.png) | ![Profil](docs/screens/m-map-profile.png) |
+| ![Menu](docs/screens/d-mega.png) | ![Accueil](docs/screens/d-home.png) | ![Admin](docs/screens/a-dashboard.png) |
 
-**Parcours :** splash (logo animé) → landing `/` → pages publiques (`/annonces`, `/membres`, `/a-propos`, `/contact`) → `/connexion`, `/inscription` (3 étapes + consentements) → espace connecté `/app` (accueil, carte, marketplace, business, emploi, solidarité, églises, messages, notifications, mon espace, back-office).
+### Parcours utilisateur
+
+1. **Ouverture** : le logo s'assemble, puis le nom KOINÉO apparaît.
+2. **Accueil public** `/` : les 12 catégories sont visibles en haut ; au survol, sous-services, prestataires recommandés et photo.
+3. **Découverte libre** : `/annonces`, `/professionnels`, `/eglises`, `/emploi`, `/business`, `/solidarite`, `/carte`, `/a-propos`, `/tarifs`.
+4. **Passage à l'action** (contacter, devis, favori, postuler) : `/connexion` ou `/inscription` (type de compte → compte → consentements).
+5. **Membre connecté** : le même site, avec un accueil personnalisé, `/messages`, `/favoris`, `/notifications`, `/mon-espace` (11 onglets).
+6. **Espace professionnel (facultatif)** : `/proposer` (publication en 4 étapes) et `/espace-pro` (demandes, devis, revenus).
+7. **Super-admin** `/admin` : 20 écrans (tableau de bord, statistiques, utilisateurs, pros, vérifications, entreprises, églises, annonces, publications, signalements, éditorial, catégories, transactions, commissions, abonnements, pays et villes, activités suspectes, rôles et accès, journal, paramètres).
 
 > Les captures de la carte utilisent un fond de carte simulé (l'environnement de build n'a pas accès aux tuiles). En production, ce sont les vraies tuiles CARTO / OpenStreetMap.
 
@@ -49,7 +57,9 @@ npm run dev
 ```
 
 Sans variables d'environnement, l'application tourne en **mode démo** (données fictives autour de Dijon).
-Ajoutez `?nosplash` à l'URL pour passer l'écran d'ouverture.
+Ajoutez `?nosplash` à l'URL pour passer l'écran d'ouverture, `?nocursor` pour le curseur natif.
+
+**Accès démo :** `?as=membre` ouvre la session d'un membre, `?as=admin` celle du super-administrateur (ou connectez-vous avec une adresse qui commence par `admin`, par ex. `admin@koineo.fr`).
 
 ## Brancher Supabase
 
@@ -66,10 +76,11 @@ Ajoutez `?nosplash` à l'URL pour passer l'écran d'ouverture.
 
 ```
 src/
-  components/   AppShell (navigation), Logo animé, Splash, UI
-  pages/        Home, MapPage, Marketplace, Sections (Business, Emploi, Solidarité, Églises, Messages, Notifications), Account (Mon espace, Inscription, Back-office)
-  data/mock.ts  Données de démonstration
-  lib/supabase.ts
+  components/   Header (pôles + catégories), SiteLayout, Cursor, Logo animé, Splash, UI
+  pages/        Landing, Home, Marketplace, MapPage, Sections, Account, PublicPages, Auth
+  pages/admin/  AdminLayout + 20 écrans du back-office
+  data/         mock.ts (site), admin.ts (back-office)
+  lib/          supabase.ts, session.ts (session démo)
 supabase/migrations/0001_init.sql   Schéma, PostGIS, RLS, fonctions
 docs/
   KOINEO_Dossier_Projet.pdf         Cahier des charges + design + plan de dev
@@ -87,11 +98,11 @@ scripts/                            Génération du logo, captures, PDF, PPTX
 
 ## Identité visuelle
 
-| Bleu nuit | Bordeaux | Or doux | Ivoire |
-|---|---|---|---|
-| `#182B45` | `#762F43` | `#C7A66A` | `#F5F3EF` |
+| Bleu nuit | Bordeaux | Bleu ciel | Or doux | Ivoire |
+|---|---|---|---|---|
+| `#182B45` | `#762F43` | `#4E95CF` | `#C7A66A` | `#F5F3EF` |
 
-Typographie unique : **Plus Jakarta Sans**. Vraies photos libres (Unsplash, voir `docs/CREDITS.md`), pictogrammes au trait monochromes, aucun dégradé décoratif.
+Typographie unique : **Poppins**. Fond blanc, angles nets, une seule photo forte par écran (photos libres Unsplash, voir `docs/CREDITS.md`). Bleu nuit pour la structure, bordeaux pour l'action, bleu ciel pour l'interaction, or pour la confiance. Effets souris : curseur personnalisé, lueur qui suit la souris, menus au survol, boutons magnétiques.
 
 ---
 

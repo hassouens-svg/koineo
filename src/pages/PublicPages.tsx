@@ -1,132 +1,103 @@
-import { motion } from "framer-motion";
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, Mail, MapPin, MessageCircle, Search } from "lucide-react";
-import { Avatar, Reveal, Verified } from "../components/ui";
-import { MEMBERS, img } from "../data/mock";
-import Marketplace from "./Marketplace";
+import { Check, Mail, MapPin, MessageSquare } from "lucide-react";
+import { PageTop, Reveal, SectionTitle, spot } from "../components/ui";
+import { Plans, POLES_FULL } from "./Landing";
 
-function PublicHero({ eyebrow, title, text, photo }: { eyebrow: string; title: string; text: string; photo: string }) {
-  return (
-    <section className="px-3 pt-3 sm:px-5 sm:pt-5">
-      <div className="relative overflow-hidden rounded-[32px] bg-nuit-950">
-        <motion.img initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: 1.8, ease: [0.2, 0.8, 0.2, 1] }} src={photo} alt="" className="absolute inset-0 h-full w-full object-cover opacity-60" />
-        <div className="absolute inset-0 bg-gradient-to-r from-nuit-950/90 to-nuit-950/30" />
-        <div className="relative mx-auto max-w-[1240px] px-5 pb-16 pt-36 text-white sm:px-8 sm:pb-20 sm:pt-44">
-          <div className="eyebrow !text-or">{eyebrow}</div>
-          <h1 className="h-display mt-3 max-w-3xl text-[40px] leading-[1.02] sm:text-[64px]">{title}</h1>
-          <p className="mt-5 max-w-xl text-[17px] text-white/70">{text}</p>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function PublicListings() {
-  return (
-    <>
-      <PublicHero eyebrow="Services" title="Le bon talent, au bon endroit." text="Des centaines de prestataires chrétiens près de chez vous. Comparez, échangez, réservez." photo={img("cat-event")} />
-      <div className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8"><Marketplace bare /></div>
-    </>
-  );
-}
-
-export function Directory() {
-  const [q, setQ] = useState("");
-  const list = MEMBERS.filter((m) => !q || (m.name + m.role + m.city).toLowerCase().includes(q.toLowerCase()));
-  return (
-    <>
-      <PublicHero eyebrow="Annuaire" title="Découvrez les professionnels chrétiens." text="Avocats, artisans, coachs, créatifs, commerçants : des membres vérifiés, partout en France." photo={img("biz-team")} />
-      <section className="mx-auto max-w-[1240px] px-5 py-14 sm:px-8">
-        <div className="flex max-w-xl items-center gap-3 rounded-full bg-white px-5 py-3.5 shadow-soft ring-1 ring-nuit/[.06]">
-          <Search className="h-5 w-5 text-nuit-300" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Métier, nom, ville…" className="flex-1 bg-transparent outline-none placeholder:text-nuit-300" />
-        </div>
-        <div className="mt-10 grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4">
-          {list.map((m, i) => (
-            <Reveal key={m.name} delay={(i % 4) * 0.05}>
-              <div className="card card-hover overflow-hidden">
-                <div className="zoom-img aspect-square overflow-hidden"><img src={m.photo} alt={m.name} loading="lazy" className="img-cover" /></div>
-                <div className="p-5">
-                  <div className="flex items-center gap-1.5 font-bold">{m.name} {m.verified && <Verified />}</div>
-                  <div className="text-[14px] text-nuit-300">{m.role}</div>
-                  <div className="mt-1 flex items-center gap-1 text-[13px] text-nuit-300"><MapPin className="h-3.5 w-3.5" /> {m.city}</div>
-                  <Link to="/connexion" className="btn-ghost mt-4 w-full !py-2.5"><MessageCircle className="h-4 w-4" /> Contacter</Link>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-    </>
-  );
-}
-
+/* ───────────── À PROPOS / VISION ───────────── */
 export function About() {
   return (
     <>
-      <PublicHero eyebrow="À propos" title="Une infrastructure pour la communauté." text="KOINÉO vient du grec koinônia : la communion, le partage. Notre mission : connecter les chrétiens francophones pour que les talents servent et que les opportunités circulent." photo={img("community-sunset")} />
-      <section className="mx-auto grid max-w-[1240px] gap-16 px-5 py-24 sm:px-8 lg:grid-cols-2">
-        <Reveal>
-          <h2 className="h-display text-[32px] sm:text-[44px]">Pourquoi KOINÉO ?</h2>
-          <div className="mt-6 space-y-5 text-[17px] leading-relaxed text-nuit-500">
-            <p>Chaque semaine, des églises cherchent un vidéaste, des familles un artisan de confiance, des entrepreneurs un associé, des jeunes leur premier emploi. Ces talents existent — souvent à quelques rues — mais ne se rencontrent pas.</p>
-            <p>KOINÉO réunit dans une seule application le commerce, les services, l'emploi, la solidarité et la vie des églises, avec une exigence : la confiance.</p>
-          </div>
-        </Reveal>
-        <Reveal delay={0.1} className="grid grid-cols-2 gap-4">
-          <div className="zoom-img aspect-[3/4] overflow-hidden rounded-[28px]"><img src={img("biz-friends")} alt="" className="img-cover" /></div>
-          <div className="zoom-img mt-12 aspect-[3/4] overflow-hidden rounded-[28px]"><img src={img("sol-volunteer")} alt="" className="img-cover" /></div>
-        </Reveal>
-      </section>
-      <section className="bg-white py-24">
-        <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
-          <h2 className="h-display text-[32px] sm:text-[44px]">Nos engagements.</h2>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {[["Confiance", "Vérification des identités et des activités professionnelles. Avis uniquement après une vraie interaction."], ["Respect de la vie privée", "Visibilité sur la carte facultative, position approximative, donnée religieuse jamais révélée sans consentement explicite."], ["Accessibilité", "Gratuit pendant le lancement. Ensuite, un modèle freemium juste, sans publicité intrusive."]].map(([t, d], i) => (
-              <Reveal key={t} delay={i * 0.08} className="rounded-[26px] bg-ivoire p-8"><div className="text-[44px] font-bold text-or">0{i + 1}</div><h3 className="mt-4 text-[21px] font-bold">{t}</h3><p className="mt-2 text-[15px] leading-relaxed text-nuit-300">{d}</p></Reveal>
-            ))}
-          </div>
+      <PageTop crumbs={[["La vision"]]} title="KOINÉO" subtitle="L'écosystème qui nous connecte." />
+      <div className="wrap py-12">
+        <div className="grid gap-12 lg:grid-cols-2">
+          <Reveal>
+            <div className="eyebrow">Concept</div>
+            <p className="mt-3 text-[20px] font-medium leading-snug sm:text-[24px]">KOINÉO est une plateforme numérique communautaire, professionnelle et commerciale destinée à la communauté chrétienne francophone.</p>
+            <p className="mt-4 text-[15px] leading-relaxed text-nuit-500">Elle a pour vocation de faciliter les connexions entre les chrétiens, de valoriser les talents, de développer les activités professionnelles, de favoriser les échanges de services et de créer des opportunités économiques et solidaires.</p>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <div className="border-l-2 border-bordeaux pl-6">
+              <div className="text-[64px] font-light italic leading-none text-or/40">κοινωνία</div>
+              <p className="mt-3 text-[16px] leading-relaxed text-nuit-500">Le nom s'inspire de <em>Koinonia</em>, un terme grec associé à la communion, au partage et à la fraternité. Il évoque :</p>
+              <ul className="mt-3 space-y-1.5">{["La connexion entre les personnes.", "La solidarité et le partage.", "Les relations professionnelles.", "La communauté et la collaboration."].map((t) => <li key={t} className="flex items-center gap-2 text-[15px]"><Check className="h-4 w-4 text-ciel" />{t}</li>)}</ul>
+            </div>
+          </Reveal>
         </div>
-      </section>
-      <section id="confidentialite" className="mx-auto max-w-[860px] px-5 py-24 sm:px-8">
-        <h2 className="h-display text-[28px]">Confidentialité (résumé)</h2>
-        <ul className="mt-6 space-y-3 text-[15px] text-nuit-500">
-          {["Données hébergées dans l'Union européenne.", "Géolocalisation facultative, jamais en arrière-plan, arrondie à environ 500 m.", "Consentement distinct pour toute donnée révélant des convictions religieuses (RGPD, art. 9).", "Export et suppression de vos données à tout moment depuis « Mon espace »."].map((t) => <li key={t} className="flex gap-3"><Check className="mt-0.5 h-5 w-5 shrink-0 text-bordeaux" />{t}</li>)}
-        </ul>
-        <h2 id="cgu" className="h-display mt-14 text-[28px]">Conditions d'utilisation</h2>
-        <p className="mt-4 text-[15px] leading-relaxed text-nuit-500">Le texte complet des CGU sera publié avant l'ouverture publique. KOINÉO agit comme intermédiaire de mise en relation ; les prestations sont conclues directement entre membres.</p>
-      </section>
+
+        <div className="mt-16 border-y border-ligne py-10">
+          <div className="eyebrow">Vision</div>
+          <p className="mt-3 max-w-4xl text-[22px] font-medium leading-snug sm:text-[28px]">Devenir une plateforme de référence permettant à chaque membre de la communauté chrétienne francophone de trouver des opportunités, de développer son activité, de rencontrer des personnes et de bénéficier des ressources de son environnement communautaire.</p>
+        </div>
+
+        <section className="mt-14"><SectionTitle title="KOINÉO rassemble" /><div className="grid gap-px overflow-hidden rounded border border-ligne bg-ligne sm:grid-cols-2 lg:grid-cols-3">{POLES_FULL.map((p) => <Link key={p.n} to={p.to} onMouseMove={spot} className="spot bg-white p-6"><p.icon className="h-6 w-6 text-ciel-600" strokeWidth={1.4} /><div className="mt-4 font-semibold">{p.name}</div><div className="text-[14px] text-nuit-400">{p.line}</div></Link>)}</div></section>
+
+        <div className="mt-14 grid gap-12 lg:grid-cols-2">
+          <section><SectionTitle title="Public cible" /><div className="flex flex-wrap gap-2">{["Particuliers chrétiens", "Entrepreneurs et indépendants", "Professionnels et prestataires", "Entreprises", "Églises et ministères", "Associations chrétiennes", "Étudiants et jeunes diplômés", "Porteurs de projets"].map((p) => <span key={p} className="chip chip-off">{p}</span>)}</div></section>
+          <section><SectionTitle title="Zone géographique" /><ol className="space-y-2">{["France", "Belgique et Suisse", "Afrique francophone", "Canada francophone", "International"].map((z, i) => <li key={z} className="flex items-center gap-4 border-b border-ligne py-2.5"><span className="w-6 text-[13px] text-nuit-300">{i + 1}.</span><span className={i === 0 ? "font-semibold" : ""}>{z}</span></li>)}</ol></section>
+        </div>
+
+        <section className="mt-14 bg-nuit p-8 text-white sm:p-12">
+          <div className="eyebrow !text-ciel-300">Positionnement</div>
+          <p className="mt-3 max-w-3xl text-[18px] leading-relaxed text-white/85">KOINÉO ne doit pas être un simple annuaire chrétien. C'est une infrastructure numérique communautaire qui réunit le commerce, les services, l'entrepreneuriat, l'emploi, la géolocalisation, la collaboration, la solidarité, les églises et associations.</p>
+          <p className="mt-6 text-[22px] font-semibold">« Les talents se rencontrent. Les opportunités circulent. La communauté grandit. »</p>
+        </section>
+      </div>
     </>
   );
 }
 
+/* ───────────── OFFRES ───────────── */
+export function Pricing() {
+  return (
+    <>
+      <PageTop crumbs={[["Offres et tarifs"]]} title="Offres et tarifs" subtitle="Un modèle freemium. Toutes les offres sont gratuites pendant la phase de lancement." />
+      <div className="wrap py-12">
+        <Plans />
+        <div className="mt-12 grid gap-10 lg:grid-cols-2">
+          <section><h2 className="mb-3 text-[18px] font-semibold">Autres revenus</h2>{["Commissions sur transactions", "Mise en avant d'annonces", "Publicité sponsorisée", "Options de visibilité", "Services professionnels complémentaires"].map((t) => <div key={t} className="flex items-center gap-2 border-b border-ligne py-2.5 text-[14px]"><Check className="h-4 w-4 text-ciel" />{t}</div>)}</section>
+          <section><h2 className="mb-3 text-[18px] font-semibold">Questions fréquentes</h2>{[["Combien coûte KOINÉO ?", "Rien pendant le lancement. Les offres Pro et Business seront proposées ensuite."], ["Puis-je proposer mes services sans abonnement ?", "Oui, l'offre gratuite permet une publication limitée d'annonces."], ["Les paiements sont-ils sécurisés ?", "Les paiements et commissions respectent les obligations réglementaires applicables aux marketplaces."]].map(([q, a]) => <details key={q} className="group border-b border-ligne py-3"><summary className="cursor-pointer list-none text-[15px] font-medium">{q}</summary><p className="mt-2 text-[14px] text-nuit-500">{a}</p></details>)}</section>
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ───────────── CONTACT ───────────── */
 export function Contact() {
   const [sent, setSent] = useState(false);
   return (
     <>
-      <PublicHero eyebrow="Contact" title="Parlons de votre projet." text="Une question, un partenariat, une église à référencer ? Notre équipe vous répond sous 48 h." photo={img("handshake")} />
-      <section className="mx-auto grid max-w-[1240px] gap-12 px-5 py-20 sm:px-8 lg:grid-cols-[1fr_1.4fr]">
-        <div className="space-y-6">
-          {[[Mail, "E-mail", "contact@koineo.app"], [MapPin, "Siège", "Dijon, France"]].map(([I, t, v]) => {
-            const Icon = I as typeof Mail;
-            return <div key={t as string} className="flex gap-4"><span className="icon-tile h-12 w-12"><Icon className="h-5 w-5" strokeWidth={1.8} /></span><div><div className="text-[13px] font-semibold text-nuit-300">{t as string}</div><div className="text-[17px] font-bold">{v as string}</div></div></div>;
-          })}
-          <div className="flex items-center gap-3 pt-4"><Avatar src={img("p-esther")} name="Esther" size={44} /><p className="text-[14px] text-nuit-300">« Nous lisons chaque message personnellement. »</p></div>
-        </div>
-        <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="card space-y-4 p-7 sm:p-10">
-          {sent ? (
-            <div className="py-10 text-center"><span className="icon-tile mx-auto h-14 w-14"><Check className="h-6 w-6" /></span><h3 className="mt-5 text-[24px] font-bold">Message envoyé.</h3><p className="mt-2 text-nuit-300">Merci ! Nous revenons vers vous rapidement.</p></div>
-          ) : (
-            <>
-              <div className="grid gap-4 sm:grid-cols-2"><div><label className="label">Nom</label><input required className="input" /></div><div><label className="label">E-mail</label><input type="email" required className="input" /></div></div>
-              <div><label className="label">Sujet</label><select className="input"><option>Question générale</option><option>Référencer mon église</option><option>Partenariat</option><option>Presse</option></select></div>
-              <div><label className="label">Message</label><textarea required rows={5} className="input resize-none" /></div>
-              <button className="btn-primary !py-4">Envoyer <ArrowRight className="h-4 w-4" /></button>
-            </>
-          )}
+      <PageTop crumbs={[["Contact"]]} title="Nous contacter" subtitle="Une question, un partenariat, la page de votre église : écrivez-nous." />
+      <div className="wrap grid gap-12 py-12 lg:grid-cols-[1fr_1.4fr]">
+        <div className="space-y-6">{[[Mail, "E-mail", "contact@koineo.app"], [MapPin, "Siège", "Dijon, France"], [MessageSquare, "Délai de réponse", "Sous 48 heures ouvrées"]].map(([I, t, v]) => { const Ic = I as typeof Mail; return <div key={t as string} className="flex gap-4 border-b border-ligne pb-5"><Ic className="h-5 w-5 text-ciel-600" /><div><div className="text-[13px] text-nuit-300">{t as string}</div><div className="font-medium">{v as string}</div></div></div>; })}</div>
+        <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="grid gap-4 sm:grid-cols-2">
+          <div><label className="label">Nom</label><input required className="input" /></div>
+          <div><label className="label">E-mail</label><input required type="email" className="input" /></div>
+          <div className="sm:col-span-2"><label className="label">Objet</label><select className="input"><option>Question générale</option><option>Créer la page de mon église</option><option>Partenariat</option><option>Signaler un problème</option></select></div>
+          <div className="sm:col-span-2"><label className="label">Message</label><textarea required rows={6} className="input resize-none" /></div>
+          <div className="sm:col-span-2">{sent ? <div className="flex items-center gap-2 bg-ciel-50 px-4 py-3 text-[14px] text-ciel-700"><Check className="h-4 w-4" />Message envoyé. Merci !</div> : <button className="btn-primary">Envoyer</button>}</div>
         </form>
-      </section>
+      </div>
+    </>
+  );
+}
+
+/* ───────────── INFORMATIONS LÉGALES ───────────── */
+export function Legal() {
+  const S = [
+    ["confidentialite", "Confidentialité et RGPD", ["La géolocalisation est facultative et contrôlée par l'utilisateur : activation explicite, invisibilité à tout moment, aucune adresse exacte, localisation approximative, pas de suivi permanent en arrière-plan.", "Aucune révélation automatique de l'appartenance religieuse. Tout traitement permettant d'identifier les convictions religieuses fait l'objet d'un consentement explicite et distinct (RGPD, article 9).", "Chaque membre peut exporter ou supprimer ses données personnelles depuis son espace."]],
+    ["cgu", "Conditions d'utilisation", ["L'inscription est ouverte aux particuliers, professionnels, entreprises, églises et associations.", "Les avis doivent être associés à une interaction authentifiée.", "L'assistant IA ne prétend pas vérifier la qualité ou la foi d'un membre."]],
+    ["charte", "Charte de la communauté", ["Respect, honnêteté et bienveillance dans les échanges.", "Signalement et blocage disponibles dans chaque conversation.", "Les contenus contraires à la charte sont modérés."]],
+    ["mentions", "Mentions légales", ["Éditeur : KOINÉO (en cours d'immatriculation).", "Hébergement : Vercel Inc. et Supabase (Union européenne)."]],
+  ] as const;
+  return (
+    <>
+      <PageTop crumbs={[["Informations légales"]]} title="Informations légales" />
+      <div className="wrap grid gap-10 py-12 lg:grid-cols-[220px_1fr]">
+        <nav className="hidden space-y-1 lg:block lg:sticky lg:top-[140px] lg:self-start">{S.map(([id, t]) => <a key={id} href={`#${id}`} className="block py-1.5 text-[14px] text-nuit-400 hover:text-nuit">{t}</a>)}</nav>
+        <div className="max-w-3xl space-y-12">{S.map(([id, t, ps]) => <section key={id} id={id} className="scroll-mt-40"><h2 className="text-[22px] font-semibold">{t}</h2>{ps.map((p) => <p key={p} className="mt-3 text-[15px] leading-relaxed text-nuit-500">{p}</p>)}</section>)}</div>
+      </div>
     </>
   );
 }
