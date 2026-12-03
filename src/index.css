@@ -1,0 +1,62 @@
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "leaflet/dist/leaflet.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html { scroll-behavior: smooth; }
+html, body, #root { min-height: 100%; }
+body {
+  @apply bg-ivoire text-nuit antialiased font-sans;
+  -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: #C7A66A55; }
+img { user-select: none; }
+
+@layer components {
+  .glass { @apply bg-white/80 backdrop-blur-xl border border-white/70 shadow-soft; }
+  .card { @apply bg-white rounded-[22px] border border-nuit/[.06] shadow-soft transition duration-300; }
+  .card-hover { @apply hover:-translate-y-0.5 hover:shadow-lift; }
+  .chip { @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-semibold transition whitespace-nowrap; }
+  .chip-on { @apply bg-nuit text-white; }
+  .chip-off { @apply bg-white text-nuit-500 ring-1 ring-nuit/10 hover:ring-nuit/25; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[14px] font-semibold transition duration-200 active:scale-[.97]; }
+  .btn-primary { @apply btn bg-nuit text-white hover:bg-nuit-500; }
+  .btn-accent { @apply btn bg-bordeaux text-white hover:bg-bordeaux-500; }
+  .btn-gold { @apply btn bg-or text-nuit-950 hover:bg-or-300; }
+  .btn-ghost { @apply btn bg-white text-nuit ring-1 ring-nuit/12 hover:ring-nuit/30; }
+  .btn-link { @apply inline-flex items-center gap-1 text-[14px] font-semibold text-bordeaux hover:gap-2 transition-all; }
+  .eyebrow { @apply text-[12px] font-bold uppercase tracking-[.16em] text-bordeaux; }
+  .h-display { @apply font-bold tracking-[-.035em]; }
+  .input {
+    @apply w-full rounded-2xl border border-nuit/12 bg-white px-4 py-3.5 text-[15px] outline-none transition placeholder:text-nuit-300 focus:border-nuit focus:ring-4 focus:ring-nuit/10;
+  }
+  .label { @apply mb-1.5 block text-[13px] font-semibold text-nuit-500; }
+  .icon-tile { @apply grid place-items-center rounded-2xl bg-ivoire text-nuit; }
+}
+
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { scrollbar-width: none; }
+.img-cover { @apply h-full w-full object-cover; }
+.zoom-img img { transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+.zoom-img:hover img { transform: scale(1.06); }
+
+/* Carte */
+.leaflet-container { font-family: inherit; background: #E9EEF3; }
+.leaflet-control-attribution { @apply !bg-white/70 !backdrop-blur !text-[10px] rounded-tl-lg; }
+.leaflet-control-zoom { display: none; }
+.k-pin { position: relative; display: flex; align-items: center; gap: 7px; width: max-content; }
+.k-pin .k-av {
+  flex-shrink: 0; position: relative; width: 46px; height: 46px; border-radius: 9999px; border: 3px solid #fff; overflow: hidden;
+  display: grid; place-items: center; color: white; font-weight: 800; font-size: 14px;
+  box-shadow: 0 0 0 2px var(--ring, #182B45), 0 10px 22px -8px rgba(24,43,69,.55);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1); background: var(--ring, #182B45);
+}
+.k-pin .k-av img { width: 100%; height: 100%; object-fit: cover; }
+.k-pin:hover .k-av { transform: translateY(-3px) scale(1.06); }
+.k-pin .k-lbl { font-size: 12px; font-weight: 700; color: #182B45; text-shadow: 0 1px 0 #fff, 0 0 6px #fff, 0 0 10px #fff; line-height: 1.15; white-space: nowrap; }
+.k-pin .k-lbl small { display: block; font-weight: 600; color: #5d6f87; font-size: 11px; }
+.k-me { width: 22px; height: 22px; border-radius: 9999px; background: #762F43; border: 4px solid white; animation: k-pulse 2s infinite; }
+@keyframes k-pulse { 0% { box-shadow: 0 0 0 0 rgba(118,47,67,.5);} 70% { box-shadow: 0 0 0 22px rgba(118,47,67,0);} 100% { box-shadow: 0 0 0 0 rgba(118,47,67,0);} }

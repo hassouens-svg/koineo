@@ -1,0 +1,70 @@
+// Captures d'écran de l'app (utilisées dans le PDF et le PPTX).
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const base = process.argv[2] ?? "http://localhost:4173";
+const out = process.argv[3] ?? "docs/screens";
+const b = await chromium.launch();
+const desk = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const mob = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+// Les tuiles CARTO sont bloquées dans l'environnement de build : on simule un fond de carte
+// (rues/parcs/rivière déterministes) uniquement pour les captures. En production, vraies tuiles.
+function h(a, b) { let x = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return x - Math.floor(x); }
+function tile(z, x, y) {
+  const S = 256, ox = x * S, oy = y * S, step = 2 ** (z - 10) * 6; // densité des rues selon zoom
+  const sp = Math.max(28, Math.min(120, 256 / step * 6));
+  let r = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="#EEF1F4"/>`;
+  for (let gx = Math.floor(ox / sp) * sp; gx < ox + S + sp; gx += sp)
+    for (let gy = Math.floor(oy / sp) * sp; gy < oy + S + sp; gy += sp) {
+      const v = h(gx, gy);
+      if (v < 0.08) r += `<rect x="${gx - ox + 4}" y="${gy - oy + 4}" width="${sp - 8}" height="${sp - 8}" rx="6" fill="#D5EBD7"/>`;
+      else r += `<rect x="${gx - ox + 3}" y="${gy - oy + 3}" width="${sp - 6}" height="${sp - 6}" rx="3" fill="${v < 0.5 ? "#E6E9EE" : "#E9ECF0"}"/>`;
+    }
+  for (let gx = Math.floor(ox / sp) * sp; gx < ox + S + sp; gx += sp) { const w = Math.round(gx / sp) % 4 === 0 ? 7 : 4; r += `<rect x="${gx - ox - w / 2}" y="0" width="${w}" height="256" fill="${w > 5 ? "#FFF6E0" : "#FFFFFF"}"/>`; }
+  for (let gy = Math.floor(oy / sp) * sp; gy < oy + S + sp; gy += sp) { const w = Math.round(gy / sp) % 4 === 0 ? 7 : 4; r += `<rect x="0" y="${gy - oy - w / 2}" width="256" height="${w}" fill="${w > 5 ? "#FFF6E0" : "#FFFFFF"}"/>`; }
+  const scale = 2 ** (z - 13); let d = "";
+  for (let px = -8; px <= 264; px += 8) { const gx = ox + px; const gy = (5786 * 256 * 2 ** (z - 14)) + 200 * scale + Math.sin(gx / (300 * scale)) * 80 * scale; d += `${px === -8 ? "M" : "L"}${px},${(gy - oy).toFixed(1)}`; }
+  r += `<path d="${d}" stroke="#BFD9EE" stroke-width="${Math.max(6, 22 * scale)}" fill="none" stroke-linecap="round"/>`;
+  return r + "</svg>";
+}
+for (const c of [desk, mob]) await c.route(/basemaps\.cartocdn\.com/, (route) => {
+  const m = route.request().url().match(/\/(\d+)\/(\d+)\/(\d+)(@2x)?\.png/);
+  route.fulfill({ contentType: "image/svg+xml", body: tile(+m[1], +m[2], +m[3]) });
+});
+async function shot(ctx, path, file, opts = {}) {
+  const p = await ctx.newPage();
+  await p.goto(base + path + (path.includes("?") ? "&" : "?") + (opts.splash ? "" : "nosplash=1"));
+  await p.waitForTimeout(opts.wait ?? 1800);
+  if (opts.full) {
+    const h = await p.evaluate(() => document.body.scrollHeight);
+    for (let y = 0; y < h; y += 500) { await p.evaluate((yy) => scrollTo(0, yy), y); await p.waitForTimeout(120); }
+    await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(600);
+  }
+  if (opts.click) { await p.locator(opts.click).nth(4).click({ force: true }); await p.waitForTimeout(900); }
+  await p.screenshot({ path: `${out}/${file}.png`, fullPage: !!opts.full });
+  await p.close();
+}
+await shot(desk, "/", "d-landing");
+await shot(desk, "/", "d-landing-full", { full: true, wait: 2500 });
+await shot(desk, "/app", "d-home");
+await shot(desk, "/app/map", "d-map", { wait: 3500 });
+await shot(desk, "/app/marketplace", "d-market");
+await shot(desk, "/app/moi", "d-me");
+await shot(desk, "/connexion", "d-login");
+await shot(desk, "/inscription", "d-auth");
+await shot(desk, "/membres", "d-directory");
+await shot(desk, "/app/business", "d-business");
+await shot(desk, "/app/eglises", "d-churches");
+await shot(desk, "/app/emploi", "d-jobs");
+await shot(desk, "/app/solidarite", "d-solidarity");
+await shot(desk, "/app/admin", "d-admin");
+await shot(mob, "/", "m-splash", { splash: true, wait: 2300 });
+await shot(mob, "/", "m-landing");
+await shot(mob, "/app", "m-home");
+await shot(mob, "/app/map", "m-map", { wait: 3500 });
+await shot(mob, "/app/map", "m-map-profile", { wait: 3500, click: ".leaflet-marker-icon" });
+await shot(mob, "/app/marketplace", "m-market");
+await shot(mob, "/app/moi", "m-me");
+await shot(mob, "/inscription", "m-auth");
+await b.close();
+console.log("shots ok");

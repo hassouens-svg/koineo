@@ -1,0 +1,215 @@
+import { AnimatePresence, motion } from "framer-motion";
+import { useState, type ReactNode } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ArrowLeft, ArrowRight, Briefcase, Building2, Check, Church, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { LogoMark } from "../components/Logo";
+import { Avatar } from "../components/ui";
+import { supabase } from "../lib/supabase";
+import { img, MEMBERS } from "../data/mock";
+
+/** Gabarit écran d'authentification : photo plein cadre + formulaire */
+function AuthFrame({ children, photo, quote, who, back = "/" }: { children: ReactNode; photo: string; quote: string; who: string; back?: string }) {
+  return (
+    <div className="grid min-h-[100svh] bg-ivoire lg:grid-cols-[1.05fr_1fr]">
+      <div className="relative hidden overflow-hidden p-3 lg:block">
+        <div className="relative h-full overflow-hidden rounded-[32px]">
+          <motion.img initial={{ scale: 1.12 }} animate={{ scale: 1 }} transition={{ duration: 2.2, ease: [0.2, 0.8, 0.2, 1] }} src={photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-nuit-950/85 via-nuit-950/20 to-nuit-950/30" />
+          <Link to="/" className="absolute left-8 top-8 flex items-center gap-2.5"><span className="grid h-10 w-10 place-items-center rounded-xl bg-ivoire"><LogoMark size={28} /></span><span className="text-[19px] font-extrabold tracking-[.1em] text-white">KOINÉO</span></Link>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4, duration: 0.8 }} className="absolute inset-x-10 bottom-10 text-white">
+            <p className="max-w-lg text-[26px] font-semibold leading-snug tracking-tight">« {quote} »</p>
+            <p className="mt-4 text-[14px] text-white/70">{who}</p>
+            <div className="mt-8 flex items-center gap-3 border-t border-white/15 pt-6 text-[14px] text-white/70">
+              <div className="flex -space-x-2.5">{MEMBERS.slice(0, 5).map((m) => <Avatar key={m.name} src={m.photo} name={m.name} size={32} ring className="!ring-nuit-950" />)}</div>
+              Rejoignez plus de 2 400 membres
+            </div>
+          </motion.div>
+        </div>
+      </div>
+      <div className="flex flex-col px-6 py-6 sm:px-12">
+        <div className="flex items-center justify-between">
+          <Link to={back} className="flex items-center gap-2 text-[14px] font-semibold text-nuit-500 hover:text-nuit"><ArrowLeft className="h-4 w-4" /> Retour</Link>
+          <Link to="/" className="flex items-center gap-2 lg:hidden"><LogoMark size={28} /><span className="font-extrabold tracking-[.1em]">KOINÉO</span></Link>
+        </div>
+        <div className="mx-auto flex w-full max-w-[420px] flex-1 flex-col justify-center py-10">{children}</div>
+        <p className="text-center text-[12px] text-nuit-300">En continuant, vous acceptez nos <Link to="/a-propos#cgu" className="underline">conditions</Link> et notre <Link to="/a-propos#confidentialite" className="underline">politique de confidentialité</Link>.</p>
+      </div>
+    </div>
+  );
+}
+
+function Social({ onClick }: { onClick: (p: "google" | "apple") => void }) {
+  return (
+    <div className="grid gap-3">
+      <button type="button" onClick={() => onClick("google")} className="btn-ghost w-full !py-3.5">
+        <svg viewBox="0 0 24 24" className="h-5 w-5"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2.1H12v4h6c-.1 1-.8 2.5-2.3 3.5v2.8h3.7c2.1-2 3.2-4.9 3.2-8.2z" /><path fill="#34A853" d="M12 23c3 0 5.6-1 7.4-2.7l-3.7-2.8c-1 .7-2.3 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2v2.9C3.8 20.6 7.6 23 12 23z" /><path fill="#FBBC05" d="M5.8 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V7H2C1.4 8.5 1 10.2 1 12s.4 3.5 1 5l3.8-2.9z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.6 2.1 15 1 12 1 7.6 1 3.8 3.4 2 7l3.8 2.9C6.7 7.3 9.1 5.4 12 5.4z" /></svg>
+        Continuer avec Google
+      </button>
+      <button type="button" onClick={() => onClick("apple")} className="btn w-full bg-black !py-3.5 text-white hover:bg-black/85">
+        <svg viewBox="0 0 24 24" className="h-5 w-5 fill-white"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9s-2-.9-3.4-.9c-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3.1-1.5z" /></svg>
+        Continuer avec Apple
+      </button>
+      <div className="my-3 flex items-center gap-4 text-[13px] text-nuit-300"><span className="h-px flex-1 bg-nuit/10" />ou<span className="h-px flex-1 bg-nuit/10" /></div>
+    </div>
+  );
+}
+
+async function oauth(p: "google" | "apple", nav: (s: string) => void) {
+  if (!supabase) return nav("/app");
+  await supabase.auth.signInWithOAuth({ provider: p, options: { redirectTo: window.location.origin + "/app" } });
+}
+
+/* ───────── CONNEXION ───────── */
+export function Login() {
+  const nav = useNavigate();
+  const [show, setShow] = useState(false);
+  const [email, setEmail] = useState("");
+  const [pwd, setPwd] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase) return nav("/app");
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pwd });
+    if (error) setErr("E-mail ou mot de passe incorrect."); else nav("/app");
+  }
+  return (
+    <AuthFrame photo={img("friends")} quote="Grâce à KOINÉO, j'ai trouvé mon photographe de mariage et une église à deux rues de chez moi." who="Chloé, membre à Dijon">
+      <h1 className="h-display text-[36px]">Bon retour.</h1>
+      <p className="mt-2 text-nuit-300">Connectez-vous pour retrouver votre communauté.</p>
+      <div className="mt-8"><Social onClick={(p) => oauth(p, nav)} /></div>
+      <form onSubmit={submit} className="space-y-4">
+        <div><label className="label">E-mail</label><div className="relative"><Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-nuit-300" /><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input !pl-11" placeholder="vous@exemple.fr" /></div></div>
+        <div>
+          <div className="flex justify-between"><label className="label">Mot de passe</label><Link to="/mot-de-passe" className="text-[13px] font-semibold text-bordeaux">Oublié ?</Link></div>
+          <div className="relative"><Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-nuit-300" /><input type={show ? "text" : "password"} required value={pwd} onChange={(e) => setPwd(e.target.value)} className="input !px-11" placeholder="••••••••" /><button type="button" onClick={() => setShow(!show)} className="absolute right-4 top-1/2 -translate-y-1/2 text-nuit-300" aria-label="Afficher">{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>
+        </div>
+        {err && <p className="text-[13px] font-semibold text-bordeaux">{err}</p>}
+        <button className="btn-primary w-full !py-4">Se connecter</button>
+      </form>
+      <p className="mt-8 text-center text-[14px] text-nuit-300">Pas encore membre ? <Link to="/inscription" className="font-semibold text-nuit underline-offset-4 hover:underline">Créer un compte</Link></p>
+    </AuthFrame>
+  );
+}
+
+/* ───────── MOT DE PASSE OUBLIÉ ───────── */
+export function ForgotPassword() {
+  const [sent, setSent] = useState(false);
+  const [email, setEmail] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (supabase) await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/connexion" });
+    setSent(true);
+  }
+  return (
+    <AuthFrame back="/connexion" photo={img("bible")} quote="Demandez, et l'on vous donnera ; cherchez, et vous trouverez." who="Matthieu 7:7">
+      <AnimatePresence mode="wait">
+        {sent ? (
+          <motion.div key="ok" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
+            <span className="icon-tile h-14 w-14"><Mail className="h-6 w-6" /></span>
+            <h1 className="h-display mt-6 text-[34px]">Vérifiez vos e-mails.</h1>
+            <p className="mt-2 text-nuit-300">Si un compte existe pour <b className="text-nuit">{email}</b>, vous recevrez un lien pour choisir un nouveau mot de passe.</p>
+            <Link to="/connexion" className="btn-primary mt-8 w-full !py-4">Retour à la connexion</Link>
+          </motion.div>
+        ) : (
+          <motion.form key="f" onSubmit={submit} exit={{ opacity: 0 }}>
+            <h1 className="h-display text-[34px]">Mot de passe oublié.</h1>
+            <p className="mt-2 text-nuit-300">Indiquez votre e-mail, nous vous envoyons un lien de réinitialisation.</p>
+            <label className="label mt-8">E-mail</label>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="input" placeholder="vous@exemple.fr" />
+            <button className="btn-primary mt-5 w-full !py-4">Envoyer le lien</button>
+          </motion.form>
+        )}
+      </AnimatePresence>
+    </AuthFrame>
+  );
+}
+
+/* ───────── INSCRIPTION (3 étapes) ───────── */
+const TYPES = [
+  { k: "particulier", l: "Particulier", d: "Découvrir, échanger, s'entraider", i: User },
+  { k: "pro", l: "Professionnel", d: "Proposer mes services", i: Briefcase },
+  { k: "entreprise", l: "Entreprise", d: "Recruter, publier des appels d'offres", i: Building2 },
+  { k: "eglise", l: "Église ou association", d: "Créer notre page officielle", i: Church },
+];
+
+export function Register() {
+  const nav = useNavigate();
+  const [params] = useSearchParams();
+  const [step, setStep] = useState(0);
+  const [type, setType] = useState(params.get("type") ?? "particulier");
+  const [form, setForm] = useState({ name: "", email: "", password: "", city: "" });
+  const [consent, setConsent] = useState({ cgu: false, map: false, faith: false });
+  const [msg, setMsg] = useState<string | null>(null);
+
+  async function finish() {
+    if (!supabase) return nav("/app");
+    const { error } = await supabase.auth.signUp({ email: form.email, password: form.password, options: { emailRedirectTo: window.location.origin + "/app", data: { full_name: form.name, account_type: type, city: form.city, consents: consent } } });
+    if (error) setMsg(error.message); else setMsg("Compte créé. Confirmez votre adresse via l'e-mail reçu.");
+  }
+
+  const titles = ["Vous êtes…", "Créez votre compte.", "Vos choix de confidentialité."];
+  return (
+    <AuthFrame photo={step === 0 ? img("community-sunset") : step === 1 ? img("biz-friends") : img("bible-hands")} quote="Les talents se rencontrent. Les opportunités circulent. La communauté grandit." who="La promesse KOINÉO">
+      <div className="mb-8 flex items-center gap-3">
+        {step > 0 && <button onClick={() => setStep(step - 1)} className="grid h-9 w-9 place-items-center rounded-full ring-1 ring-nuit/15" aria-label="Précédent"><ArrowLeft className="h-4 w-4" /></button>}
+        <div className="flex flex-1 gap-1.5">{[0, 1, 2].map((i) => <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-nuit/10"><motion.span className="block h-full bg-nuit" animate={{ width: i <= step ? "100%" : "0%" }} transition={{ duration: 0.5 }} /></span>)}</div>
+        <span className="text-[13px] font-semibold text-nuit-300">{step + 1}/3</span>
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div key={step} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.35, ease: [0.2, 0.8, 0.2, 1] }}>
+          <h1 className="h-display text-[34px]">{titles[step]}</h1>
+          {step === 0 && (
+            <>
+              <p className="mt-2 text-nuit-300">Votre espace s'adapte à votre profil. Modifiable plus tard.</p>
+              <div className="mt-7 grid gap-3">
+                {TYPES.map(({ k, l, d, i: I }) => (
+                  <button key={k} onClick={() => setType(k)} className={`flex items-center gap-4 rounded-[20px] bg-white p-4 text-left ring-1 transition ${type === k ? "ring-2 ring-nuit" : "ring-nuit/10 hover:ring-nuit/25"}`}>
+                    <span className={`grid h-12 w-12 place-items-center rounded-2xl transition ${type === k ? "bg-nuit text-white" : "bg-ivoire text-nuit"}`}><I className="h-5 w-5" strokeWidth={1.8} /></span>
+                    <span className="flex-1"><span className="block font-bold">{l}</span><span className="text-[14px] text-nuit-300">{d}</span></span>
+                    <span className={`grid h-6 w-6 place-items-center rounded-full transition ${type === k ? "bg-nuit text-white" : "ring-2 ring-nuit/15"}`}>{type === k && <Check className="h-3.5 w-3.5" />}</span>
+                  </button>
+                ))}
+              </div>
+              <button onClick={() => setStep(1)} className="btn-primary mt-7 w-full !py-4">Continuer <ArrowRight className="h-4 w-4" /></button>
+              <p className="mt-6 text-center text-[14px] text-nuit-300">Déjà membre ? <Link to="/connexion" className="font-semibold text-nuit hover:underline">Se connecter</Link></p>
+            </>
+          )}
+          {step === 1 && (
+            <>
+              <p className="mt-2 text-nuit-300">Gratuit, sans engagement.</p>
+              <div className="mt-7"><Social onClick={(p) => oauth(p, nav)} /></div>
+              <div className="space-y-4">
+                <div><label className="label">{type === "eglise" ? "Nom de l'église ou de l'association" : type === "entreprise" ? "Nom de l'entreprise" : "Nom public"}</label><input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="input" placeholder={type === "eglise" ? "Église Le Rocher" : "Prénom N."} /></div>
+                <div><label className="label">E-mail</label><input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="input" placeholder="vous@exemple.fr" /></div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div><label className="label">Mot de passe</label><input type="password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} className="input" placeholder="8 caractères min." /></div>
+                  <div><label className="label">Ville</label><input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="input" placeholder="Dijon" /></div>
+                </div>
+              </div>
+              <button onClick={() => setStep(2)} className="btn-primary mt-7 w-full !py-4">Continuer <ArrowRight className="h-4 w-4" /></button>
+            </>
+          )}
+          {step === 2 && (
+            <>
+              <p className="mt-2 text-nuit-300">Vous gardez le contrôle. Tout est modifiable dans « Mon espace ».</p>
+              <div className="mt-7 space-y-3">
+                {[
+                  { k: "cgu" as const, t: "J'accepte les conditions d'utilisation et la politique de confidentialité.", req: true },
+                  { k: "map" as const, t: "Apparaître sur KOINÉO Map (zone approximative, jamais mon adresse)." },
+                  { k: "faith" as const, t: "J'autorise l'affichage de mon église / confession. Donnée sensible : consentement distinct, facultatif." },
+                ].map(({ k, t, req }) => (
+                  <button key={k} onClick={() => setConsent((c) => ({ ...c, [k]: !c[k] }))} className={`flex w-full items-start gap-3 rounded-[18px] bg-white p-4 text-left ring-1 transition ${consent[k] ? "ring-nuit" : "ring-nuit/10"}`}>
+                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md transition ${consent[k] ? "bg-nuit text-white" : "ring-2 ring-nuit/20"}`}>{consent[k] && <Check className="h-3.5 w-3.5" />}</span>
+                    <span className="text-[14px] leading-relaxed">{t} {req && <span className="font-bold text-bordeaux">*</span>}</span>
+                  </button>
+                ))}
+              </div>
+              <button disabled={!consent.cgu} onClick={finish} className="btn-accent mt-7 w-full !py-4 disabled:opacity-40">Créer mon compte</button>
+              {msg && <p className="mt-4 text-center text-[14px] text-nuit-500">{msg}</p>}
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </AuthFrame>
+  );
+}
