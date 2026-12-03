@@ -63,7 +63,7 @@ export const ALERTS = [
 ].map(([t, d, u, r], i) => ({ id: `A-${900 + i}`, type: t as string, detail: d as string, user: u as string, risk: r as number, status: i === 5 ? "Vérifiée" : i === 4 ? "En analyse" : "Nouvelle", date: date(5) }));
 
 export const AUDIT = [
-  ["Nathan Mbeki", "A suspendu le compte", "U-1185 · Jonas Petit"], ["Kai (modérateur)", "A refusé l'annonce", "Annonce « Gagnez 500 €/jour »"], ["Nathan Mbeki", "A modifié le taux de commission", "Événementiel : 8 % → 7 %"],
+  ["Nathan Mbeki", "A suspendu le compte", "U-1185 · Jonas Petit"], ["Kai (modérateur)", "A refusé l'annonce", "Annonce « Gagnez 500 €/jour »"], ["Nathan Mbeki", "A modifié une catégorie", "Événementiel : sous-catégorie ajoutée"],
   ["Esther (gest. communauté)", "A vérifié la structure", "Église Le Rocher"], ["Ben (gest. pro)", "A validé le justificatif", "Kbis · Lumen Tech"], ["Nathan Mbeki", "A ajouté la ville", "Genève (Suisse)"],
   ["Kai (modérateur)", "A masqué la publication", "P-503"], ["Nathan Mbeki", "A exporté les données", "Demande RGPD U-1037"], ["Système", "Sauvegarde quotidienne", "Base de données · 2,4 Go"],
   ["Nathan Mbeki", "A modifié le rôle", "Esther Moreau → Gestionnaire de communauté"],

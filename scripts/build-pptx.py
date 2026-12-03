@@ -160,7 +160,7 @@ eyebrow(s, Inches(0.8), Inches(0.6), "Parcours utilisateur · 2/2")
 text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Professionnels, églises, administration.", 32, NUIT, True)
 cols = [("Professionnel", [("Proposer", "Bouton dans le menu"), ("Publier en 4 étapes", "Offre, description, photos, prix"), ("Modération", "Vérifiée avant publication"), ("Espace pro", "Demandes, devis, revenus")]),
         ("Église / association", [("Page officielle", "Créée à l'inscription"), ("Vérification", "Statuts contrôlés"), ("Besoins, événements", "« Recherche un vidéaste »"), ("Propositions", "Les prestataires répondent")]),
-        ("Super administrateur", [("Tableau de bord", "KPIs et files à traiter"), ("Traiter", "Vérifications, signalements"), ("Piloter", "Commissions, catégories, zones"), ("Tracer", "Journal d'administration")])]
+        ("Super administrateur", [("Tableau de bord", "KPIs et files à traiter"), ("Traiter", "Vérifications, signalements"), ("Piloter", "Catégories, zones, contenus"), ("Tracer", "Journal d'administration")])]
 for i, (t, it) in enumerate(cols):
     x = Inches(0.8 + i * 4.0)
     rect(s, x, Inches(1.95), Inches(3.75), Inches(3.05), WHITE).line.color.rgb = LINE
@@ -207,7 +207,7 @@ eyebrow(s, Inches(0.8), Inches(0.6), "Back-office")
 text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Le super-admin voit et gère tout.", 32, NUIT, True)
 s.shapes.add_picture(SCR + "a-dashboard.png", Inches(0.8), Inches(1.95), Inches(7.2))
 mods = [("Pilotage", "Tableau de bord, statistiques"), ("Comptes", "Utilisateurs, pros, vérifications, entreprises, églises"), ("Contenus", "Annonces, publications, signalements, éditorial, catégories"),
-        ("Commerce", "Transactions, commissions, abonnements"), ("Plateforme", "Pays et villes, activités suspectes, rôles, journal, paramètres"), ("Rôles", "Super admin · Modérateur · Gest. pro · Gest. communauté")]
+        ("Modération", "Signalements, activités suspectes"), ("Plateforme", "Pays et villes, activités suspectes, rôles, journal, paramètres"), ("Rôles", "Super admin · Modérateur · Gest. pro · Gest. communauté")]
 for i, (t, d) in enumerate(mods):
     y = Inches(1.95 + i * 0.75)
     rect(s, Inches(8.4), y, Inches(0.05), Inches(0.6), SKY)
@@ -215,22 +215,21 @@ for i, (t, d) in enumerate(mods):
     text(s, Inches(8.6), y + Inches(0.3), Inches(4), Inches(0.3), d, 11, MUTED)
 footer(s, n)
 
-# 9 — Modèle économique
+# 9 — Modèle de lancement
 s = new()
-eyebrow(s, Inches(0.8), Inches(0.6), "Modèle économique")
-text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Freemium — gratuit pendant le lancement.", 32, NUIT, True)
-tiers = [("Gratuit", "0 €", "pour tous", ["Profil communautaire", "Consultation & recherche", "Messagerie", "Annonces limitées"], False),
-         ("Pro", "9,90–19,90 €", "par mois", ["Profil pro enrichi", "Plus d'annonces", "Statistiques", "Visibilité améliorée"], True),
-         ("Business", "29,90–59,90 €", "par mois", ["Page entreprise", "Gestion d'équipe", "Appels d'offres & emploi", "Multi-établissements"], False)]
-for i, (t, p, u, f, hi) in enumerate(tiers):
+eyebrow(s, Inches(0.8), Inches(0.6), "Modèle de lancement")
+text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Gratuit, sans paiement en ligne.", 32, NUIT, True)
+tiers = [("Pour tous", ["Profil communautaire", "Consultation et recherche", "Messagerie", "Publication d'annonces"], False),
+         ("Pour les pros", ["Profil professionnel", "Espace pro facultatif", "Demandes et devis", "Badge vérifié"], True),
+         ("Pour les structures", ["Page entreprise ou église", "Offres d'emploi", "Appels d'offres", "Besoins et événements"], False)]
+for i, (t, f, hi) in enumerate(tiers):
     x = Inches(0.8 + i * 4.0); y = Inches(2.0)
-    rect(s, x, y, Inches(3.75), Inches(4.5), NUIT if hi else WHITE, MSO_SHAPE.RECTANGLE, radius=0.06)
+    r = rect(s, x, y, Inches(3.75), Inches(4.3), NUIT if hi else WHITE); r.line.color.rgb = LINE
     tc = WHITE if hi else NUIT
-    text(s, x + Inches(0.35), y + Inches(0.35), Inches(3), Inches(0.3), t.upper(), 11, GOLD if hi else WINE, True, spacing=200)
-    text(s, x + Inches(0.35), y + Inches(0.75), Inches(3.2), Inches(0.7), p, 28, tc, True)
-    text(s, x + Inches(0.35), y + Inches(1.35), Inches(3), Inches(0.3), u, 12, RGBColor(0xB5, 0xC0, 0xCF) if hi else MUTED)
-    bullets(s, x + Inches(0.35), y + Inches(2.0), Inches(3), f, 14, tc, GOLD if hi else WINE)
-text(s, Inches(0.8), Inches(6.6), Inches(11.5), Inches(0.4), "Autres revenus : commissions sur transactions (Stripe Connect), mise en avant d'annonces, options de visibilité, publicité sponsorisée.", 12, MUTED)
+    text(s, x + Inches(0.35), y + Inches(0.35), Inches(3), Inches(0.3), t.upper(), 11, SKY if hi else WINE, True, spacing=200)
+    text(s, x + Inches(0.35), y + Inches(0.75), Inches(3.2), Inches(0.7), "Gratuit", 28, tc, True)
+    bullets(s, x + Inches(0.35), y + Inches(1.8), Inches(3), f, 14, tc, SKY if hi else WINE)
+text(s, Inches(0.8), Inches(6.5), Inches(11.5), Inches(0.5), "Aucun prix affiché, aucune commission : les membres se contactent directement. Des options pourront être activées plus tard depuis le back-office.", 12, MUTED)
 footer(s, n)
 
 # 10 — Stack
@@ -238,7 +237,7 @@ s = new(NUIT9)
 eyebrow(s, Inches(0.8), Inches(0.6), "Technique", GOLD)
 text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Une stack moderne, à 0 € pour démarrer.", 32, WHITE, True)
 rows = [("Frontend", "React 18 · TypeScript · Tailwind · Framer Motion", "—"), ("Hébergement", "Vercel", "0 € (Hobby)"), ("Base de données", "Supabase : PostgreSQL, Auth, Storage, Realtime", "0 € (Free)"),
-        ("Géolocalisation", "PostGIS + Leaflet, tuiles OpenStreetMap / CARTO", "0 €"), ("Sécurité", "RLS sur toutes les tables, rôles, journal admin", "inclus"), ("Paiement", "Stripe Connect (phase 2)", "à la transaction"), ("IA", "Assistant KOINÉO (phase 3)", "à l'usage")]
+        ("Géolocalisation", "PostGIS + Leaflet, tuiles OpenStreetMap / CARTO", "0 €"), ("Sécurité", "RLS sur toutes les tables, rôles, journal admin", "inclus"), ("Paiement", "Aucun au lancement (mise en relation directe)", "—"), ("IA", "Assistant KOINÉO (phase 3)", "à l'usage")]
 for i, (a, b, c) in enumerate(rows):
     y = Inches(2.05 + i * 0.66)
     rect(s, Inches(0.8), y + Inches(0.58), Inches(11.7), Emu(9000), RGBColor(0x2A, 0x44, 0x68))
@@ -253,7 +252,7 @@ eyebrow(s, Inches(0.8), Inches(0.6), "Plan de développement")
 text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "De la démo à l'écosystème.", 32, NUIT, True)
 phases = [("Sprint 0", "Livré", "Design system, en-tête à catégories, landing, 30 pages, authentification, back-office super-admin (20 écrans), schéma Supabase + RLS", SKY),
           ("Phase 1 · MVP", "8 semaines", "Auth réelle, profils, marketplace, recherche, messagerie temps réel, avis, KOINÉO Map, églises, back-office", WINE),
-          ("Phase 2 · Commercial", "10 semaines", "Paiements, commandes, réservations, devis, appels d'offres, abonnements, emploi, notifications", NUIT),
+          ("Phase 2 · Commercial", "10 semaines", "Demandes, réservations, devis, appels d'offres, emploi, notifications", NUIT),
           ("Phase 3 · Écosystème", "12 semaines", "Troc, solidarité complète, assistant IA, réseau avancé, apps iOS/Android, international", RGBColor(0x7F, 0x93, 0xB0))]
 rect(s, Inches(0.8), Inches(2.6), Inches(11.7), Inches(0.05), RGBColor(0xDE, 0xD8, 0xCE))
 for i, (t, d, c, col) in enumerate(phases):
@@ -264,11 +263,41 @@ for i, (t, d, c, col) in enumerate(phases):
     text(s, x, Inches(3.95), Inches(2.7), Inches(2.5), c, 13, MUTED, line=1.3)
 footer(s, n)
 
+# 11b — Toute l'application, page par page (vue d'ensemble ; le détail est dans le Guide fonctionnel)
+import sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+from app_pages import SECTIONS, PAGES
+
+s = new(NUIT9)
+eyebrow(s, Inches(0.8), Inches(2.4), "Toute l'application", SKY)
+text(s, Inches(0.8), Inches(2.8), Inches(11), Inches(1.4), "Page par page, ce que chaque écran apporte.", 40, WHITE, True, line=1.05)
+text(s, Inches(0.8), Inches(4.4), Inches(10), Inches(1), f"{len(PAGES)} écrans, du visiteur au super-admin. Le détail de chaque fonctionnalité est dans le Guide fonctionnel (KOINEO_Guide_Fonctionnel.pptx).", 16, RGBColor(0xB5, 0xC0, 0xCF), line=1.3)
+footer(s, n, True)
+for k in range(0, len(PAGES), 6):
+    grp = PAGES[k:k + 6]
+    s = new()
+    secs = sorted({SECTIONS[p["sec"]][0] for p in grp}, key=lambda x: [a[0] for a in SECTIONS].index(x))
+    eyebrow(s, Inches(0.6), Inches(0.4), "Toute l'application · " + " / ".join(secs))
+    for i, p in enumerate(grp):
+        x, y = Inches(0.6 + (i % 3) * 4.1), Inches(0.85 + (i // 3) * 3.05)
+        f = p["shots"][0]; path = SCR + f + ".png"
+        im = Image.open(path); iw, ih = im.size
+        bw, bh = Inches(3.9), Inches(2.0)
+        if f.startswith("m-"):
+            pic = s.shapes.add_picture(path, x, y, None, bh); pic.crop_bottom = 0; 
+        else:
+            pic = s.shapes.add_picture(path, x, y, bw); h = pic.height
+            if h > bh: pic.crop_bottom = 1 - bh / h; pic.height = bh
+        pic.line.color.rgb = LINE
+        text(s, x, y + Inches(2.1), Inches(3.9), Inches(0.3), f"{k+i+1:02d}  ·  {p['title']}", 12.5, NUIT, True)
+        text(s, x, y + Inches(2.42), Inches(3.9), Inches(0.5), p["short"], 10.5, MUTED, line=1.15)
+    footer(s, n)
+
 # 12 — Indicateurs
 s = new()
 eyebrow(s, Inches(0.8), Inches(0.6), "Indicateurs de succès")
 text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.8), "Mesurer ce qui compte : les connexions réelles.", 32, NUIT, True)
-kpis = ["Membres inscrits", "Profils pro actifs", "Entreprises", "Églises référencées", "Annonces publiées", "Demandes de devis", "Mises en relation", "Transactions", "Taux de conversion", "Rétention J30", "Actifs par ville", "Connexions via la carte"]
+kpis = ["Membres inscrits", "Profils pro actifs", "Entreprises", "Églises référencées", "Annonces publiées", "Demandes de devis", "Mises en relation", "Demandes abouties", "Taux de conversion", "Rétention J30", "Actifs par ville", "Connexions via la carte"]
 for i, k in enumerate(kpis):
     x = Inches(0.8 + (i % 4) * 2.95); y = Inches(2.1 + (i // 4) * 1.4)
     rect(s, x, y, Inches(2.75), Inches(1.2), WHITE).line.color.rgb = LINE

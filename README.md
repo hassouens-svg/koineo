@@ -85,6 +85,7 @@ supabase/migrations/0001_init.sql   Schéma, PostGIS, RLS, fonctions
 docs/
   KOINEO_Dossier_Projet.pdf         Cahier des charges + design + plan de dev
   KOINEO_Presentation.pptx          Présentation premium
+  KOINEO_Guide_Fonctionnel.pptx     Guide fonctionnel : toute l'app page par page
   PLAN_DE_DEVELOPPEMENT.md          Feuille de route détaillée
   screens/                          Captures d'écran
 scripts/                            Génération du logo, captures, PDF, PPTX
@@ -94,6 +95,7 @@ scripts/                            Génération du logo, captures, PDF, PPTX
 
 - 📄 [Dossier projet (PDF)](docs/KOINEO_Dossier_Projet.pdf)
 - 📊 [Présentation (PPTX)](docs/KOINEO_Presentation.pptx)
+- 🧭 [Guide fonctionnel (PPTX)](docs/KOINEO_Guide_Fonctionnel.pptx) : vision, parcours, chaque page, chaque fonctionnalité et sa valeur
 - 🗺️ [Plan de développement](docs/PLAN_DE_DEVELOPPEMENT.md)
 
 ## Identité visuelle

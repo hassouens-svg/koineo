@@ -202,7 +202,7 @@ export function ProsPage() {
       <Stats items={[["Profils pro actifs", "318", "+8 %"], ["Vérifiés", "241"], ["Offre Pro", "126"], ["Note moyenne", "4,8 / 5"]]} />
       <DataTable rows={PROS_ADMIN} search={(p) => p.name + p.role + p.city} filters={[{ k: "cat", l: "Catégorie" }, { k: "plan", l: "Offre" }, { k: "status", l: "Statut" }]} bulk={["Vérifier", "Mettre en avant", "Suspendre"]}
         actions={() => <><Act icon={Star} label="Mettre en avant" /><Act icon={Check} label="Vérifier" /></>}
-        cols={[{ k: "name", l: "Professionnel", r: (p) => <Who name={p.name} sub={p.role} photo={p.photo} /> }, { k: "cat", l: "Catégorie" }, { k: "city", l: "Ville" }, { k: "plan", l: "Offre", r: (p) => <Badge s={p.plan} /> }, { k: "rating", l: "Note", r: (p) => `★ ${p.rating}` }, { k: "listings", l: "Annonces" }, { k: "revenue", l: "CA du mois" }, { k: "status", l: "Statut", r: (p) => <Badge s={p.status} /> }]} />
+        cols={[{ k: "name", l: "Professionnel", r: (p) => <Who name={p.name} sub={p.role} photo={p.photo} /> }, { k: "cat", l: "Catégorie" }, { k: "city", l: "Ville" }, { k: "plan", l: "Offre", r: (p) => <Badge s={p.plan} /> }, { k: "rating", l: "Note", r: (p) => `★ ${p.rating}` }, { k: "listings", l: "Annonces" }, { k: "status", l: "Statut", r: (p) => <Badge s={p.status} /> }]} />
     </>
   );
 }
@@ -413,7 +413,7 @@ export function Zones() {
 /* ───────────── 16. CONTENUS ÉDITORIAUX ───────────── */
 export function Editorial() {
   const [open, setOpen] = useState<string | null>(null);
-  const pages = [["Page d'accueil — bandeau principal", "Bloc", "Publié", "02/12/2026"], ["La vision", "Page", "Publié", "28/11/2026"], ["Offres et tarifs", "Page", "Publié", "28/11/2026"], ["Questions fréquentes", "Page", "Brouillon", "01/12/2026"], ["Conditions d'utilisation", "Légal", "Publié", "15/11/2026"], ["Confidentialité et RGPD", "Légal", "Publié", "15/11/2026"], ["Bannière « Soirée louange »", "Bannière", "Programmé", "13/12/2026"], ["Newsletter de décembre", "E-mail", "Brouillon", "03/12/2026"]].map(([t, k, s, d], i) => ({ id: `ED-${i}`, t, k, s, d }));
+  const pages = [["Page d'accueil — bandeau principal", "Bloc", "Publié", "02/12/2026"], ["La vision", "Page", "Publié", "28/11/2026"], ["Guide de démarrage", "Page", "Publié", "28/11/2026"], ["Questions fréquentes", "Page", "Brouillon", "01/12/2026"], ["Conditions d'utilisation", "Légal", "Publié", "15/11/2026"], ["Confidentialité et RGPD", "Légal", "Publié", "15/11/2026"], ["Bannière « Soirée louange »", "Bannière", "Programmé", "13/12/2026"], ["Newsletter de décembre", "E-mail", "Brouillon", "03/12/2026"]].map(([t, k, s, d], i) => ({ id: `ED-${i}`, t, k, s, d }));
   return (
     <>
       <Head title="Contenus éditoriaux" sub="Pages, blocs de la page d'accueil, bannières, FAQ et newsletters"><button className="btn-primary btn-sm"><Plus className="h-4 w-4" />Nouveau contenu</button></Head>
