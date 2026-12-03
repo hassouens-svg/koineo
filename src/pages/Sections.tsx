@@ -50,7 +50,7 @@ export function Business() {
               <div className="divide-y divide-ligne border-y border-ligne">
                 {TENDERS.map((t) => (
                   <div key={t.id} className="grid gap-3 py-5 sm:grid-cols-[1fr_auto] sm:items-center">
-                    <div><div className="text-[16px] font-medium">{t.title}</div><div className="text-[13px] text-nuit-400">{t.by} · budget {t.budget} · réponse avant le {t.deadline}</div></div>
+                    <div><div className="text-[16px] font-medium">{t.title}</div><div className="text-[13px] text-nuit-400">{t.by} · réponse avant le {t.deadline}</div></div>
                     <div className="flex items-center gap-4"><span className="text-[13px] text-nuit-300">{t.offers} propositions</span><button className="btn-primary btn-sm">Proposer</button></div>
                   </div>
                 ))}

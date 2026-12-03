@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowRight, Bookmark, Briefcase, Calendar, Camera, Check, Download, Eye, FileText, Heart, ImagePlus, MapPin, MessageSquare, Package, Sparkles, Star, Trash2, TrendingUp, Users, Wallet } from "lucide-react";
+import { ArrowRight, Bookmark, Briefcase, Calendar, Camera, Check, Download, Eye, FileText, Heart, ImagePlus, MapPin, MessageSquare, Package, Sparkles, Star, Trash2, TrendingUp, Users, } from "lucide-react";
 import { Avatar, Stars, Toggle, Verified, ease, spot } from "../components/ui";
 import { CATEGORIES, CONVERSATIONS, JOBS, LISTINGS, ME, PROS } from "../data/mock";
 import { useSession } from "../lib/session";
@@ -70,8 +70,8 @@ export function MySpace() {
               <><div className="mb-4 flex items-center justify-between"><h2 className="text-[20px] font-semibold">Mes annonces</h2><Link to="/proposer" className="btn-primary btn-sm">Nouvelle annonce</Link></div>
                 {LISTINGS.slice(0, 3).map((l, i) => <Row key={l.id} cols="grid-cols-[64px_1fr_auto_auto]"><img src={l.photo} alt="" className="h-12 w-16 rounded object-cover" /><div><div className="font-medium">{l.title}</div><div className="text-[12px] text-nuit-300">{[128, 64, 31][i]} vues · {[6, 2, 1][i]} demandes</div></div><Status s={["En ligne", "En attente de validation", "En ligne"][i]} /><button className="text-[13px] text-ciel-600">Modifier</button></Row>)}</>
             )}
-            {tab === "services" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes services</h2>{["Accompagnement marketing", "Audit de communication"].map((t, i) => <Row key={t} cols="grid-cols-[1fr_auto_auto]"><div className="font-medium">{t}</div><span className="text-nuit-400">{["dès 300 €", "490 €"][i]}</span><Status s="En ligne" /></Row>)}</>)}
-            {tab === "commandes" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes commandes</h2>{[["CMD-1042", "Site vitrine premium", "Ben Lefèvre", "690 €", "En cours"], ["CMD-1031", "Captation vidéo de culte", "Kai Studio", "250 €", "Terminée"]].map((r) => <Row key={r[0]} cols="grid-cols-[90px_1fr_auto_auto]"><span className="text-[12px] text-nuit-300">{r[0]}</span><div><div className="font-medium">{r[1]}</div><div className="text-[12px] text-nuit-300">{r[2]}</div></div><span className="font-medium">{r[3]}</span><Status s={r[4]} /></Row>)}</>)}
+            {tab === "services" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes services</h2>{["Accompagnement marketing", "Audit de communication"].map((t, i) => <Row key={t} cols="grid-cols-[1fr_auto_auto]"><div className="font-medium">{t}</div><span className="text-nuit-400">{["12 demandes", "4 demandes"][i]}</span><Status s="En ligne" /></Row>)}</>)}
+            {tab === "commandes" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes demandes</h2>{[["DEM-1042", "Site vitrine premium", "Ben Lefèvre", "En cours"], ["DEM-1031", "Captation vidéo de culte", "Kai Studio", "Terminée"]].map((r) => <Row key={r[0]} cols="grid-cols-[90px_1fr_auto]"><span className="text-[12px] text-nuit-300">{r[0]}</span><div><div className="font-medium">{r[1]}</div><div className="text-[12px] text-nuit-300">{r[2]}</div></div><Status s={r[3]} /></Row>)}</>)}
             {tab === "reservations" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes réservations</h2><Row cols="grid-cols-[1fr_auto_auto]"><div><div className="font-medium">Tresses & soins naturels</div><div className="text-[12px] text-nuit-300">Grâce Beauté · sam. 20 déc. · 10 h</div></div><Status s="Confirmée" /><button className="text-[13px] text-bordeaux">Annuler</button></Row></>)}
             {tab === "candidatures" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes candidatures</h2>{JOBS.slice(0, 3).map((j, i) => <Row key={j.id} cols="grid-cols-[1fr_auto]"><div><div className="font-medium">{j.title}</div><div className="text-[12px] text-nuit-300">{j.company} · envoyée {j.posted}</div></div><Status s={["Envoyée", "Entretien proposé", "Refusée"][i]} /></Row>)}</>)}
             {tab === "favoris" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes favoris</h2>{LISTINGS.slice(0, 4).map((l) => <Row key={l.id} cols="grid-cols-[64px_1fr_auto]"><img src={l.photo} alt="" className="h-12 w-16 rounded object-cover" /><Link to={`/annonces/${l.id}`} className="font-medium hover:text-ciel-600">{l.title}</Link><span>{l.price}</span></Row>)}</>)}
@@ -112,18 +112,18 @@ export function ProSpace() {
   return (
     <div className="wrap py-8">
       <div className="mb-8 flex flex-col justify-between gap-4 border-b border-ligne pb-6 sm:flex-row sm:items-end">
-        <div><div className="eyebrow">Espace professionnel</div><h1 className="title mt-1 text-[28px]">Lumen Studio</h1><div className="text-[14px] text-nuit-400">Offre Pro · gratuite pendant le lancement</div></div>
+        <div><div className="eyebrow">Espace professionnel</div><h1 className="title mt-1 text-[28px]">Lumen Studio</h1><div className="text-[14px] text-nuit-400">Professionnel vérifié · Dijon</div></div>
         <div className="flex gap-2"><Link to="/proposer" className="btn-primary">Publier un service</Link><Link to="/professionnels/p1" className="btn-ghost">Voir ma page publique</Link></div>
       </div>
       <div className="grid gap-px overflow-hidden rounded border border-ligne bg-ligne sm:grid-cols-2 lg:grid-cols-4">
-        {[[Eye, "Vues du profil", "1 284", "+18 %"], [MessageSquare, "Demandes reçues", "37", "+9"], [FileText, "Devis envoyés", "21", "62 % acceptés"], [Wallet, "Revenus du mois", "3 420 €", "+12 %"]].map(([I, l, v, d]) => {
+        {[[Eye, "Vues du profil", "1 284", "+18 %"], [MessageSquare, "Demandes reçues", "37", "+9"], [FileText, "Devis envoyés", "21", "62 % acceptés"], [Users, "Mises en relation", "29", "+7"]].map(([I, l, v, d]) => {
           const Ic = I as typeof Eye;
           return <div key={l as string} onMouseMove={spot} className="spot bg-white p-5"><div className="flex items-center gap-2 text-[13px] text-nuit-400"><Ic className="h-4 w-4" />{l as string}</div><div className="mt-2 text-[28px] font-semibold tracking-tight">{v as string}</div><div className="text-[12px] font-medium text-ciel-600">{d as string}</div></div>;
         })}
       </div>
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
         <section className="card p-6">
-          <div className="flex items-center justify-between"><h2 className="font-semibold">Revenus — 12 derniers mois</h2><TrendingUp className="h-4 w-4 text-ciel" /></div>
+          <div className="flex items-center justify-between"><h2 className="font-semibold">Vues du profil — 12 derniers mois</h2><TrendingUp className="h-4 w-4 text-ciel" /></div>
           <div className="mt-6 flex h-44 items-end gap-2">{bars.map((b, i) => <motion.div key={i} initial={{ height: 0 }} whileInView={{ height: `${b}%` }} viewport={{ once: true }} transition={{ delay: i * 0.04, duration: 0.7, ease }} className={`flex-1 ${i === bars.length - 1 ? "bg-bordeaux" : "bg-ciel-200 hover:bg-ciel"}`} />)}</div>
           <div className="mt-2 flex justify-between text-[11px] text-nuit-300"><span>janv.</span><span>déc.</span></div>
         </section>
@@ -149,7 +149,7 @@ export function Publish() {
   const [cat, setCat] = useState("");
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
-  const steps = ["Type d'offre", "Description", "Photos et prix", "Publication"];
+  const steps = ["Type d'offre", "Description", "Photos et détails", "Publication"];
   const write = () => setDesc(`${title || "Ma prestation"} — prestation réalisée avec soin, adaptée aux particuliers, entreprises et églises. Devis gratuit, intervention à ${ME.city} et alentours.`);
 
   return (
@@ -177,7 +177,7 @@ export function Publish() {
           {step === 2 && (
             <div className="space-y-5">
               <div className="grid grid-cols-3 gap-2">{[0, 1, 2].map((i) => <label key={i} className="grid aspect-[4/3] cursor-pointer place-items-center border border-dashed border-nuit-200 text-nuit-300 hover:border-ciel hover:text-ciel-600"><span className="flex flex-col items-center gap-1 text-[12px]"><ImagePlus className="h-6 w-6" strokeWidth={1.4} />Ajouter</span><input type="file" className="hidden" /></label>)}</div>
-              <div className="grid gap-4 sm:grid-cols-3"><div><label className="label">Prix</label><input className="input" placeholder="250" /></div><div><label className="label">Unité</label><select className="input"><option>par prestation</option><option>par heure</option><option>par jour</option><option>sur devis</option></select></div><div><label className="label">Délai</label><input className="input" placeholder="Sous 7 jours" /></div></div>
+              <div className="grid gap-4 sm:grid-cols-2"><div><label className="label">Zone d'intervention</label><input className="input" placeholder="Dijon et 30 km" /></div><div><label className="label">Délai</label><input className="input" placeholder="Sous 7 jours" /></div></div>
               <label className="flex items-center gap-2.5 text-[14px] text-nuit-500"><input type="checkbox" defaultChecked className="h-4 w-4 accent-[#182B45]" />Accepter les demandes de devis</label>
               <label className="flex items-center gap-2.5 text-[14px] text-nuit-500"><input type="checkbox" className="h-4 w-4 accent-[#182B45]" />Ouvert au troc de compétences</label>
             </div>

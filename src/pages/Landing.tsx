@@ -130,7 +130,7 @@ export function ListingCard({ l }: { l: (typeof LISTINGS)[number] }) {
       <div className="pt-3.5">
         <div className="flex items-center gap-2 text-[12px] text-nuit-300"><Avatar src={l.sellerPhoto} name={l.seller} size={20} />{l.seller}{l.verified && <Verified className="!h-3.5 !w-3.5" />}<span className="ml-auto">{l.city}</span></div>
         <h3 className="mt-1.5 line-clamp-2 text-[15px] font-medium leading-snug transition-colors group-hover:text-ciel-600">{l.title}</h3>
-        <div className="mt-2 flex items-center justify-between"><Stars value={l.rating} reviews={l.reviews} /><span className="text-[15px] font-semibold">{l.price}<span className="text-[12px] font-normal text-nuit-300"> {l.unit}</span></span></div>
+        <div className="mt-2"><Stars value={l.rating} reviews={l.reviews} /></div>
       </div>
     </Link>
   );
@@ -341,7 +341,7 @@ function Opportunities() {
         {TENDERS.map((t) => (
           <Link key={t.id} to="/business" className="group grid grid-cols-[1fr_auto] items-center gap-3 border-b border-ligne py-4">
             <div><div className="text-[15px] font-medium group-hover:text-ciel-600">{t.title}</div><div className="text-[13px] text-nuit-400">{t.by} · réponse avant le {t.deadline}</div></div>
-            <div className="text-right"><div className="text-[14px] font-semibold">{t.budget}</div><div className="text-[12px] text-nuit-300">{t.offers} propositions</div></div>
+            <div className="text-right text-[13px] text-nuit-400">{t.offers} propositions</div>
           </Link>
         ))}
         <div className="mt-5 border-l-2 border-ciel bg-ciel-50 px-4 py-3 text-[14px] text-nuit-500">Une entreprise publie un besoin et reçoit des propositions de plusieurs professionnels.</div>
@@ -436,7 +436,6 @@ export default function Landing() {
       <Churches />
       <Opportunities />
       <Vision />
-      <section className="wrap pt-4"><SectionTitle eyebrow="Modèle freemium" title="Gratuit pendant le lancement." action={<MoreLink to="/tarifs">Détail des offres</MoreLink>} /><Plans /></section>
       <Final />
     </>
   );

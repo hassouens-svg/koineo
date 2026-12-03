@@ -80,7 +80,6 @@ export default function Home() {
               <Link key={l.id} to={`/annonces/${l.id}`} className="group flex items-center gap-4 border-b border-ligne py-3">
                 <img src={l.photo} alt="" className="h-14 w-20 shrink-0 rounded object-cover" />
                 <div className="min-w-0 flex-1"><div className="truncate text-[15px] font-medium group-hover:text-ciel-600">{l.title}</div><div className="text-[13px] text-nuit-400">{l.seller} · {l.city}</div></div>
-                <div className="text-right text-[14px] font-semibold">{l.price}</div>
               </Link>
             ))}
           </Block>

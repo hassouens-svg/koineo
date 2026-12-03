@@ -9,7 +9,7 @@ import { CATEGORIES, LISTINGS, LISTING_DETAILS, PROS } from "../data/mock";
 import { useSession } from "../lib/session";
 
 const TYPES = ["Prestations", "Produits", "Location", "Sur devis"];
-const SORTS = ["Pertinence", "Mieux notés", "Plus récents", "Prix croissant", "Distance"];
+const SORTS = ["Pertinence", "Mieux notés", "Plus récents", "Distance"];
 
 /* ───────────── LISTE DES ANNONCES ───────────── */
 export function Listings() {
@@ -60,10 +60,6 @@ export function Listings() {
         <label className="flex cursor-pointer items-center gap-2.5 text-[14px] text-nuit-500"><input type="checkbox" checked={verified} onChange={(e) => setVerified(e.target.checked)} className="h-4 w-4 accent-[#182B45]" />Professionnels vérifiés</label>
         <label className="mt-2 flex cursor-pointer items-center gap-2.5 text-[14px] text-nuit-500"><input type="checkbox" className="h-4 w-4 accent-[#182B45]" />Note de 4,5 et plus</label>
       </div>
-      <div>
-        <div className="mb-3 text-[13px] font-semibold">Budget</div>
-        <div className="grid grid-cols-2 gap-2"><input className="input !py-2" placeholder="Min €" /><input className="input !py-2" placeholder="Max €" /></div>
-      </div>
     </div>
   );
 
@@ -111,7 +107,6 @@ export function Listings() {
                 <Link to={`/annonces/${l.id}`} className="group flex gap-5 py-4">
                   <img src={l.photo} alt="" className="h-24 w-36 shrink-0 rounded object-cover" />
                   <div className="min-w-0 flex-1"><div className="text-[16px] font-medium group-hover:text-ciel-600">{l.title}</div><div className="mt-1 flex items-center gap-1.5 text-[13px] text-nuit-400">{l.seller} {l.verified && <Verified />} · {l.city}</div><div className="mt-2"><Stars value={l.rating} reviews={l.reviews} /></div></div>
-                  <div className="text-right"><div className="text-[16px] font-semibold">{l.price}</div><div className="text-[12px] text-nuit-300">{l.unit}</div></div>
                 </Link>
               </motion.div>
             ))}
@@ -182,7 +177,7 @@ export function ListingDetail() {
 
         <aside className="lg:sticky lg:top-[140px] lg:self-start">
           <div className="card p-6">
-            <div className="text-[28px] font-semibold">{l.price}<span className="text-[14px] font-normal text-nuit-300"> {l.unit}</span></div>
+            <div className="text-[18px] font-semibold">Contacter {l.seller}</div><div className="text-[13px] text-nuit-400">Échangez directement avec le prestataire.</div>
             <div className="mt-5 grid gap-2">
               <label className="label">Date souhaitée</label>
               <div className="relative"><Calendar className="absolute left-3 top-3.5 h-4 w-4 text-nuit-300" /><input type="date" className="input pl-10" /></div>
@@ -199,7 +194,7 @@ export function ListingDetail() {
                 </motion.div>
               )}
             </AnimatePresence>
-            <div className="mt-4 flex items-center gap-2 text-[12px] text-nuit-300"><ShieldCheck className="h-4 w-4 text-ciel" />Paiement sécurisé et suivi de commande (phase 2).</div>
+            <div className="mt-4 flex items-center gap-2 text-[12px] text-nuit-300"><ShieldCheck className="h-4 w-4 text-ciel" />Gratuit : aucun frais, la mise en relation est directe.</div>
           </div>
           <Link to={`/professionnels/${pro.id}`} onMouseMove={spot} className="spot card card-hover mt-4 flex items-center gap-4 p-5">
             <Avatar src={l.sellerPhoto} name={l.seller} size={56} />

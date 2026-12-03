@@ -135,7 +135,7 @@ export function Dashboard() {
 
 /* ───────────── 2. STATISTIQUES ───────────── */
 export function Statistics() {
-  const funnel = [["Visiteurs", 18420], ["Inscrits", 2431], ["Profil complété", 1688], ["1re mise en relation", 1204], ["Transaction", 286]] as const;
+  const funnel = [["Visiteurs", 18420], ["Inscrits", 2431], ["Profil complété", 1688], ["1re mise en relation", 1204], ["Demande aboutie", 286]] as const;
   const cohorts = [[100, 72, 64, 61, 58, 55], [100, 70, 62, 60, 57], [100, 74, 66, 63], [100, 71, 63], [100, 76], [100]];
   return (
     <>
@@ -148,8 +148,8 @@ export function Statistics() {
         <Panel title="Rétention par cohorte (%)">
           <div className="overflow-x-auto p-5"><table className="w-full text-center text-[12px]"><thead><tr className="text-nuit-300"><th className="pb-2 text-left font-medium">Cohorte</th>{["M0", "M1", "M2", "M3", "M4", "M5"].map((m) => <th key={m} className="pb-2 font-medium">{m}</th>)}</tr></thead><tbody>{cohorts.map((r, i) => <tr key={i}><td className="py-1 pr-3 text-left text-nuit-400">{MONTHS[6 + i]}</td>{[0, 1, 2, 3, 4, 5].map((j) => <td key={j} className="p-0.5">{r[j] !== undefined && <div className="py-1.5 font-medium" style={{ background: `rgba(78,149,207,${r[j] / 110})`, color: r[j] > 60 ? "#fff" : "#182B45" }}>{r[j]}</div>}</td>)}</tr>)}</tbody></table></div>
         </Panel>
-        <Panel title="Transactions (k€) — 12 mois"><div className="p-5"><Bars data={[3, 4, 6, 5, 8, 9, 11, 10, 14, 17, 19, 23]} /></div></Panel>
-        <Panel title="Connexions issues de KOINÉO MAP"><div className="p-5"><Bars data={[12, 18, 25, 31, 40, 52, 61, 70, 88, 102, 140, 172]} /><p className="mt-3 text-[12px] text-nuit-400">Indicateur stratégique : connexions et transactions réellement générées par la plateforme.</p></div></Panel>
+        <Panel title="Mises en relation — 12 mois"><div className="p-5"><Bars data={[3, 4, 6, 5, 8, 9, 11, 10, 14, 17, 19, 23]} /></div></Panel>
+        <Panel title="Connexions issues de KOINÉO MAP"><div className="p-5"><Bars data={[12, 18, 25, 31, 40, 52, 61, 70, 88, 102, 140, 172]} /><p className="mt-3 text-[12px] text-nuit-400">Indicateur stratégique : connexions et mises en relation réellement générées par la plateforme.</p></div></Panel>
       </div>
     </>
   );
@@ -481,7 +481,7 @@ export function Settings() {
         <Panel title="Inscription et authentification"><div className="px-5 py-2">{T("email", "Adresse e-mail")}{T("google", "Google")}{T("apple", "Apple")}{T("proManual", "Validation manuelle des professionnels")}{T("twofa", "Double authentification obligatoire pour les administrateurs")}</div></Panel>
         <Panel title="Modération"><div className="px-5 py-2">{T("premod", "Pré-modération des annonces", "Les annonces sont vérifiées avant publication")}<div className="py-3"><label className="label">Mots interdits</label><textarea className="input" rows={2} defaultValue="arnaque, gagner de l'argent facile" /></div></div></Panel>
         <Panel title="RGPD et conservation"><div className="space-y-3 p-5">{[["Messages", "3 ans après le dernier échange"], ["Comptes inactifs", "Suppression après 3 ans d'inactivité"], ["Position KOINÉO MAP", "Effacée dès la désactivation"], ["Justificatifs de vérification", "Supprimés après vérification"]].map(([k, v]) => <div key={k}><label className="label">{k}</label><select className="input"><option>{v}</option></select></div>)}</div></Panel>
-        <Panel title="Paiements"><div className="p-5"><KV rows={[["Prestataire", "Stripe Connect"], ["Statut", <Badge key="b" s="À connecter (phase 2)" />], ["Devise", "EUR"], ["Pays de facturation", "France"]]} /></div></Panel>
+        <Panel title="Paiements"><div className="p-5"><KV rows={[["Statut", "Désactivés"], ["Lancement", "Plateforme gratuite, sans paiement en ligne"], ["Plus tard", "Stripe Connect, activable depuis ici"]]} /></div></Panel>
         <Panel title="Notifications"><div className="px-5 py-2">{T("mails", "E-mails transactionnels")}{T("push", "Notifications push")}</div></Panel>
         <Panel title="Assistant IA"><div className="px-5 py-2">{T("ai", "Assistant KOINÉO activé")}{T("aiQuotes", "Aide à la rédaction d'annonces et de devis")}{T("aiReco", "Recommandations de prestataires et d'opportunités")}<p className="py-3 text-[12px] text-nuit-400">L'IA ne prétend pas vérifier la qualité ou la foi d'un membre.</p></div></Panel>
         <Panel title="Sauvegardes"><div className="px-5 py-2">{T("backup", "Sauvegarde quotidienne automatique")}<div className="flex items-center justify-between py-3 text-[13px]"><span className="text-nuit-400">Dernière sauvegarde : aujourd'hui 03:00 · 2,4 Go</span><button className="btn-ghost btn-sm">Lancer maintenant</button></div></div></Panel>

@@ -76,7 +76,7 @@ export const VERIFS = [
 
 export const KPIS = [
   ["Membres inscrits", "2 431", "+12 %"], ["Profils pro actifs", "318", "+8 %"], ["Entreprises inscrites", "64", "+6"], ["Églises référencées", "47", "+5"],
-  ["Annonces publiées", "1 126", "+15 %"], ["Demandes de devis", "412", "+22 %"], ["Mises en relation", "1 204", "+21 %"], ["Transactions réalisées", "286", "+18 %"],
+  ["Annonces publiées", "1 126", "+15 %"], ["Demandes de devis", "412", "+22 %"], ["Mises en relation", "1 204", "+21 %"], ["Demandes abouties", "286", "+18 %"],
   ["Taux de conversion", "4,8 %", "+0,6 pt"], ["Rétention à 30 jours", "61 %", "+3 pts"], ["Actifs par ville (Dijon)", "512", "+9 %"], ["Connexions via KOINÉO MAP", "389", "+34 %"],
 ] as const;
 
@@ -85,7 +85,6 @@ export const PERMS: [string, boolean[]][] = [
   ["Voir le tableau de bord et les statistiques", [true, true, true, true]], ["Gérer les utilisateurs (suspendre, supprimer)", [true, false, false, false]],
   ["Vérifier les identités et les professionnels", [true, false, true, false]], ["Vérifier les églises et associations", [true, false, false, true]],
   ["Modérer les annonces et publications", [true, true, false, true]], ["Traiter les signalements", [true, true, false, false]],
-  ["Gérer les transactions et remboursements", [true, false, true, false]], ["Modifier les commissions et abonnements", [true, false, false, false]],
   ["Gérer les catégories", [true, false, true, false]], ["Gérer les pays et villes", [true, false, false, false]],
   ["Publier les contenus éditoriaux", [true, false, false, true]], ["Gérer les rôles et accès", [true, false, false, false]],
   ["Exporter des données personnelles (RGPD)", [true, false, false, false]], ["Paramètres de la plateforme", [true, false, false, false]],

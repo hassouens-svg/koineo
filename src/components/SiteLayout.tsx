@@ -9,7 +9,7 @@ export function Footer() {
   const cols: [string, [string, string][]][] = [
     ["Les pôles", POLES.map((p) => [p.label, p.to])],
     ["Services", CATEGORIES.slice(0, 6).map((c) => [c.short, `/annonces?cat=${c.slug}`])],
-    ["KOINÉO", [["La vision", "/a-propos"], ["Offres et tarifs", "/tarifs"], ["Proposer un service", "/proposer"], ["Créer la page de mon église", "/inscription"], ["Nous contacter", "/contact"]]],
+    ["KOINÉO", [["La vision", "/a-propos"], ["Proposer un service", "/proposer"], ["Créer la page de mon église", "/inscription"], ["Nous contacter", "/contact"]]],
     ["Informations", [["Confidentialité et RGPD", "/legal#confidentialite"], ["Conditions d'utilisation", "/legal#cgu"], ["Mentions légales", "/legal#mentions"], ["Charte de la communauté", "/legal#charte"]]],
   ];
   return (

@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useId } from "react";
+import { useId, useState } from "react";
 
 const NAVY = "#1F2A63";
 const WINE = "#7A1F46";
@@ -17,9 +17,10 @@ function rgb(hex: string, mono?: string) {
   return [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255).toFixed(4));
 }
 
-/** Symbole KOINÉO. `animate` = assemblage « liquide » des molécules (splash). */
-export function LogoMark({ size = 40, animate = false, mono, className = "" }: { size?: number; animate?: boolean; mono?: string; className?: string }) {
+/** Symbole KOINÉO. `animate` = assemblage « liquide » des molécules ; `live` = puis respiration continue. */
+export function LogoMark({ size = 40, animate = false, live = false, delay = 0, mono, className = "" }: { size?: number; animate?: boolean; live?: boolean; delay?: number; mono?: string; className?: string }) {
   const uid = useId().replace(/:/g, "");
+  const [done, setDone] = useState(false);
   return (
     <svg viewBox="60 120 880 780" width={size} height={size} className={className} aria-label="KOINÉO">
       <defs>
@@ -40,8 +41,9 @@ export function LogoMark({ size = 40, animate = false, mono, className = "" }: {
               <motion.circle
                 key={i}
                 initial={{ cx: 500, cy: 510, r: 0 }}
-                animate={{ cx: n.x, cy: n.y, r: n.r }}
-                transition={{ type: "spring", stiffness: 70, damping: 11, delay: 0.15 + i * 0.07 }}
+                animate={live && done ? { cx: n.x, cy: n.y, r: [n.r, n.r * 1.09, n.r] } : { cx: n.x, cy: n.y, r: n.r }}
+                transition={live && done ? { duration: 2.6, repeat: Infinity, ease: "easeInOut", delay: i * 0.32 } : { type: "spring", stiffness: 70, damping: 11, delay: delay + 0.15 + i * 0.07 }}
+                onAnimationComplete={() => { if (i === NODES.length - 1) setDone(true); }}
               />
             ) : (
               <circle key={i} cx={n.x} cy={n.y} r={n.r} />
@@ -54,7 +56,7 @@ export function LogoMark({ size = 40, animate = false, mono, className = "" }: {
                 x1={NODES[a].x} y1={NODES[a].y} x2={NODES[b].x} y2={NODES[b].y}
                 stroke="#000" strokeWidth={44} strokeLinecap="round"
                 {...({ initial: { pathLength: 0, opacity: 0 }, animate: { pathLength: 1, opacity: 1 } } as object)}
-                transition={{ delay: 0.85 + a * 0.05, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
+                transition={{ delay: delay + 0.85 + a * 0.05, duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
               />
             ) : (
               <line key={a} x1={NODES[a].x} y1={NODES[a].y} x2={NODES[b].x} y2={NODES[b].y} stroke="#000" strokeWidth={44} />

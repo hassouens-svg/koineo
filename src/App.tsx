@@ -11,7 +11,7 @@ import { Categories, ListingDetail, Listings, ProProfile, Pros } from "./pages/M
 import { Business, ChurchPage, Churches, Favorites, Jobs, Messages, Notifications, Solidarity } from "./pages/Sections";
 import { MySpace, ProSpace, Publish } from "./pages/Account";
 import { ForgotPassword, Login, Register } from "./pages/Auth";
-import { About, Contact, Legal, Pricing } from "./pages/PublicPages";
+import { About, Contact, Legal } from "./pages/PublicPages";
 import AdminLayout from "./pages/admin/AdminLayout";
 import * as A from "./pages/admin/Admin";
 import { useSession } from "./lib/session";
@@ -56,7 +56,7 @@ export default function App() {
           <Route path="eglises" element={<Churches />} />
           <Route path="eglises/:id" element={<ChurchPage />} />
           <Route path="a-propos" element={<About />} />
-          <Route path="tarifs" element={<Pricing />} />
+          <Route path="tarifs" element={<Navigate to="/" replace />} />
           <Route path="contact" element={<Contact />} />
           <Route path="legal" element={<Legal />} />
           <Route path="messages" element={<Member><Messages /></Member>} />
@@ -83,9 +83,6 @@ export default function App() {
           <Route path="signalements" element={<A.ReportsPage />} />
           <Route path="editorial" element={<A.Editorial />} />
           <Route path="categories" element={<A.CategoriesAdmin />} />
-          <Route path="transactions" element={<A.TransactionsPage />} />
-          <Route path="commissions" element={<A.Commissions />} />
-          <Route path="abonnements" element={<A.Subscriptions />} />
           <Route path="zones" element={<A.Zones />} />
           <Route path="suspect" element={<A.Suspicious />} />
           <Route path="roles" element={<A.Roles />} />

@@ -17,10 +17,16 @@ export const POLES = [
   { to: "/eglises", label: "Églises" },
 ];
 
+function splashDelay() {
+  try { return sessionStorage.getItem("koineo-splash") || new URLSearchParams(location.search).has("nosplash") ? 0.1 : 2.5; } catch { return 0.1; }
+}
+
 function Brand() {
+  const [k, setK] = useState(0);
+  const [delay] = useState(splashDelay);
   return (
-    <Link to="/" className="flex items-center gap-2.5" aria-label="KOINÉO — accueil">
-      <span className="grid h-10 w-10 place-items-center rounded bg-white"><LogoMark size={30} /></span>
+    <Link to="/" onMouseEnter={() => setK((x) => x + 1)} className="flex items-center gap-2.5" aria-label="KOINÉO — accueil">
+      <span className="grid h-10 w-10 place-items-center rounded bg-white"><LogoMark key={k} size={30} animate live delay={k ? 0 : delay} /></span>
       <span className="leading-none">
         <span className="block text-[19px] font-semibold tracking-[.14em] text-white">KOINÉO</span>
         <span className="mt-1 hidden whitespace-nowrap text-[10px] tracking-[.06em] text-white/55 2xl:block">L'écosystème qui nous connecte</span>
