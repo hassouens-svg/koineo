@@ -11,6 +11,7 @@ import { signOut, useSession } from "../lib/session";
 export const POLES = [
   { to: "/annonces", label: "Marketplace" },
   { to: "/business", label: "Business" },
+  { to: "/associes", label: "Associés" },
   { to: "/emploi", label: "Emploi" },
   { to: "/solidarite", label: "Solidarité" },
   { to: "/carte", label: "KOINÉO Map" },

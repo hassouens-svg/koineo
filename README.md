@@ -20,20 +20,20 @@
 
 1. **Ouverture** : le logo s'assemble, puis le nom KOINÉO apparaît.
 2. **Accueil public** `/` : les 12 catégories sont visibles en haut ; au survol, sous-services, prestataires recommandés et photo.
-3. **Découverte libre** : `/annonces`, `/professionnels`, `/entreprises`, `/eglises`, `/evenements`, `/emploi`, `/business`, `/appels-offres/:id`, `/solidarite`, `/carte`, `/recherche`, `/a-propos`.
+3. **Découverte libre** : `/annonces`, `/professionnels`, `/entreprises`, `/eglises`, `/evenements`, `/emploi`, `/business`, `/associes`, `/associes/:id`, `/appels-offres/:id`, `/solidarite`, `/carte`, `/recherche`, `/a-propos`.
 4. **Passage à l'action** (contacter, devis, favori, postuler) : `/connexion` ou `/inscription` (type de compte → compte → consentements).
 5. **Membre connecté** : le même site, avec un accueil personnalisé, `/messages`, `/favoris`, `/notifications`, `/mon-espace` (11 onglets).
 6. **Espace professionnel (facultatif)** : `/proposer` (publication en 4 étapes) et `/espace-pro` (demandes, devis, revenus).
 7. **Super-admin** `/admin` : 20 écrans (tableau de bord, statistiques, utilisateurs, pros, vérifications, entreprises, églises, annonces, publications, signalements, éditorial, catégories, transactions, commissions, abonnements, pays et villes, activités suspectes, rôles et accès, journal, paramètres).
 
-> Les captures de la carte utilisent un fond de carte simulé (l'environnement de build n'a pas accès aux tuiles). En production, ce sont les vraies tuiles CARTO / OpenStreetMap.
+> Les captures de la carte utilisent un fond de carte simulé (l'environnement de build n'a pas accès aux tuiles). En production, c'est la vraie carte vectorielle OpenFreeMap.
 
 ## Les 6 pôles
 
 | | Pôle | Rôle |
 |---|---|---|
 | 🛍️ | **Marketplace** | Prestations, produits, locations, devis, avis vérifiés |
-| 🏢 | **Business Network** | Réseau pro, partenariats, appels d'offres, groupes |
+| 🏢 | **Business Network** | Réseau pro, « Qui veut être mon associé ? », appels d'offres, groupes |
 | 💼 | **Career & Jobs** | CDI, CDD, alternance, stages, freelance, alertes |
 | 🤝 | **Solidarity** | Dons, troc de compétences, entraide, collectes |
 | 🗺️ | **KOINÉO MAP** | Découvrir la communauté autour de soi (visibilité facultative, position approximative) |
@@ -42,7 +42,7 @@
 ## Stack
 
 - **Front** : React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Lucide icons
-- **Carte** : Leaflet + tuiles CARTO / OpenStreetMap
+- **Carte** : MapLibre GL (open source) + style vectoriel OpenFreeMap « liberty » (données OpenStreetMap), vue 3D
 - **Back** : Supabase (PostgreSQL + PostGIS, Auth, Storage, Realtime, RLS)
 - **Hébergement** : Vercel
 - **PWA** installable (manifest + icônes)
@@ -57,7 +57,9 @@ npm run dev
 ```
 
 Sans variables d'environnement, l'application tourne en **mode démo** (données fictives autour de Dijon).
-Fond de carte : Esri (gris clair) puis OpenStreetMap en secours, sans clé d'API. `VITE_MAP_TILES` permet d'imposer une autre URL de tuiles.
+Fond de carte : style vectoriel OpenFreeMap, gratuit et sans clé d'API. Si le style ne répond pas, la carte bascule sur un fond raster Esri. `VITE_MAP_STYLE` permet d'imposer une autre URL de style MapLibre (ex. MapTiler, Stadia).
+
+Apple Maps (MapKit JS) n'est pas open source : il exige un compte Apple Developer payant et un jeton signé. MapLibre donne un rendu équivalent (vectoriel, fluide, 3D) sans dépendance.
 
 Ajoutez `?nosplash` à l'URL pour passer l'écran d'ouverture, `?nocursor` pour le curseur natif.
 
@@ -79,7 +81,7 @@ Ajoutez `?nosplash` à l'URL pour passer l'écran d'ouverture, `?nocursor` pour 
 ```
 src/
   components/   Header (pôles + catégories), SiteLayout, Cursor, Logo animé, Splash, UI
-  pages/        Landing, Home, Marketplace, MapPage, Sections, Account, PublicPages, Auth
+  pages/        Landing, Home, Marketplace, MapPage, Associes, Sections, More, Account, PublicPages, Auth
   pages/admin/  AdminLayout + 20 écrans du back-office
   data/         mock.ts (site), admin.ts (back-office)
   lib/          supabase.ts, session.ts (session démo)

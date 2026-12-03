@@ -36,7 +36,7 @@ export function Toaster() {
 /* ───── Choix mémorisés dans le navigateur (mode démo) ───── */
 const memo: Record<string, string[]> = {};
 // Quelques choix déjà faits, pour que le compte de démonstration ne soit pas vide.
-const SEED: Record<string, string[]> = { fav: ["l1", "l2", "l3", "l4"], "follow-pro": ["p1", "p2", "p3"], events: ["e2"] };
+const SEED: Record<string, string[]> = { fav: ["l1", "l2", "l3", "l4"], "follow-pro": ["p1", "p2", "p3"], events: ["e2"], "assoc-skills": ["Marketing", "Vente", "Partenariats"], "assoc-interest": ["a5"] };
 const msubs = new Set<() => void>();
 function read(name: string) {
   if (!(name in memo)) { try { const raw = localStorage.getItem("koineo-" + name); memo[name] = raw ? JSON.parse(raw) : [...(SEED[name] ?? [])]; } catch { memo[name] = [...(SEED[name] ?? [])]; } }

@@ -20,7 +20,7 @@ export default function Cursor() {
       const t = e.target as HTMLElement;
       const l = t.closest<HTMLElement>("[data-cursor]");
       if (l) { setMode("label"); setLabel(l.dataset.cursor || ""); return; }
-      if (t.closest("a,button,[role=button],label,select,.leaflet-marker-icon")) setMode("hover");
+      if (t.closest("a,button,[role=button],label,select,.k-pin")) setMode("hover");
       else setMode("idle");
     };
     const d = () => setDown(true), u = () => setDown(false);

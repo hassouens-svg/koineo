@@ -3,7 +3,6 @@
 @import "@fontsource/poppins/500.css";
 @import "@fontsource/poppins/600.css";
 @import "@fontsource/poppins/700.css";
-@import "leaflet/dist/leaflet.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -66,9 +65,17 @@ img { user-select: none; }
 .u-line:hover::after, .u-line.on::after { transform: scaleX(1); transform-origin: left; }
 
 /* Carte */
-.leaflet-container { font-family: inherit; background: #E9EEF3; }
-.leaflet-control-attribution { @apply !bg-white/80 !text-[10px]; }
-.leaflet-control-zoom { display: none; }
+.maplibregl-map { font-family: inherit; }
+.maplibregl-ctrl-attrib { @apply !bg-white/80 !text-[10px]; }
+.k-pin { cursor: pointer; background: none; border: 0; padding: 0; }
+.k-pin.on .k-av { transform: scale(1.2); box-shadow: 0 0 0 3px #4E95CF, 0 14px 30px -8px rgba(24,43,69,.6); }
+.k-pin.on { z-index: 5; }
+.k-proj .k-av { border-radius: 6px; }
+.k-proj .k-av::after { content: ""; position: absolute; right: 2px; bottom: 2px; width: 10px; height: 10px; background: #C7A66A; border: 2px solid #fff; border-radius: 2px; }
+.k-far .k-lbl, .k-pin.nolbl .k-lbl { opacity: 0; pointer-events: none; }
+.k-pin .k-lbl { transition: opacity .2s; }
+.k-pin:hover .k-lbl { opacity: 1; }
+.k-far .k-av { width: 34px; height: 34px; }
 .k-pin { position: relative; display: flex; align-items: center; gap: 7px; width: max-content; }
 .k-pin .k-av {
   flex-shrink: 0; position: relative; width: 44px; height: 44px; border-radius: 9999px; border: 3px solid #fff; overflow: hidden;

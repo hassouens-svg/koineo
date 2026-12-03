@@ -1,15 +1,18 @@
 // Données de démonstration (utilisées tant que Supabase n'est pas connecté).
+import { PROVIDERS, spot } from "./directory";
+import { PROJECTS, PROJECT_SPOTS } from "./associes";
 // Positions volontairement approximatives (zone ~500 m), jamais l'adresse exacte.
 // Photos : Unsplash (voir docs/CREDITS.md) — noms fictifs.
 
 export const img = (name: string) => `/img/${name}.jpg`;
 
-export type MapKind = "membre" | "entrepreneur" | "pro" | "service" | "eglise" | "asso" | "evenement" | "emploi";
+export type MapKind = "membre" | "entrepreneur" | "projet" | "pro" | "service" | "eglise" | "asso" | "evenement" | "emploi";
 
 /** Uniquement des teintes de la charte (bleu nuit, bordeaux, or) */
 export const KIND_META: Record<MapKind, { label: string; color: string }> = {
   membre: { label: "Membres", color: "#4E95CF" },
   entrepreneur: { label: "Entrepreneurs", color: "#762F43" },
+  projet: { label: "Projets à rejoindre", color: "#B08A4A" },
   pro: { label: "Professionnels", color: "#182B45" },
   service: { label: "Prestataires", color: "#2F76B4" },
   eglise: { label: "Églises", color: "#C7A66A" },
@@ -199,3 +202,20 @@ export const TENDER_DETAILS: Record<string, { desc: string; needs: string[]; cit
   t2: { desc: "Concert de louange en plein air : sonorisation, lumières et régie pour environ 800 personnes.", needs: ["Sonorisation façade et retours", "Éclairage scène", "Technicien sur place"], city: "Lyon", cat: "Événementiel" },
   t3: { desc: "Création de l'identité visuelle d'une association jeunesse : logo, charte, gabarits pour les réseaux sociaux.", needs: ["Logo et déclinaisons", "Charte graphique", "Gabarits réseaux sociaux"], city: "À distance", cat: "Graphisme" },
 };
+
+/* ───────── Annuaire élargi (voir directory.ts) ───────── */
+const CAT_LABEL: Record<string, string> = { numerique: "Informatique", graphisme: "Graphisme", beaute: "Beauté", evenementiel: "Événementiel", audiovisuel: "Audiovisuel", formation: "Formation", batiment: "Bâtiment", transport: "Transport", administratif: "Administratif", immobilier: "Immobilier", traiteur: "Restauration", "bien-etre": "Bien-être" };
+PROVIDERS.forEach((d, i) => {
+  const id = `l${9 + i}`;
+  LISTINGS.push({ id, title: d.offer.title, seller: d.name, sellerPhoto: d.photo, price: d.offer.price, unit: d.offer.unit, category: CAT_LABEL[d.cat], rating: d.rating, reviews: d.reviews, city: d.city, photo: d.offer.photo, verified: d.verified, tag: d.offer.tag });
+  LISTING_DETAILS[id] = { cat: d.cat, desc: d.offer.desc, includes: d.offer.includes, delay: d.offer.delay };
+  PROS.push({ id: `p${13 + i}`, name: d.name, role: d.role, city: d.city, photo: d.photo, verified: !!d.verified, rating: d.rating, reviews: d.reviews, skills: d.skills, bio: d.bio });
+  const [lat, lng] = spot(d.city, i + 3);
+  MAP_ITEMS.push({ id: `d${i + 1}`, kind: d.kind, name: d.name, subtitle: d.role, lat, lng, city: d.city, photo: d.photo, bio: d.bio, tags: d.skills, verified: d.verified });
+});
+
+/* Projets qui cherchent un associé, visibles sur la carte */
+PROJECTS.forEach((p) => {
+  const [lat, lng] = PROJECT_SPOTS[p.id];
+  MAP_ITEMS.push({ id: p.id, kind: "projet", name: p.name, subtitle: `Cherche : ${p.seeking}`, lat, lng, city: p.city, photo: p.founder.photo, bio: p.pitch, tags: p.wants, verified: p.founder.verified });
+});

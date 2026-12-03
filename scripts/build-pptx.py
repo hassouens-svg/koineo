@@ -110,7 +110,7 @@ footer(s, n)
 s = new()
 eyebrow(s, Inches(0.8), Inches(0.6), "Architecture")
 text(s, Inches(0.8), Inches(0.95), Inches(11), Inches(0.9), "Six espaces, une seule application.", 34, NUIT, True)
-poles = [("Marketplace", "Acheter, vendre, proposer, louer", "cat-photo"), ("Business", "Réseau, partenariats, appels d'offres", "biz-talk"), ("Emploi", "CDI, alternance, stages, freelance", "biz-cowork"),
+poles = [("Marketplace", "Acheter, vendre, proposer, louer", "cat-photo"), ("Business", "Réseau, associés, appels d'offres", "biz-talk"), ("Emploi", "CDI, alternance, stages, freelance", "biz-cowork"),
          ("Solidarité", "Dons, troc, entraide, collectes", "sol-volunteer"), ("KOINÉO Map", "La communauté autour de soi", "community-sunset"), ("Églises", "Pages officielles, événements, besoins", "worship-hands")]
 for i, (t, d, p) in enumerate(poles):
     x = Inches(0.8 + (i % 3) * 3.97); y = Inches(2.0 + (i // 3) * 2.5); w, h = Inches(3.75), Inches(2.3)

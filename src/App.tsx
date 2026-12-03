@@ -1,12 +1,13 @@
 import { AnimatePresence } from "framer-motion";
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import Associes, { ProjectPage } from "./pages/Associes";
 import SiteLayout from "./components/SiteLayout";
 import Splash from "./components/Splash";
 import Cursor from "./components/Cursor";
 import Landing from "./pages/Landing";
 import Home from "./pages/Home";
-import MapPage from "./pages/MapPage";
+const MapPage = lazy(() => import("./pages/MapPage"));
 import { Categories, ListingDetail, Listings, ProProfile, Pros } from "./pages/Marketplace";
 import { Business, ChurchPage, Churches, Favorites, Jobs, Messages, Notifications, Solidarity } from "./pages/Sections";
 import { MySpace, ProSpace, Publish } from "./pages/Account";
@@ -54,6 +55,8 @@ export default function App() {
           <Route path="professionnels" element={<Pros />} />
           <Route path="professionnels/:id" element={<ProProfile />} />
           <Route path="business" element={<Business />} />
+          <Route path="associes" element={<Associes />} />
+          <Route path="associes/:id" element={<ProjectPage />} />
           <Route path="emploi" element={<Jobs />} />
           <Route path="solidarite" element={<Solidarity />} />
           <Route path="eglises" element={<Churches />} />
@@ -75,7 +78,7 @@ export default function App() {
           <Route path="espace-pro" element={<Member><ProSpace /></Member>} />
           <Route path="proposer" element={<Member><Publish /></Member>} />
         </Route>
-        <Route element={<SiteLayout footer={false} />}><Route path="carte" element={<MapPage />} /></Route>
+        <Route element={<SiteLayout footer={false} />}><Route path="carte" element={<Suspense fallback={<div className="h-[calc(100dvh-120px)] bg-nuit-50" />}><MapPage /></Suspense>} /></Route>
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Register />} />
         <Route path="mot-de-passe" element={<ForgotPassword />} />
@@ -89,6 +92,7 @@ export default function App() {
           <Route path="structures" element={<A.Orgs />} />
           <Route path="annonces" element={<A.ListingsPage />} />
           <Route path="publications" element={<A.PostsPage />} />
+          <Route path="associes" element={<A.AssociesAdmin />} />
           <Route path="signalements" element={<A.ReportsPage />} />
           <Route path="editorial" element={<A.Editorial />} />
           <Route path="categories" element={<A.CategoriesAdmin />} />

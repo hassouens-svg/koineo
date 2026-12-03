@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Briefcase, Heart, Building2, Check, Church, EyeOff, Handshake, HeartHandshake, Lock, MapPin, Network, Search, ShieldCheck, ShoppingBag, Users } from "lucide-react";
 import { Avatar, Magnetic, MoreLink, Reveal, SectionTitle, Stars, Verified, ease, spot } from "../components/ui";
 import { CAT_ICON } from "../components/catIcons";
+import { PROJECTS } from "../data/associes";
 import { CATEGORIES, CHURCHES, JOBS, LISTINGS, MAP_ITEMS, PROS, TENDERS, img } from "../data/mock";
 import { toast, useGate, useSet } from "../lib/demo";
 
@@ -115,6 +116,40 @@ function TopCategories() {
             </Link>
           );
         })}
+      </div>
+    </section>
+  );
+}
+
+/* ───────────── QUI VEUT ÊTRE MON ASSOCIÉ ? ───────────── */
+function Associates() {
+  const list = PROJECTS.slice(0, 3);
+  return (
+    <section className="wrap pt-20">
+      <div className="grid grid-cols-1 overflow-hidden border border-ligne lg:grid-cols-[.9fr_1.1fr] [&>*]:min-w-0">
+        <div className="relative bg-nuit p-8 text-white sm:p-12">
+          <img src="/img/pj-deal.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+          <div className="relative">
+            <div className="eyebrow !text-or">Pour les entrepreneurs</div>
+            <h2 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-.02em] sm:text-[40px]">Qui veut être mon associé ?</h2>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/75">Un projet à qui il manque quelqu'un. Des compétences qui cherchent un projet. KOINÉO calcule la compatibilité et vous présente seulement quand l'intérêt est réciproque.</p>
+            <ul className="mt-6 space-y-2 text-[14px] text-white/85">{["Score de compatibilité", "Détails confidentiels jusqu'à l'accord", "Mission test de 30 jours, mentors, modèle de pacte"].map((t) => <li key={t} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 bg-or" />{t}</li>)}</ul>
+            <Link to="/associes" className="btn-accent mt-8">Découvrir les projets</Link>
+          </div>
+        </div>
+        <div className="divide-y divide-ligne bg-white">
+          {list.map((p) => (
+            <Link key={p.id} to={`/associes/${p.id}`} data-cursor="Voir" className="group flex gap-4 p-5 transition hover:bg-nuit-50/60 sm:p-6">
+              <div className="h-20 w-24 shrink-0 overflow-hidden sm:h-24 sm:w-32"><img src={p.photo} alt="" loading="lazy" className="img-cover transition duration-700 group-hover:scale-105" /></div>
+              <div className="min-w-0 flex-1">
+                <div className="text-[12px] text-nuit-300">{p.sector} · {p.city} · {p.stage}</div>
+                <div className="text-[17px] font-semibold group-hover:text-ciel-600">{p.name}</div>
+                <p className="line-clamp-1 text-[14px] text-nuit-500">{p.pitch}</p>
+                <div className="mt-2 flex items-center gap-2 text-[13px]"><Avatar src={p.founder.photo} name={p.founder.name} size={22} /><span className="text-nuit-400">{p.founder.name.split(" ")[0]} cherche</span><span className="truncate font-medium text-bordeaux">{p.seeking}</span></div>
+              </div>
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -438,6 +473,7 @@ export default function Landing() {
       <Poles />
       <MapTeaser />
       <Providers />
+      <Associates />
       <Churches />
       <Opportunities />
       <Vision />

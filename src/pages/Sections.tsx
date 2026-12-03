@@ -93,6 +93,11 @@ export function Business() {
           </div>
         </div>
         <aside className="space-y-8">
+          <Link to="/associes" className="group relative block overflow-hidden bg-nuit p-5 text-white">
+            <img src="/img/pj-board.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-20 transition duration-700 group-hover:scale-105" />
+            <div className="relative"><div className="text-[11px] font-semibold uppercase tracking-[.12em] text-or">Nouveau</div><div className="mt-1 text-[18px] font-semibold leading-tight">Qui veut être mon associé ?</div><p className="mt-1.5 text-[13px] text-white/70">8 projets cherchent un développeur, une commerciale, un gestionnaire ou un apport.</p>
+            <div className="mt-4 flex items-center gap-2"><div className="flex -space-x-2">{["prisca", "samuel", "priscille", "hugo"].map((n) => <img key={n} src={`/img/p-${n}.jpg`} alt="" className="h-8 w-8 rounded-full border-2 border-nuit object-cover" />)}</div><span className="ml-auto text-[13px] font-medium">Voir les projets →</span></div></div>
+          </Link>
           <Link to="/entreprises" onMouseMove={spot} className="spot card card-hover block p-5"><div className="text-[15px] font-semibold">Annuaire des entreprises</div><p className="mt-1 text-[13px] text-nuit-400">Les entreprises de la communauté, leurs offres et leurs appels d'offres.</p><span className="link mt-3">Voir les entreprises <ChevronRight className="h-4 w-4" /></span></Link>
           <div className="card p-5"><div className="text-[15px] font-semibold">Mon profil professionnel</div><p className="mt-1 text-[13px] text-nuit-400">Présentez votre entreprise, vos projets et votre portfolio.</p><Link to="/espace-pro" className="link mt-3">Compléter <ChevronRight className="h-4 w-4" /></Link></div>
           <div><div className="mb-3 text-[13px] font-semibold uppercase tracking-[.12em] text-nuit-300">Recherche de fournisseurs</div>{["Imprimeur", "Expert-comptable", "Développeur", "Traiteur"].map((t) => <Link key={t} to={`/annonces?q=${t}`} className="flex items-center justify-between border-b border-ligne py-2.5 text-[14px] hover:text-ciel-600">{t}<ChevronRight className="h-4 w-4 text-nuit-300" /></Link>)}</div>

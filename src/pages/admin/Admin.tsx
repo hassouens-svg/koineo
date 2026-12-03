@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ArrowDown, ArrowUp, Ban, Check, ChevronLeft, ChevronRight, Download, Eye, FileText, KeyRound, Mail, MoreHorizontal, Plus, RotateCcw, Save, Search, Star, Trash2, UserCog, X } from "lucide-react";
 import { Avatar, Drawer, Toggle, ease } from "../../components/ui";
 import { CATEGORIES } from "../../data/mock";
+import { PROJECTS } from "../../data/associes";
 import { ALERTS, AUDIT, COMPANIES, KPIS, LISTINGS_ADMIN, ORGS, PERMS, POSTS_ADMIN, PROS_ADMIN, REPORTS, ROLES, TRANSACTIONS, USERS, VERIFS, type AUser } from "../../data/admin";
 
 /* ───────────── Briques ───────────── */
@@ -486,6 +487,22 @@ export function Settings() {
         <Panel title="Assistant IA"><div className="px-5 py-2">{T("ai", "Assistant KOINÉO activé")}{T("aiQuotes", "Aide à la rédaction d'annonces et de devis")}{T("aiReco", "Recommandations de prestataires et d'opportunités")}<p className="py-3 text-[12px] text-nuit-400">L'IA ne prétend pas vérifier la qualité ou la foi d'un membre.</p></div></Panel>
         <Panel title="Sauvegardes"><div className="px-5 py-2">{T("backup", "Sauvegarde quotidienne automatique")}<div className="flex items-center justify-between py-3 text-[13px]"><span className="text-nuit-400">Dernière sauvegarde : aujourd'hui 03:00 · 2,4 Go</span><button className="btn-ghost btn-sm">Lancer maintenant</button></div></div></Panel>
       </div>
+    </>
+  );
+}
+
+/* ───────────── PROJETS « ASSOCIÉS » ───────────── */
+export function AssociesAdmin() {
+  const [st, setSt] = useState<Record<string, string>>({});
+  const base = ["Publié", "Publié", "À modérer", "Publié", "Publié", "Publié", "À modérer", "Publié"];
+  const rows = PROJECTS.map((p, i) => ({ id: p.id, name: p.name, founder: p.founder.name, photo: p.founder.photo, city: p.city, stage: p.stage, seeking: p.seeking, interested: p.interested, matches: [3, 5, 1, 0, 4, 2, 6, 2][i], reports: i === 6 ? 1 : 0, status: st[p.id] ?? base[i] }));
+  return (
+    <>
+      <Head title="Projets « Associés »" sub="Projets qui cherchent un associé : vérification avant publication, demandes d'argent suspectes, mises en relation" />
+      <div className="mb-5 grid gap-px border border-ligne bg-ligne sm:grid-cols-4">{[["Projets publiés", "6"], ["À modérer", "2"], ["Mises en relation (30 j)", "23"], ["Signalements", "1"]].map(([l, v], i) => <Stat key={l} l={l} v={v} i={i} />)}</div>
+      <DataTable rows={rows} search={(r) => r.name + r.founder + r.city + r.seeking} filters={[{ k: "status", l: "Statut" }, { k: "stage", l: "Avancement" }]} bulk={["Publier", "Masquer"]}
+        actions={(r) => <><button title="Publier" aria-label="Publier" onClick={() => setSt((s) => ({ ...s, [r.id]: "Publié" }))} className="grid h-8 w-8 place-items-center hover:bg-white"><Check className="h-4 w-4" /></button><button title="Masquer" aria-label="Masquer" onClick={() => setSt((s) => ({ ...s, [r.id]: "Masquée" }))} className="grid h-8 w-8 place-items-center text-bordeaux hover:bg-white"><Eye className="h-4 w-4" /></button></>}
+        cols={[{ k: "name", l: "Projet", r: (r) => <Link to={`/associes/${r.id}`} className="block"><Who name={r.name} sub={r.founder} photo={r.photo} /></Link> }, { k: "city", l: "Ville" }, { k: "stage", l: "Avancement" }, { k: "seeking", l: "Recherche", r: (r) => <span className="block max-w-[240px] truncate text-nuit-500">{r.seeking}</span> }, { k: "interested", l: "Intéressés" }, { k: "matches", l: "Mises en relation" }, { k: "reports", l: "Signal." }, { k: "status", l: "Statut", r: (r) => <Badge s={r.status} /> }]} />
     </>
   );
 }

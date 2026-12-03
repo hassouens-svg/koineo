@@ -4,6 +4,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Calendar, CirclePlus, Heart, MapPin, MessageSquare, Search, ThumbsUp } from "lucide-react";
 import { Avatar, MoreLink, Reveal, Stars, Verified, ease, spot } from "../components/ui";
 import { ListingCard } from "./Landing";
+import { PROJECTS, compat } from "../data/associes";
+import { useSet } from "../lib/demo";
 import { CATEGORIES, EVENTS, JOBS, LISTINGS, MAP_ITEMS, POSTS, PROS } from "../data/mock";
 import { useSession } from "../lib/session";
 
@@ -84,6 +86,8 @@ export default function Home() {
             ))}
           </Block>
 
+          <AssocBlock />
+
           <Block title="Actualités du réseau" to="/business">
             <div className="space-y-4">
               {POSTS.slice(0, 2).map((p) => (
@@ -105,7 +109,7 @@ export default function Home() {
               <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(255,255,255,.1)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.1)_1px,transparent_1px)] [background-size:28px_28px]" />
               {around.map((m, i) => <img key={m.id} src={m.photo} alt="" className="absolute h-8 w-8 rounded-full border-2 border-white object-cover transition-transform duration-500 group-hover:scale-110" style={{ left: `${15 + ((i * 37) % 70)}%`, top: `${18 + ((i * 23) % 60)}%` }} />)}
               <div className="absolute left-1/2 top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-ciel" />
-              <span className="absolute bottom-2 left-2 bg-white px-2 py-1 text-[11px] font-medium">14 résultats dans 5 km</span>
+              <span className="absolute bottom-2 left-2 bg-white px-2 py-1 text-[11px] font-medium">{MAP_ITEMS.filter((m) => Math.hypot((m.lat - 47.322) * 111, (m.lng - 5.0415) * 75) <= 5).length} résultats dans 5 km</span>
             </Link>
             {around.slice(0, 4).map((m) => (
               <div key={m.id} className="flex items-center gap-3 py-2"><Avatar src={m.photo} name={m.name} size={34} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-medium">{m.name}</div><div className="truncate text-[12px] text-nuit-300">{m.subtitle}</div></div></div>
@@ -136,5 +140,24 @@ export default function Home() {
         </aside>
       </div>
     </>
+  );
+}
+
+/** Projets qui cherchent un associé, triés par compatibilité avec mon profil. */
+function AssocBlock() {
+  const mine = useSet("assoc-skills").list;
+  const top = [...PROJECTS].sort((a, b) => compat(b, mine).score - compat(a, mine).score).slice(0, 3);
+  return (
+    <Block title="Qui veut être mon associé ?" to="/associes">
+      <div className="grid gap-px border border-ligne bg-ligne sm:grid-cols-3">
+        {top.map((p) => (
+          <Link key={p.id} to={`/associes/${p.id}`} className="group bg-white p-4 transition hover:bg-ciel-50/40">
+            <div className="flex items-center gap-3"><Avatar src={p.founder.photo} name={p.founder.name} size={36} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-semibold group-hover:text-ciel-600">{p.name}</div><div className="truncate text-[12px] text-nuit-300">{p.founder.name} · {p.city}</div></div><span className="text-[15px] font-semibold text-ciel-600">{compat(p, mine).score}%</span></div>
+            <div className="mt-3 text-[11px] font-semibold uppercase tracking-[.08em] text-bordeaux">Cherche</div>
+            <div className="text-[13px] font-medium leading-snug">{p.seeking}</div>
+          </Link>
+        ))}
+      </div>
+    </Block>
   );
 }
