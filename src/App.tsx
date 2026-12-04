@@ -15,6 +15,7 @@ import { ForgotPassword, Login, Register } from "./pages/Auth";
 import { About, Contact, Legal } from "./pages/PublicPages";
 import AdminLayout from "./pages/admin/AdminLayout";
 import * as A from "./pages/admin/Admin";
+import PopupsAdmin from "./pages/admin/Popups";
 import { useSession } from "./lib/session";
 import { Toaster } from "./lib/demo";
 import { Companies, CompanyPage, EventPage, Events, SearchPage, TenderPage } from "./pages/More";
@@ -96,6 +97,7 @@ export default function App() {
           <Route path="tremplin" element={<A.TremplinAdmin />} />
           <Route path="signalements" element={<A.ReportsPage />} />
           <Route path="editorial" element={<A.Editorial />} />
+          <Route path="popups" element={<PopupsAdmin />} />
           <Route path="categories" element={<A.CategoriesAdmin />} />
           <Route path="zones" element={<A.Zones />} />
           <Route path="suspect" element={<A.Suspicious />} />

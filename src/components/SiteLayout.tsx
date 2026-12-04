@@ -5,6 +5,7 @@ import { Compass, Facebook, Home, Instagram, Linkedin, MapPin, Rocket, User, You
 import { useSession } from "../lib/session";
 import Header, { POLES } from "./Header";
 import { LogoMark } from "./Logo";
+import PopupHost from "./Popup";
 import { CATEGORIES } from "../data/mock";
 
 export function Footer() {
@@ -66,6 +67,7 @@ export default function SiteLayout({ footer = true }: { footer?: boolean }) {
       <main className="flex-1"><Outlet /></main>
       {footer && <Footer />}
       <TabBar />
+      <PopupHost />
     </div>
   );
 }
