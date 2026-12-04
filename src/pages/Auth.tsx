@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Briefcase, Building2, Check, Church, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { LogoMark } from "../components/Logo";
@@ -35,11 +35,21 @@ function AuthFrame({ children, back = "/" }: { children: ReactNode; photo?: stri
   );
 }
 
-// Fournisseurs activés dans Supabase (VITE_AUTH_PROVIDERS="google,apple"). En démo, tout s'affiche.
-const PROVIDERS = (import.meta.env.VITE_AUTH_PROVIDERS ?? "").split(",").map((x: string) => x.trim());
-const enabled = (p: string) => !supabase || PROVIDERS.includes(p);
+// Fournisseurs lus en direct dans la configuration Supabase : le bouton Google apparaît
+// dès que Google est activé dans le tableau de bord, sans redéploiement. En démo, tout s'affiche.
+let providersCache: Record<string, boolean> | null = null;
+function useProviders() {
+  const [p, setP] = useState<Record<string, boolean> | null>(providersCache);
+  useEffect(() => {
+    if (!supabase || providersCache) return;
+    fetch(`${import.meta.env.VITE_SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY } })
+      .then((r) => r.json()).then((d) => { providersCache = d.external ?? {}; setP(providersCache); }).catch(() => setP({}));
+  }, []);
+  return (k: string) => !supabase || !!p?.[k];
+}
 
 function Social({ onClick }: { onClick: (p: "google" | "apple") => void }) {
+  const enabled = useProviders();
   if (!enabled("google") && !enabled("apple")) return null;
   return (
     <div className="grid gap-3">
@@ -58,7 +68,7 @@ function Social({ onClick }: { onClick: (p: "google" | "apple") => void }) {
 
 async function oauth(p: "google" | "apple", nav: (s: string) => void) {
   if (!supabase) { signIn("membre"); return nav("/"); }
-  await supabase.auth.signInWithOAuth({ provider: p, options: { redirectTo: window.location.origin + "/" } });
+  await supabase.auth.signInWithOAuth({ provider: p, options: { redirectTo: window.location.origin + "/mon-espace", queryParams: p === "google" ? { prompt: "select_account" } : undefined } });
 }
 
 /* ───────── CONNEXION ───────── */
