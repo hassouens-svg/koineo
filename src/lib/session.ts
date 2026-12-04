@@ -15,7 +15,9 @@ const demoSession = (role: Role): Session => ({ name: ME.name, first: ME.first, 
 type Meta = { full_name?: string; city?: string; avatar_url?: string };
 function fromUser(u: { id: string; email?: string; user_metadata?: Meta }, profile?: { public_name?: string; avatar_url?: string | null; city?: string | null; role?: string; account_type?: string } | null): Session {
   const name = profile?.public_name || u.user_metadata?.full_name || (u.email ?? "").split("@")[0] || "Membre";
-  const role: Role = profile?.role === "super_admin" || profile?.role === "moderateur" ? "admin" : profile?.account_type === "pro" ? "pro" : "membre";
+  let role: Role = profile?.role === "super_admin" || profile?.role === "moderateur" ? "admin" : profile?.account_type === "pro" ? "pro" : "membre";
+  // Rôle mémorisé : évite d'afficher « accès réservé » le temps que le profil se charge
+  try { if (profile) localStorage.setItem("koineo-role-" + u.id, role); else role = (localStorage.getItem("koineo-role-" + u.id) as Role) || role; } catch { /* ignore */ }
   return { id: u.id, email: u.email, name, first: name.split(" ")[0], photo: profile?.avatar_url || u.user_metadata?.avatar_url || undefined, city: profile?.city || u.user_metadata?.city || "", role };
 }
 

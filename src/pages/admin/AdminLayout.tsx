@@ -58,7 +58,7 @@ export default function AdminLayout() {
           <h1 className="title mt-4 text-[22px]">Accès réservé aux administrateurs</h1>
           <p className="mt-2 text-[14px] text-nuit-400">Super administrateur, modérateur, gestionnaire professionnel ou gestionnaire de communauté.</p>
           <button onClick={() => signIn("admin")} className="btn-primary mt-6 w-full">Ouvrir en démo (super administrateur)</button>
-          <Link to="/connexion" className="link mt-4 justify-center">Se connecter avec un compte administrateur</Link>
+          <Link to="/connexion?next=/admin" className="link mt-4 justify-center">Se connecter avec un compte administrateur</Link>
         </div>
       </div>
     );

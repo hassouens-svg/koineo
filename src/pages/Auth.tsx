@@ -35,17 +35,22 @@ function AuthFrame({ children, back = "/" }: { children: ReactNode; photo?: stri
   );
 }
 
+// Fournisseurs activés dans Supabase (VITE_AUTH_PROVIDERS="google,apple"). En démo, tout s'affiche.
+const PROVIDERS = (import.meta.env.VITE_AUTH_PROVIDERS ?? "").split(",").map((x: string) => x.trim());
+const enabled = (p: string) => !supabase || PROVIDERS.includes(p);
+
 function Social({ onClick }: { onClick: (p: "google" | "apple") => void }) {
+  if (!enabled("google") && !enabled("apple")) return null;
   return (
     <div className="grid gap-3">
-      <button type="button" onClick={() => onClick("google")} className="btn-ghost w-full !py-3.5">
+      {enabled("google") && <button type="button" onClick={() => onClick("google")} className="btn-ghost w-full !py-3.5">
         <svg viewBox="0 0 24 24" className="h-5 w-5"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.4-.2-2.1H12v4h6c-.1 1-.8 2.5-2.3 3.5v2.8h3.7c2.1-2 3.2-4.9 3.2-8.2z" /><path fill="#34A853" d="M12 23c3 0 5.6-1 7.4-2.7l-3.7-2.8c-1 .7-2.3 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2v2.9C3.8 20.6 7.6 23 12 23z" /><path fill="#FBBC05" d="M5.8 14.1c-.2-.7-.4-1.4-.4-2.1s.1-1.4.4-2.1V7H2C1.4 8.5 1 10.2 1 12s.4 3.5 1 5l3.8-2.9z" /><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2C17.6 2.1 15 1 12 1 7.6 1 3.8 3.4 2 7l3.8 2.9C6.7 7.3 9.1 5.4 12 5.4z" /></svg>
         Continuer avec Google
-      </button>
-      <button type="button" onClick={() => onClick("apple")} className="btn w-full bg-black !py-3.5 text-white hover:bg-black/85">
+      </button>}
+      {enabled("apple") && <button type="button" onClick={() => onClick("apple")} className="btn w-full bg-black !py-3.5 text-white hover:bg-black/85">
         <svg viewBox="0 0 24 24" className="h-5 w-5 fill-white"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9s-2-.9-3.4-.9c-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3.1-1.5z" /></svg>
         Continuer avec Apple
-      </button>
+      </button>}
       <div className="my-3 flex items-center gap-4 text-[13px] text-nuit-300"><span className="h-px flex-1 bg-nuit/10" />ou<span className="h-px flex-1 bg-nuit/10" /></div>
     </div>
   );
@@ -67,7 +72,7 @@ export function Login() {
     e.preventDefault();
     if (!supabase) { signIn("membre"); return nav("/"); }
     const { error } = await supabase.auth.signInWithPassword({ email, password: pwd });
-    if (error) setErr(error.message.includes("confirm") ? "Confirmez d'abord votre adresse via l'e-mail reçu." : "E-mail ou mot de passe incorrect."); else nav("/mon-espace");
+    if (error) setErr(error.message.includes("confirm") ? "Confirmez d'abord votre adresse via l'e-mail reçu." : "E-mail ou mot de passe incorrect."); else nav(new URLSearchParams(location.search).get("next") || "/mon-espace");
   }
   return (
     <AuthFrame >
@@ -83,7 +88,7 @@ export function Login() {
         {err && <p className="text-[13px] font-medium text-bordeaux">{err}</p>}
         <button className="btn-primary w-full !py-3.5">Se connecter</button>
       </form>
-      <p className="mt-4 text-center text-[12px] text-nuit-300">Démo : saisissez une adresse commençant par « admin » pour ouvrir le back-office.</p>
+      {!supabase && <p className="mt-4 text-center text-[12px] text-nuit-300">Démo : saisissez une adresse commençant par « admin » pour ouvrir le back-office.</p>}
       <p className="mt-6 text-center text-[14px] text-nuit-300">Pas encore membre ? <Link to="/inscription" className="font-semibold text-nuit underline-offset-4 hover:underline">Créer un compte</Link></p>
     </AuthFrame>
   );
