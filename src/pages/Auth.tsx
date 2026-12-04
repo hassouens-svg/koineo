@@ -67,7 +67,7 @@ export function Login() {
     e.preventDefault();
     if (!supabase) { signIn("membre"); return nav("/"); }
     const { error } = await supabase.auth.signInWithPassword({ email, password: pwd });
-    if (error) setErr("E-mail ou mot de passe incorrect."); else { signIn("membre"); nav("/"); };
+    if (error) setErr(error.message.includes("confirm") ? "Confirmez d'abord votre adresse via l'e-mail reçu." : "E-mail ou mot de passe incorrect."); else nav("/mon-espace");
   }
   return (
     <AuthFrame >
@@ -142,7 +142,7 @@ export function Register() {
   async function finish() {
     if (!supabase) { signIn("membre"); return nav("/"); }
     const { error } = await supabase.auth.signUp({ email: form.email, password: form.password, options: { emailRedirectTo: window.location.origin + "/", data: { full_name: form.name, account_type: type, city: form.city, consents: consent } } });
-    if (error) setMsg(error.message); else setMsg("Compte créé. Confirmez votre adresse via l'e-mail reçu.");
+    if (error) setMsg(error.message.includes("registered") ? "Un compte existe déjà avec cette adresse." : error.message); else setMsg("Compte créé. Vérifiez vos e-mails et cliquez sur le lien de confirmation, puis connectez-vous.");
   }
 
   const titles = ["Vous êtes…", "Créez votre compte.", "Vos choix de confidentialité."];

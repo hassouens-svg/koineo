@@ -10,7 +10,7 @@ import { signIn, useSession } from "../../lib/session";
 export const ADMIN_NAV: [string, [string, string, typeof Gauge, number?][]][] = [
   ["Pilotage", [["", "Tableau de bord", Gauge], ["statistiques", "Statistiques", BarChart3]]],
   ["Comptes", [["utilisateurs", "Utilisateurs", Users], ["professionnels", "Professionnels", UserCheck], ["verifications", "Vérifications", BadgeCheck, 6], ["entreprises", "Entreprises", Building2], ["structures", "Églises et associations", Church]]],
-  ["Contenus", [["annonces", "Annonces", LayoutList, 4], ["publications", "Publications", MessagesSquare], ["associes", "Projets associés", Handshake], ["signalements", "Signalements", Flag, 5], ["editorial", "Contenus éditoriaux", FileText], ["categories", "Catégories", FolderTree]]],
+  ["Contenus", [["annonces", "Annonces", LayoutList, 4], ["publications", "Publications", MessagesSquare], ["tremplin", "Projets Tremplin", Handshake], ["signalements", "Signalements", Flag, 5], ["editorial", "Contenus éditoriaux", FileText], ["categories", "Catégories", FolderTree]]],
   ["Plateforme", [["zones", "Pays et villes", Globe2], ["suspect", "Activités suspectes", ShieldAlert, 3], ["roles", "Rôles et accès", KeyRound], ["journal", "Journal d'administration", ScrollText], ["parametres", "Paramètres", Settings]]],
 ];
 

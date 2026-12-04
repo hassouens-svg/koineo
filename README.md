@@ -20,7 +20,7 @@
 
 1. **Ouverture** : le logo s'assemble, puis le nom KOINÉO apparaît.
 2. **Accueil public** `/` : les 12 catégories sont visibles en haut ; au survol, sous-services, prestataires recommandés et photo.
-3. **Découverte libre** : `/annonces`, `/professionnels`, `/entreprises`, `/eglises`, `/evenements`, `/emploi`, `/business`, `/associes`, `/associes/:id`, `/appels-offres/:id`, `/solidarite`, `/carte`, `/recherche`, `/a-propos`.
+3. **Découverte libre** : `/annonces`, `/professionnels`, `/entreprises`, `/eglises`, `/evenements`, `/emploi`, `/business`, `/tremplin`, `/tremplin/:id`, `/appels-offres/:id`, `/solidarite`, `/carte`, `/recherche`, `/a-propos`.
 4. **Passage à l'action** (contacter, devis, favori, postuler) : `/connexion` ou `/inscription` (type de compte → compte → consentements).
 5. **Membre connecté** : le même site, avec un accueil personnalisé, `/messages`, `/favoris`, `/notifications`, `/mon-espace` (11 onglets).
 6. **Espace professionnel (facultatif)** : `/proposer` (publication en 4 étapes) et `/espace-pro` (demandes, devis, revenus).
@@ -33,7 +33,7 @@
 | | Pôle | Rôle |
 |---|---|---|
 | 🛍️ | **Marketplace** | Prestations, produits, locations, devis, avis vérifiés |
-| 🏢 | **Business Network** | Réseau pro, « Qui veut être mon associé ? », appels d'offres, groupes |
+| 🏢 | **Business Network** | Réseau pro, KOINÉO Tremplin (projets à accompagner), appels d'offres, groupes |
 | 💼 | **Career & Jobs** | CDI, CDD, alternance, stages, freelance, alertes |
 | 🤝 | **Solidarity** | Dons, troc de compétences, entraide, collectes |
 | 🗺️ | **KOINÉO MAP** | Découvrir la communauté autour de soi (visibilité facultative, position approximative) |
@@ -81,7 +81,7 @@ Ajoutez `?nosplash` à l'URL pour passer l'écran d'ouverture, `?nocursor` pour 
 ```
 src/
   components/   Header (pôles + catégories), SiteLayout, Cursor, Logo animé, Splash, UI
-  pages/        Landing, Home, Marketplace, MapPage, Associes, Sections, More, Account, PublicPages, Auth
+  pages/        Landing, Home, Marketplace, MapPage, Tremplin, Sections, More, Account, PublicPages, Auth
   pages/admin/  AdminLayout + 20 écrans du back-office
   data/         mock.ts (site), admin.ts (back-office)
   lib/          supabase.ts, session.ts (session démo)

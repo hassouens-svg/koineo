@@ -1,4 +1,4 @@
-// « Qui veut être mon associé ? » : projets qui cherchent un associé et membres prêts à s'associer.
+// KOINÉO Tremplin : des membres présentent leur projet, d'autres choisissent de les accompagner.
 // Personnes fictives (photos Unsplash), projets inspirés de créations courantes dans la région.
 
 const img = (name: string) => `/img/${name}.jpg`;
@@ -6,6 +6,17 @@ const img = (name: string) => `/img/${name}.jpg`;
 /** Vocabulaire commun aux projets et aux profils : c'est lui qui sert au calcul de compatibilité. */
 export const ASSET_SKILLS = ["Développement", "Produit", "Design", "Marketing", "Vente", "Partenariats", "Finance", "Gestion", "Juridique", "Logistique", "Restauration", "Petite enfance", "Audio", "Apport financier"] as const;
 export type AssetSkill = (typeof ASSET_SKILLS)[number];
+
+/** Les façons d'accompagner un projet (mêmes valeurs que l'énumération support_kind en base). */
+export const SUPPORTS = [
+  { k: "rejoindre", l: "Rejoindre l'équipe", short: "Rejoindre", d: "Devenir associé·e ou bénévole régulier." },
+  { k: "conseiller", l: "Conseiller, mentorer", short: "Conseiller", d: "Partager votre expérience, quelques heures par mois." },
+  { k: "financer", l: "Soutenir financièrement", short: "Financer", d: "Prêt, apport ou don, toujours encadré par écrit." },
+  { k: "reseau", l: "Ouvrir mon réseau", short: "Réseau", d: "Présenter des clients, fournisseurs ou partenaires." },
+  { k: "lieu", l: "Prêter un lieu ou du matériel", short: "Lieu", d: "Un local, une salle, un véhicule, des outils." },
+] as const;
+export type SupportKind = (typeof SUPPORTS)[number]["k"];
+export const supportOf = (k: string) => SUPPORTS.find((s) => s.k === k) ?? SUPPORTS[0];
 
 export const STAGES = ["Idée", "Prototype", "Premiers clients", "En croissance"] as const;
 export const COMMITMENTS = ["Soirs et week-ends", "Temps partiel", "Temps plein"] as const;
@@ -19,6 +30,10 @@ export type Project = {
   /** Visible seulement après accord mutuel */
   private: { figures: string[]; needs: string; next: string };
   interested: number; posted: string;
+  /** Les formes d'accompagnement recherchées */
+  supports?: SupportKind[];
+  /** Projet venant de la base (et non d'un exemple) */
+  live?: boolean; ownerId?: string;
 };
 
 export const PROJECTS: Project[] = [
@@ -146,3 +161,20 @@ export const PROJECT_SPOTS: Record<string, [number, number]> = {
   a1: [47.3262, 5.0322], a2: [47.2968, 5.0151], a3: [47.2894, 5.0024], a4: [47.3391, 4.9978],
   a5: [47.0951, 5.4842], a6: [47.1402, 4.9526], a7: [47.2411, 6.0198], a8: [47.3365, 5.0627],
 };
+
+/** Formes d'accompagnement recherchées par les projets d'exemple. */
+const EX_SUPPORTS: Record<string, SupportKind[]> = {
+  a1: ["rejoindre", "reseau"], a2: ["rejoindre", "conseiller"], a3: ["financer", "conseiller", "lieu"], a4: ["rejoindre", "lieu"],
+  a5: ["rejoindre", "reseau"], a6: ["rejoindre", "lieu", "financer"], a7: ["conseiller", "reseau"], a8: ["financer", "reseau", "lieu"],
+};
+PROJECTS.forEach((p) => { p.supports = EX_SUPPORTS[p.id] ?? ["rejoindre"]; });
+
+/** Lieux publics suggérés pour une première rencontre en présentiel. */
+export const MEETING_PLACES = ["Café du Théâtre, place du Théâtre, Dijon", "Locaux KOINÉO (salle de réunion), Dijon", "Médiathèque Champollion, Dijon", "Accueil de mon église"];
+
+/** Prochaines soirées Tremplin (pitchs en salle et en direct en ligne). */
+export const EVENINGS = [
+  { date: "2027-01-12T19:00", place: "Dijon, salle Jean-Baptiste Lallemand", pitches: 5 },
+  { date: "2027-02-09T19:00", place: "En ligne uniquement", pitches: 6 },
+  { date: "2027-03-09T19:00", place: "Besançon, espace Grette", pitches: 5 },
+];

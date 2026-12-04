@@ -170,7 +170,7 @@ export default function MapPage() {
   }, [items, selected]);
 
   return (
-    <div className="relative flex h-[calc(100dvh-120px)] min-h-[560px] w-full overflow-hidden border-t border-ligne">
+    <div className="relative flex h-[calc(100dvh-180px)] min-h-[460px] w-full md:h-[calc(100dvh-120px)] md:min-h-[560px] overflow-hidden border-t border-ligne">
       {/* Panneau latéral */}
       <aside className={`absolute inset-x-0 bottom-0 z-[700] flex max-h-[70%] flex-col border-t border-ligne bg-white transition-transform duration-500 lg:static lg:max-h-none lg:w-[390px] lg:translate-y-0 lg:border-r lg:border-t-0 ${sheet ? "translate-y-0" : "translate-y-[calc(100%-118px)]"}`}>
         <button onClick={() => setSheet((v) => !v)} className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-nuit-200 lg:hidden" aria-label="Ouvrir la liste" />
@@ -233,7 +233,7 @@ export default function MapPage() {
               </div>
               <p className="mt-4 text-[14px] leading-relaxed text-nuit-500">{selected.bio}</p>
               <div className="mt-3 flex flex-wrap gap-1.5">{selected.tags.map((t) => <span key={t} className="tag bg-nuit-50 normal-case tracking-normal text-nuit-500">{t}</span>)}</div>
-              {selected.kind === "projet" && <Link to={`/associes/${selected.id}`} className="btn-accent btn-sm mt-5 w-full">Voir le projet <ArrowRight className="h-4 w-4" /></Link>}
+              {selected.kind === "projet" && <Link to={`/tremplin/${selected.id}`} className="btn-accent btn-sm mt-5 w-full">Voir le projet <ArrowRight className="h-4 w-4" /></Link>}
               <div className={`${selected.kind === "projet" ? "mt-2" : "mt-5"} grid grid-cols-2 gap-2`}>
                 <Link to="/messages" className="btn-primary btn-sm"><MessageCircle className="h-4 w-4" /> Message</Link>
                 <button onClick={() => gate(() => toast(connect.toggle(selected.id) ? `Demande de connexion envoyée à ${selected.name}` : "Demande annulée", "info"))} className={`${connect.has(selected.id) ? "btn-soft" : "btn-ghost"} btn-sm`}><UserPlus className="h-4 w-4" /> {connect.has(selected.id) ? "Demande envoyée" : "Se connecter"}</button>

@@ -6,7 +6,7 @@ import { ArrowLeft, Briefcase, Building2, Calendar, Check, ChevronRight, Clock, 
 import { Avatar, Empty, PageTop, Reveal, Stars, Verified, rise, spot, stagger } from "../components/ui";
 import { ListingCard } from "./Landing";
 import { CHURCHES, COMPANIES_PUB, EVENTS, EVENT_DETAILS, JOBS, LISTINGS, PROS, TENDERS, TENDER_DETAILS } from "../data/mock";
-import { PROJECTS } from "../data/associes";
+import { PROJECTS } from "../data/tremplin";
 import { FormDrawer, toast, useDrawer, useGate, useSet } from "../lib/demo";
 
 const share = () => { try { navigator.clipboard?.writeText(location.href); } catch { /* ignore */ } toast("Lien copié"); };
@@ -257,7 +257,7 @@ export function SearchPage() {
         {show("Églises") && <section>{head("Églises")}<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{lim(r.Églises).map((c) => <Link key={c.id} to={`/eglises/${c.id}`} className="card card-hover flex items-center gap-4 p-4"><img src={c.photo} alt="" className="h-14 w-20 shrink-0 object-cover" /><div className="min-w-0"><div className="flex items-center gap-1 font-medium">{c.name} {c.verified && <Verified />}</div><div className="truncate text-[13px] text-nuit-400">{c.type} · {c.city}</div></div></Link>)}</div></section>}
         {show("Emplois") && <section>{head("Emplois")}{lim(r.Emplois).map((j) => <Link key={j.id} to="/emploi" className="flex items-center justify-between border-b border-ligne py-3 hover:text-ciel-600"><div><div className="font-medium">{j.title}</div><div className="text-[13px] text-nuit-400">{j.company} · {j.type} · {j.city}</div></div><ChevronRight className="h-4 w-4 text-nuit-300" /></Link>)}</section>}
         {show("Événements") && <section>{head("Événements")}<div className="grid gap-3 sm:grid-cols-2">{lim(r.Événements).map((e) => <Link key={e.id} to={`/evenements/${e.id}`} className="flex gap-4 border border-ligne p-4 hover:shadow-lift"><DateBox date={e.date} /><div className="min-w-0"><div className="font-medium">{e.title}</div><div className="text-[13px] text-nuit-400">{e.time} · {e.place}</div></div></Link>)}</div></section>}
-        {show("Projets") && <section>{head("Projets")}<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{lim(r.Projets).map((x) => <Link key={x.id} to={`/associes/${x.id}`} className="flex gap-4 border border-ligne p-4 hover:shadow-lift"><img src={x.photo} alt="" className="h-16 w-20 shrink-0 object-cover" /><div className="min-w-0"><div className="font-medium">{x.name}</div><div className="text-[12px] text-nuit-400">{x.city} · {x.stage}</div><div className="mt-1 truncate text-[13px] text-bordeaux">Cherche : {x.seeking}</div></div></Link>)}</div></section>}
+        {show("Projets") && <section>{head("Projets")}<div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{lim(r.Projets).map((x) => <Link key={x.id} to={`/tremplin/${x.id}`} className="flex gap-4 border border-ligne p-4 hover:shadow-lift"><img src={x.photo} alt="" className="h-16 w-20 shrink-0 object-cover" /><div className="min-w-0"><div className="font-medium">{x.name}</div><div className="text-[12px] text-nuit-400">{x.city} · {x.stage}</div><div className="mt-1 truncate text-[13px] text-bordeaux">Cherche : {x.seeking}</div></div></Link>)}</div></section>}
         {total > 0 && <div className="border-t border-ligne pt-6 text-[14px] text-nuit-400">Vous ne trouvez pas ? <button onClick={() => nav("/proposer")} className="link">Publiez une demande</button> : les membres vous répondent.</div>}
       </div>
     </>

@@ -1,6 +1,6 @@
 // Données de démonstration (utilisées tant que Supabase n'est pas connecté).
 import { PROVIDERS, spot } from "./directory";
-import { PROJECTS, PROJECT_SPOTS } from "./associes";
+import { PROJECTS, PROJECT_SPOTS } from "./tremplin";
 // Positions volontairement approximatives (zone ~500 m), jamais l'adresse exacte.
 // Photos : Unsplash (voir docs/CREDITS.md) — noms fictifs.
 
@@ -214,7 +214,7 @@ PROVIDERS.forEach((d, i) => {
   MAP_ITEMS.push({ id: `d${i + 1}`, kind: d.kind, name: d.name, subtitle: d.role, lat, lng, city: d.city, photo: d.photo, bio: d.bio, tags: d.skills, verified: d.verified });
 });
 
-/* Projets qui cherchent un associé, visibles sur la carte */
+/* Projets KOINÉO Tremplin, visibles sur la carte */
 PROJECTS.forEach((p) => {
   const [lat, lng] = PROJECT_SPOTS[p.id];
   MAP_ITEMS.push({ id: p.id, kind: "projet", name: p.name, subtitle: `Cherche : ${p.seeking}`, lat, lng, city: p.city, photo: p.founder.photo, bio: p.pitch, tags: p.wants, verified: p.founder.verified });

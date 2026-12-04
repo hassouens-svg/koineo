@@ -24,6 +24,7 @@ export function Listings() {
   const [radius, setRadius] = useState(25);
   const [sort, setSort] = useState(SORTS[0]);
   const [view, setView] = useState<"grid" | "list">("grid");
+  const [shown, setShown] = useState(12);
   const [filters, setFilters] = useState(false);
   const assist = useDrawer<boolean>();
   const c = CATEGORIES.find((x) => x.slug === cat);
@@ -103,18 +104,19 @@ export function Listings() {
             <button onClick={() => assist.show(true)} className="btn-ghost btn-sm shrink-0">Décrire mon besoin</button>
           </div>
 
-          <motion.div key={view + cat} variants={stagger} initial="hidden" animate="show" className={view === "grid" ? "grid gap-x-5 gap-y-9 sm:grid-cols-2 xl:grid-cols-3" : "divide-y divide-ligne border-y border-ligne"}>
-            {list.map((l) => view === "grid" ? (
+          <motion.div key={view + cat} variants={stagger} initial="hidden" animate="show" className={view === "grid" ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-5 sm:gap-y-9 xl:grid-cols-3" : "divide-y divide-ligne border-y border-ligne"}>
+            {list.slice(0, shown).map((l) => view === "grid" ? (
               <motion.div variants={rise} key={l.id}><ListingCard l={l} /></motion.div>
             ) : (
               <motion.div variants={rise} key={l.id}>
                 <Link to={`/annonces/${l.id}`} className="group flex gap-5 py-4">
-                  <img src={l.photo} alt="" className="h-24 w-36 shrink-0 rounded object-cover" />
+                  <img src={l.photo} alt="" className="h-20 w-24 shrink-0 rounded object-cover sm:h-24 sm:w-36" />
                   <div className="min-w-0 flex-1"><div className="text-[16px] font-medium group-hover:text-ciel-600">{l.title}</div><div className="mt-1 flex items-center gap-1.5 text-[13px] text-nuit-400">{l.seller} {l.verified && <Verified />} · {l.city}</div><div className="mt-2"><Stars value={l.rating} reviews={l.reviews} /></div></div>
                 </Link>
               </motion.div>
             ))}
           </motion.div>
+          {list.length > shown && <div className="mt-8 text-center"><button onClick={() => setShown((n) => n + 12)} className="btn-ghost">Voir plus d'annonces <span className="text-nuit-300">({list.length - shown})</span></button></div>}
           <div className="mt-12 flex flex-col items-center gap-2 border-t border-ligne pt-8 text-center text-[14px] text-nuit-400">{list.length ? `${list.length} annonce${list.length > 1 ? "s" : ""} affichée${list.length > 1 ? "s" : ""}.` : "Aucune annonce ne correspond."} Vous ne trouvez pas ?<Link to="/proposer" className="link">Publier une demande</Link></div>
           <FormDrawer open={!!assist.open} onClose={assist.close} title="Assistant KOINÉO" intro="Décrivez votre besoin en quelques mots. L'assistant prépare la demande et vous montre les prestataires qui correspondent." done="Voici les prestataires qui correspondent à votre besoin"
             onDone={(v) => setQ(v.quoi)} fields={[{ name: "quoi", label: "De quoi avez-vous besoin ?", required: true, placeholder: "Ex. un vidéaste pour un mariage" }, { name: "quand", label: "Pour quand ?", type: "date" }, { name: "ou", label: "Où ?", value: "Dijon" }, { name: "details", label: "Précisions", type: "textarea" }]} submit="Trouver des prestataires" />
@@ -250,6 +252,7 @@ export function Categories() {
 /* ───────────── ANNUAIRE DES PROS ───────────── */
 export function Pros() {
   const [q, setQ] = useState("");
+  const [shown, setShown] = useState(12);
   const list = PROS.filter((p) => !q || (p.name + p.role + p.city + p.skills.join(" ")).toLowerCase().includes(q.toLowerCase()));
   return (
     <>
@@ -257,17 +260,18 @@ export function Pros() {
         <div className="mt-6 flex max-w-2xl border border-nuit-200 bg-white focus-within:border-ciel"><Search className="ml-4 h-5 w-5 self-center text-nuit-300" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom, métier, compétence, ville…" className="min-w-0 flex-1 bg-transparent px-3 py-3 text-[14px] outline-none" /></div>
       </PageTop>
       <div className="wrap py-10">
-        <motion.div variants={stagger} initial="hidden" animate="show" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {list.map((p) => (
+        <motion.div variants={stagger} initial="hidden" animate="show" className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3 xl:grid-cols-4">
+          {list.slice(0, shown).map((p) => (
             <motion.div variants={rise} key={p.id}>
-              <Link to={`/professionnels/${p.id}`} onMouseMove={spot} className="spot card card-hover group block p-5">
-                <div className="flex items-center gap-4"><Avatar src={p.photo} name={p.name} size={60} /><div className="min-w-0"><div className="flex items-center gap-1 font-medium">{p.name} {p.verified && <Verified />}</div><div className="truncate text-[13px] text-nuit-400">{p.role}</div><div className="flex items-center gap-1 text-[12px] text-nuit-300"><MapPin className="h-3 w-3" />{p.city}</div></div></div>
-                <div className="mt-4 flex flex-wrap gap-1.5">{p.skills.map((s) => <span key={s} className="tag bg-nuit-50 normal-case tracking-normal text-nuit-500">{s}</span>)}</div>
-                <div className="mt-4 flex items-center justify-between border-t border-ligne pt-3"><Stars value={p.rating} reviews={p.reviews} /><span className="text-[13px] font-medium text-ciel-600 transition group-hover:translate-x-0.5">Voir le profil →</span></div>
+              <Link to={`/professionnels/${p.id}`} onMouseMove={spot} className="spot card card-hover group block h-full p-3.5 sm:p-5">
+                <div className="flex flex-col items-start gap-2.5 sm:flex-row sm:items-center sm:gap-4"><Avatar src={p.photo} name={p.name} size={52} /><div className="min-w-0 max-w-full"><div className="flex items-center gap-1 font-medium">{p.name} {p.verified && <Verified />}</div><div className="truncate text-[13px] text-nuit-400">{p.role}</div><div className="flex items-center gap-1 text-[12px] text-nuit-300"><MapPin className="h-3 w-3" />{p.city}</div></div></div>
+                <div className="mt-3 hidden flex-wrap gap-1.5 sm:mt-4 sm:flex">{p.skills.map((s) => <span key={s} className="tag bg-nuit-50 normal-case tracking-normal text-nuit-500">{s}</span>)}</div>
+                <div className="mt-3 flex items-center justify-between border-t border-ligne pt-3 sm:mt-4 [&>span:last-child]:hidden sm:[&>span:last-child]:inline"><Stars value={p.rating} reviews={p.reviews} /><span className="text-[13px] font-medium text-ciel-600 transition group-hover:translate-x-0.5">Voir le profil →</span></div>
               </Link>
             </motion.div>
           ))}
         </motion.div>
+        {list.length > shown && <div className="mt-8 text-center"><button onClick={() => setShown((n) => n + 12)} className="btn-ghost">Voir plus de professionnels <span className="text-nuit-300">({list.length - shown})</span></button></div>}
       </div>
     </>
   );

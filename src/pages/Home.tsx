@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, Calendar, CirclePlus, Heart, MapPin, MessageSquare, Search, ThumbsUp } from "lucide-react";
 import { Avatar, MoreLink, Reveal, Stars, Verified, ease, spot } from "../components/ui";
 import { ListingCard } from "./Landing";
-import { PROJECTS, compat } from "../data/associes";
+import { PROJECTS, compat } from "../data/tremplin";
 import { useSet } from "../lib/demo";
 import { CATEGORIES, EVENTS, JOBS, LISTINGS, MAP_ITEMS, POSTS, PROS } from "../data/mock";
 import { useSession } from "../lib/session";
@@ -143,17 +143,17 @@ export default function Home() {
   );
 }
 
-/** Projets qui cherchent un associé, triés par compatibilité avec mon profil. */
+/** Projets Tremplin, triés selon ce que je peux apporter. */
 function AssocBlock() {
   const mine = useSet("assoc-skills").list;
   const top = [...PROJECTS].sort((a, b) => compat(b, mine).score - compat(a, mine).score).slice(0, 3);
   return (
-    <Block title="Qui veut être mon associé ?" to="/associes">
+    <Block title="Projets à accompagner" to="/tremplin">
       <div className="grid gap-px border border-ligne bg-ligne sm:grid-cols-3">
         {top.map((p) => (
-          <Link key={p.id} to={`/associes/${p.id}`} className="group bg-white p-4 transition hover:bg-ciel-50/40">
+          <Link key={p.id} to={`/tremplin/${p.id}`} className="group bg-white p-4 transition hover:bg-ciel-50/40">
             <div className="flex items-center gap-3"><Avatar src={p.founder.photo} name={p.founder.name} size={36} /><div className="min-w-0 flex-1"><div className="truncate text-[14px] font-semibold group-hover:text-ciel-600">{p.name}</div><div className="truncate text-[12px] text-nuit-300">{p.founder.name} · {p.city}</div></div><span className="text-[15px] font-semibold text-ciel-600">{compat(p, mine).score}%</span></div>
-            <div className="mt-3 text-[11px] font-semibold uppercase tracking-[.08em] text-bordeaux">Cherche</div>
+            <div className="mt-3 text-[11px] font-semibold uppercase tracking-[.08em] text-bordeaux">A besoin de</div>
             <div className="text-[13px] font-medium leading-snug">{p.seeking}</div>
           </Link>
         ))}

@@ -1,7 +1,7 @@
 import { AnimatePresence } from "framer-motion";
 import { Suspense, lazy, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import Associes, { ProjectPage } from "./pages/Associes";
+import Tremplin, { ProjectPage } from "./pages/Tremplin";
 import SiteLayout from "./components/SiteLayout";
 import Splash from "./components/Splash";
 import Cursor from "./components/Cursor";
@@ -55,8 +55,9 @@ export default function App() {
           <Route path="professionnels" element={<Pros />} />
           <Route path="professionnels/:id" element={<ProProfile />} />
           <Route path="business" element={<Business />} />
-          <Route path="associes" element={<Associes />} />
-          <Route path="associes/:id" element={<ProjectPage />} />
+          <Route path="tremplin" element={<Tremplin />} />
+          <Route path="tremplin/:id" element={<ProjectPage />} />
+          <Route path="associes/*" element={<Navigate to="/tremplin" replace />} />
           <Route path="emploi" element={<Jobs />} />
           <Route path="solidarite" element={<Solidarity />} />
           <Route path="eglises" element={<Churches />} />
@@ -92,7 +93,7 @@ export default function App() {
           <Route path="structures" element={<A.Orgs />} />
           <Route path="annonces" element={<A.ListingsPage />} />
           <Route path="publications" element={<A.PostsPage />} />
-          <Route path="associes" element={<A.AssociesAdmin />} />
+          <Route path="tremplin" element={<A.TremplinAdmin />} />
           <Route path="signalements" element={<A.ReportsPage />} />
           <Route path="editorial" element={<A.Editorial />} />
           <Route path="categories" element={<A.CategoriesAdmin />} />

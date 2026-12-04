@@ -4,7 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Briefcase, Heart, Building2, Check, Church, EyeOff, Handshake, HeartHandshake, Lock, MapPin, Network, Search, ShieldCheck, ShoppingBag, Users } from "lucide-react";
 import { Avatar, Magnetic, MoreLink, Reveal, SectionTitle, Stars, Verified, ease, spot } from "../components/ui";
 import { CAT_ICON } from "../components/catIcons";
-import { PROJECTS } from "../data/associes";
+import { PROJECTS } from "../data/tremplin";
 import { CATEGORIES, CHURCHES, JOBS, LISTINGS, MAP_ITEMS, PROS, TENDERS, img } from "../data/mock";
 import { toast, useGate, useSet } from "../lib/demo";
 
@@ -86,9 +86,9 @@ function TopCategories() {
   const top = CATEGORIES.filter((c) => ["numerique", "beaute", "evenementiel", "audiovisuel", "formation", "traiteur"].includes(c.slug));
   const rest = CATEGORIES.filter((c) => !top.includes(c));
   return (
-    <section className="wrap pt-16">
+    <section className="wrap pt-10 sm:pt-16">
       <SectionTitle title="Top catégories" action={<MoreLink to="/categories">Toutes les catégories</MoreLink>} />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="rail rail-s grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {top.map((c, i) => (
           <Reveal key={c.slug} delay={i * 0.05}>
             <Link to={`/annonces?cat=${c.slug}`} data-cursor="Voir" className="group relative block aspect-[4/5] overflow-hidden rounded bg-nuit">
@@ -106,7 +106,7 @@ function TopCategories() {
           </Reveal>
         ))}
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded border border-ligne bg-ligne sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-3 hidden grid-cols-2 gap-px overflow-hidden rounded border border-ligne bg-ligne sm:grid sm:grid-cols-3 lg:grid-cols-6">
         {rest.map((c) => {
           const I = CAT_ICON[c.slug];
           return (
@@ -125,27 +125,27 @@ function TopCategories() {
 function Associates() {
   const list = PROJECTS.slice(0, 3);
   return (
-    <section className="wrap pt-20">
+    <section className="wrap pt-12 sm:pt-20">
       <div className="grid grid-cols-1 overflow-hidden border border-ligne lg:grid-cols-[.9fr_1.1fr] [&>*]:min-w-0">
         <div className="relative bg-nuit p-8 text-white sm:p-12">
           <img src="/img/pj-deal.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
           <div className="relative">
-            <div className="eyebrow !text-or">Pour les entrepreneurs</div>
-            <h2 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-.02em] sm:text-[40px]">Qui veut être mon associé ?</h2>
-            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/75">Un projet à qui il manque quelqu'un. Des compétences qui cherchent un projet. KOINÉO calcule la compatibilité et vous présente seulement quand l'intérêt est réciproque.</p>
-            <ul className="mt-6 space-y-2 text-[14px] text-white/85">{["Score de compatibilité", "Détails confidentiels jusqu'à l'accord", "Mission test de 30 jours, mentors, modèle de pacte"].map((t) => <li key={t} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 bg-or" />{t}</li>)}</ul>
-            <Link to="/associes" className="btn-accent mt-8">Découvrir les projets</Link>
+            <div className="eyebrow !text-or">KOINÉO Tremplin</div>
+            <h2 className="mt-3 text-[30px] font-semibold leading-tight tracking-[-.02em] sm:text-[40px]">Votre projet mérite d'être accompagné.</h2>
+            <p className="mt-4 max-w-md text-[15px] leading-relaxed text-white/75">Vous présentez votre projet. Des membres proposent de rejoindre l'équipe, de conseiller, de financer, d'ouvrir leur réseau ou de prêter un lieu. Puis vous vous rencontrez, en visio ou en vrai.</p>
+            <ul className="mt-6 space-y-2 text-[14px] text-white/85">{["Cinq façons d'aider un projet", "Rencontre en visio ou en présentiel, ajoutée à l'agenda", "Soirées Tremplin chaque mois, mentors bénévoles"].map((t) => <li key={t} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 bg-or" />{t}</li>)}</ul>
+            <Link to="/tremplin" className="btn-accent mt-8">Découvrir les projets</Link>
           </div>
         </div>
         <div className="divide-y divide-ligne bg-white">
           {list.map((p) => (
-            <Link key={p.id} to={`/associes/${p.id}`} data-cursor="Voir" className="group flex gap-4 p-5 transition hover:bg-nuit-50/60 sm:p-6">
+            <Link key={p.id} to={`/tremplin/${p.id}`} data-cursor="Voir" className="group flex gap-4 p-5 transition hover:bg-nuit-50/60 sm:p-6">
               <div className="h-20 w-24 shrink-0 overflow-hidden sm:h-24 sm:w-32"><img src={p.photo} alt="" loading="lazy" className="img-cover transition duration-700 group-hover:scale-105" /></div>
               <div className="min-w-0 flex-1">
                 <div className="text-[12px] text-nuit-300">{p.sector} · {p.city} · {p.stage}</div>
                 <div className="text-[17px] font-semibold group-hover:text-ciel-600">{p.name}</div>
                 <p className="line-clamp-1 text-[14px] text-nuit-500">{p.pitch}</p>
-                <div className="mt-2 flex items-center gap-2 text-[13px]"><Avatar src={p.founder.photo} name={p.founder.name} size={22} /><span className="text-nuit-400">{p.founder.name.split(" ")[0]} cherche</span><span className="truncate font-medium text-bordeaux">{p.seeking}</span></div>
+                <div className="mt-2 flex items-center gap-2 text-[13px]"><Avatar src={p.founder.photo} name={p.founder.name} size={22} /><span className="text-nuit-400">{p.founder.name.split(" ")[0]} a besoin de</span><span className="truncate font-medium text-bordeaux">{p.seeking}</span></div>
               </div>
             </Link>
           ))}
@@ -167,9 +167,9 @@ export function ListingCard({ l }: { l: (typeof LISTINGS)[number] }) {
         {l.tag && <span className="tag absolute left-0 top-3 bg-white text-nuit">{l.tag}</span>}
         <button onClick={(e) => { e.preventDefault(); e.stopPropagation(); gate(() => toast(fav.toggle(l.id) ? "Ajouté aux favoris" : "Retiré des favoris", "info")); }} className={`absolute right-3 top-3 grid h-9 w-9 place-items-center bg-white/95 transition ${on ? "opacity-100" : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100"}`} aria-label="Favori"><Heart className={`h-4 w-4 ${on ? "fill-bordeaux text-bordeaux" : "text-nuit"}`} /></button>
       </div>
-      <div className="pt-3.5">
-        <div className="flex items-center gap-2 text-[12px] text-nuit-300"><Avatar src={l.sellerPhoto} name={l.seller} size={20} />{l.seller}{l.verified && <Verified className="!h-3.5 !w-3.5" />}<span className="ml-auto">{l.city}</span></div>
-        <h3 className="mt-1.5 line-clamp-2 text-[15px] font-medium leading-snug transition-colors group-hover:text-ciel-600">{l.title}</h3>
+      <div className="pt-2.5 sm:pt-3.5">
+        <div className="flex min-w-0 items-center gap-1.5 text-[12px] text-nuit-300 sm:gap-2"><Avatar src={l.sellerPhoto} name={l.seller} size={20} /><span className="truncate">{l.seller}</span>{l.verified && <Verified className="!h-3.5 !w-3.5 shrink-0" />}<span className="ml-auto hidden shrink-0 sm:inline">{l.city}</span></div>
+        <h3 className="mt-1.5 line-clamp-2 text-[14px] font-medium sm:text-[15px] leading-snug transition-colors group-hover:text-ciel-600">{l.title}</h3>
         <div className="mt-2"><Stars value={l.rating} reviews={l.reviews} /></div>
       </div>
     </Link>
@@ -180,7 +180,7 @@ function Popular() {
   return (
     <section className="wrap pt-16">
       <SectionTitle title="Services populaires" action={<MoreLink to="/annonces" />} />
-      <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="rail grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {LISTINGS.slice(0, 4).map((l, i) => <Reveal key={l.id} delay={i * 0.06}><ListingCard l={l} /></Reveal>)}
       </div>
     </section>
@@ -194,11 +194,11 @@ function Koinonia() {
   const tx = useTransform(sx, (v) => v * 40);
   const items: [typeof Users, string][] = [[Users, "La connexion entre les personnes."], [HeartHandshake, "La solidarité et le partage."], [Briefcase, "Les relations professionnelles."], [Network, "La communauté et la collaboration."]];
   return (
-    <section className="mt-20 border-y border-ligne bg-ivoire-50" onMouseMove={(e) => mx.set(e.clientX / innerWidth - 0.5)}>
-      <div className="wrap grid items-center gap-12 py-16 lg:grid-cols-2">
+    <section className="mt-12 border-y border-ligne bg-ivoire-50 sm:mt-20" onMouseMove={(e) => mx.set(e.clientX / innerWidth - 0.5)}>
+      <div className="wrap grid items-center gap-6 py-10 sm:gap-12 sm:py-16 lg:grid-cols-2">
         <div className="relative">
           <motion.div style={{ x: tx }} className="pointer-events-none absolute -top-10 left-0 select-none text-[90px] font-light italic leading-none text-or/25 sm:text-[130px]">κοινωνία</motion.div>
-          <div className="relative pt-16 sm:pt-24">
+          <div className="relative pt-12 sm:pt-24">
             <div className="eyebrow">Le nom</div>
             <h2 className="title mt-2 text-[30px] leading-tight sm:text-[40px]">KOINÉO, de <span className="text-bordeaux">Koinonia</span>.</h2>
             <p className="mt-4 max-w-lg text-[17px] leading-relaxed text-nuit-400">Le nom s'inspire de <em>Koinonia</em>, un terme grec associé à la communion, au partage et à la fraternité.</p>
@@ -208,10 +208,10 @@ function Koinonia() {
           <div className="mb-3 text-[13px] font-medium uppercase tracking-[.14em] text-nuit-300">Il évoque</div>
           {items.map(([I, t], i) => (
             <Reveal key={t} delay={i * 0.08}>
-              <div className="group relative flex items-center gap-5 border-b border-nuit-100 py-5">
+              <div className="group relative flex items-center gap-4 border-b border-nuit-100 py-3 sm:gap-5 sm:py-5">
                 <span className="w-8 text-[13px] font-medium text-nuit-300">0{i + 1}</span>
                 <I className="h-6 w-6 text-ciel-600 transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
-                <span className="text-[18px] font-medium transition-transform duration-300 group-hover:translate-x-1 sm:text-[20px]">{t}</span>
+                <span className="text-[16px] font-medium transition-transform duration-300 group-hover:translate-x-1 sm:text-[20px]">{t}</span>
                 <span className="absolute bottom-[-1px] left-0 h-px w-0 bg-bordeaux transition-all duration-500 group-hover:w-full" />
               </div>
             </Reveal>
@@ -236,10 +236,10 @@ function Poles() {
   return (
     <section className="wrap pt-20">
       <SectionTitle eyebrow="Architecture" title="Six pôles, un seul environnement." />
-      <div className="grid gap-px overflow-hidden rounded border border-ligne bg-ligne sm:grid-cols-2 lg:grid-cols-3">
+      <div className="rail grid gap-px overflow-hidden rounded border border-ligne bg-ligne sm:grid-cols-2 lg:grid-cols-3">
         {POLES_FULL.map((p, i) => (
           <Reveal key={p.n} delay={(i % 3) * 0.06} className="bg-white">
-            <Link to={p.to} onMouseMove={spot} className="spot spot-border group flex h-full flex-col p-7">
+            <Link to={p.to} onMouseMove={spot} className="spot spot-border group flex h-full flex-col border border-ligne p-6 sm:border-0 sm:p-7">
               <div className="flex items-center justify-between">
                 <p.icon className="h-7 w-7 text-nuit transition-colors duration-300 group-hover:text-ciel-600" strokeWidth={1.4} />
                 <span className="text-[13px] font-medium text-nuit-200">{p.n}</span>
@@ -264,8 +264,8 @@ function MapTeaser() {
   const size = { 1: 14, 5: 30, 10: 46, 25: 64, 50: 82, 100: 100 }[r as 1]!;
   const shown = pins.filter((p) => p.d <= r * 1.2 || r >= 50);
   return (
-    <section className="mt-20 bg-nuit text-white">
-      <div className="wrap grid items-center gap-12 py-16 lg:grid-cols-[1fr_1.1fr] grid-cols-1 [&>*]:min-w-0">
+    <section className="mt-12 bg-nuit text-white sm:mt-20">
+      <div className="wrap grid items-center gap-8 py-10 sm:gap-12 sm:py-16 lg:grid-cols-[1fr_1.1fr] grid-cols-1 [&>*]:min-w-0">
         <div>
           <div className="eyebrow !text-ciel-300">Pôle 5 · KOINÉO MAP</div>
           <h2 className="mt-2 text-[30px] font-semibold leading-tight tracking-[-.02em] sm:text-[40px]">Découvrir la communauté autour de soi.</h2>
@@ -279,7 +279,7 @@ function MapTeaser() {
               </button>
             ))}
           </div>
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-8 hidden gap-3 sm:grid sm:grid-cols-2">
             {[[Lock, "Activation explicite de la visibilité"], [EyeOff, "Invisible à tout moment"], [MapPin, "Localisation approximative, jamais l'adresse"], [ShieldCheck, "Contrôle des personnes autorisées à contacter"]].map(([I, t]) => {
               const Ic = I as typeof Lock;
               return <li key={t as string} className="flex items-start gap-3 text-[14px] text-white/80"><Ic className="mt-0.5 h-4 w-4 shrink-0 text-ciel-300" />{t as string}</li>;
@@ -313,7 +313,7 @@ function Providers() {
   return (
     <section className="wrap pt-20">
       <SectionTitle title="Prestataires recommandés" action={<MoreLink to="/professionnels">Annuaire des professionnels</MoreLink>} />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="rail rail-s grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
         {PROS.slice(0, 6).map((p, i) => (
           <Reveal key={p.id} delay={i * 0.04}>
             <Link to={`/professionnels/${p.id}`} onMouseMove={spot} className="spot card card-hover group flex flex-col items-center p-5 text-center">
@@ -333,7 +333,7 @@ function Providers() {
 /* ───────────── ÉGLISES ───────────── */
 function Churches() {
   return (
-    <section id="eglises" className="wrap pt-20">
+    <section id="eglises" className="wrap pt-12 sm:pt-20">
       <div className="grid overflow-hidden rounded border border-ligne lg:grid-cols-[1fr_1.3fr] grid-cols-1 [&>*]:min-w-0">
         <div className="relative min-h-[260px] bg-nuit">
           <img src={img("worship-hands")} alt="" className="img-cover absolute inset-0 opacity-90" />
@@ -347,8 +347,8 @@ function Churches() {
           <p className="text-[15px] leading-relaxed text-nuit-400">Une église pourra par exemple rechercher un vidéaste, un développeur web, un décorateur ou un prestataire de sonorisation.</p>
           <div className="mt-5 text-[12px] font-semibold uppercase tracking-[.14em] text-nuit-300">Besoins publiés</div>
           <div className="mt-2">
-            {CHURCHES.slice(0, 4).map((c) => (
-              <Link key={c.id} to={`/eglises/${c.id}`} className="group flex items-center gap-4 border-b border-ligne py-3.5">
+            {CHURCHES.slice(0, 4).map((c, i) => (
+              <Link key={c.id} to={`/eglises/${c.id}`} className={`group ${i > 1 ? "hidden sm:flex" : "flex"} items-center gap-4 border-b border-ligne py-3.5`}>
                 <img src={c.photo} alt="" className="h-11 w-11 shrink-0 rounded object-cover" />
                 <div className="min-w-0 flex-1"><div className="flex items-center gap-1 text-[14px] font-medium">{c.name} {c.verified && <Verified />}<span className="ml-1 font-normal text-nuit-300">· {c.city}</span></div><div className="truncate text-[13px] text-nuit-400">{c.need}</div></div>
                 <span className="text-[13px] font-medium text-ciel-600 opacity-0 transition group-hover:opacity-100">Répondre</span>
@@ -366,11 +366,11 @@ function Churches() {
 /* ───────────── EMPLOI & BUSINESS ───────────── */
 function Opportunities() {
   return (
-    <section className="wrap grid gap-10 pt-20 lg:grid-cols-2">
+    <section className="wrap grid gap-10 pt-12 sm:pt-20 lg:grid-cols-2">
       <div>
         <SectionTitle eyebrow="Pôle 3 · Career & Jobs" title="Offres d'emploi" action={<MoreLink to="/emploi" />} className="!mb-4" />
-        {JOBS.slice(0, 4).map((j) => (
-          <Link key={j.id} to="/emploi" className="group grid grid-cols-[1fr_auto] items-center gap-3 border-b border-ligne py-4">
+        {JOBS.slice(0, 4).map((j, i) => (
+          <Link key={j.id} to="/emploi" className={`group ${i > 1 ? "hidden sm:grid" : "grid"} grid-cols-[1fr_auto] items-center gap-3 border-b border-ligne py-4`}>
             <div><div className="text-[15px] font-medium group-hover:text-ciel-600">{j.title}</div><div className="text-[13px] text-nuit-400">{j.company} · {j.city}</div></div>
             <div className="text-right"><span className="tag bg-ciel-50 text-ciel-700">{j.type}</span><div className="mt-1 text-[12px] text-nuit-300">{j.posted}</div></div>
           </Link>
@@ -384,7 +384,7 @@ function Opportunities() {
             <div className="text-right text-[13px] text-nuit-400">{t.offers} propositions</div>
           </Link>
         ))}
-        <div className="mt-5 border-l-2 border-ciel bg-ciel-50 px-4 py-3 text-[14px] text-nuit-500">Une entreprise publie un besoin et reçoit des propositions de plusieurs professionnels.</div>
+        <div className="mt-5 hidden border-l-2 border-ciel bg-ciel-50 px-4 py-3 text-[14px] text-nuit-500 sm:block">Une entreprise publie un besoin et reçoit des propositions de plusieurs professionnels.</div>
       </div>
     </section>
   );
@@ -395,12 +395,12 @@ function Vision() {
   const zones = ["France", "Belgique et Suisse", "Afrique francophone", "Canada francophone", "International"];
   const publics = ["Particuliers chrétiens", "Entrepreneurs et indépendants", "Professionnels et prestataires", "Entreprises", "Églises et ministères", "Associations chrétiennes", "Étudiants et jeunes diplômés", "Porteurs de projets"];
   return (
-    <section className="mt-20 border-t border-ligne">
-      <div className="wrap grid gap-12 py-16 lg:grid-cols-[1.2fr_1fr] grid-cols-1 [&>*]:min-w-0">
+    <section className="mt-12 border-t border-ligne sm:mt-20">
+      <div className="wrap grid gap-8 py-10 sm:gap-12 sm:py-16 lg:grid-cols-[1.2fr_1fr] grid-cols-1 [&>*]:min-w-0">
         <div>
           <div className="eyebrow">Vision</div>
           <Reveal><p className="mt-3 text-[22px] font-medium leading-snug tracking-[-.01em] sm:text-[28px]">Devenir une plateforme de référence permettant à chaque membre de la communauté chrétienne francophone de <span className="text-ciel-600">trouver des opportunités</span>, de <span className="text-ciel-600">développer son activité</span>, de <span className="text-ciel-600">rencontrer des personnes</span> et de bénéficier des ressources de son environnement communautaire.</p></Reveal>
-          <div className="mt-8 flex flex-wrap gap-2">{publics.map((p) => <span key={p} className="chip chip-off">{p}</span>)}</div>
+          <div className="mt-8 hidden flex-wrap gap-2 sm:flex">{publics.map((p) => <span key={p} className="chip chip-off">{p}</span>)}</div>
         </div>
         <div>
           <div className="text-[12px] font-semibold uppercase tracking-[.14em] text-nuit-300">Déploiement progressif</div>
@@ -448,8 +448,8 @@ export function Plans() {
 /* ───────────── CTA ───────────── */
 function Final() {
   return (
-    <section className="wrap py-20">
-      <div className="relative overflow-hidden rounded bg-bordeaux px-6 py-14 text-center text-white sm:px-12">
+    <section className="wrap py-12 sm:py-20">
+      <div className="relative overflow-hidden rounded bg-bordeaux px-6 py-10 sm:py-14 text-center text-white sm:px-12">
         <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -bottom-24 -left-10 h-72 w-72 rounded-full border border-white/10" />
         <div className="relative text-[13px] font-medium uppercase tracking-[.2em] text-white/60">Promesse de marque</div>
