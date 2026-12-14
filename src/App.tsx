@@ -16,6 +16,8 @@ import { About, Contact, Legal } from "./pages/PublicPages";
 import AdminLayout from "./pages/admin/AdminLayout";
 import * as A from "./pages/admin/Admin";
 import PopupsAdmin from "./pages/admin/Popups";
+import ShopsAdmin from "./pages/admin/ShopsAdmin";
+import { CartPage, MyShop, OrderPage, ProductPage, ShopPage, Shops } from "./pages/Shop";
 import { useSession } from "./lib/session";
 import { Toaster } from "./lib/demo";
 import { Companies, CompanyPage, EventPage, Events, SearchPage, TenderPage } from "./pages/More";
@@ -53,6 +55,12 @@ export default function App() {
           <Route path="annonces" element={<Listings />} />
           <Route path="annonces/:id" element={<ListingDetail />} />
           <Route path="categories" element={<Categories />} />
+          <Route path="boutiques" element={<Shops />} />
+          <Route path="boutiques/:slug" element={<ShopPage />} />
+          <Route path="produits/:id" element={<ProductPage />} />
+          <Route path="panier" element={<CartPage />} />
+          <Route path="commande/:id" element={<Member><OrderPage /></Member>} />
+          <Route path="ma-boutique" element={<Member><MyShop /></Member>} />
           <Route path="professionnels" element={<Pros />} />
           <Route path="professionnels/:id" element={<ProProfile />} />
           <Route path="business" element={<Business />} />
@@ -98,6 +106,7 @@ export default function App() {
           <Route path="signalements" element={<A.ReportsPage />} />
           <Route path="editorial" element={<A.Editorial />} />
           <Route path="popups" element={<PopupsAdmin />} />
+          <Route path="boutiques" element={<ShopsAdmin />} />
           <Route path="categories" element={<A.CategoriesAdmin />} />
           <Route path="zones" element={<A.Zones />} />
           <Route path="suspect" element={<A.Suspicious />} />

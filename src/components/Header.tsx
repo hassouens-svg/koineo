@@ -1,15 +1,17 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Bell, Briefcase, ChevronDown, ChevronRight, CirclePlus, Heart, LayoutDashboard, LogOut, Mail, Menu, Search, Settings, Shield, User, X } from "lucide-react";
+import { ShoppingBag, Store, Bell, Briefcase, ChevronDown, ChevronRight, CirclePlus, Heart, LayoutDashboard, LogOut, Mail, Menu, Search, Settings, Shield, User, X } from "lucide-react";
 import { LogoMark } from "./Logo";
 import { Avatar, Stars, Verified, ease } from "./ui";
 import { CAT_ICON } from "./catIcons";
 import { CATEGORIES, LISTINGS, LISTING_DETAILS, PROS } from "../data/mock";
 import { signOut, useSession } from "../lib/session";
+import { cartCount, useCart } from "../lib/shop";
 
 export const POLES = [
   { to: "/annonces", label: "Marketplace" },
+  { to: "/boutiques", label: "Boutiques" },
   { to: "/business", label: "Business" },
   { to: "/tremplin", label: "Tremplin" },
   { to: "/emploi", label: "Emploi" },
@@ -62,6 +64,7 @@ function AccountMenu() {
   const items = [
     { to: "/mon-espace", icon: User, l: "Mon espace" },
     { to: "/espace-pro", icon: Briefcase, l: "Espace professionnel" },
+    { to: "/ma-boutique", icon: Store, l: "Ma boutique" },
     { to: "/notifications", icon: Bell, l: "Notifications" },
     { to: "/mon-espace?tab=confidentialite", icon: Settings, l: "Confidentialité" },
     ...(s.role === "admin" ? [{ to: "/admin", icon: Shield, l: "Administration" }] : []),
@@ -133,6 +136,7 @@ function Mega({ slug, onClose }: { slug: string; onClose: () => void }) {
 }
 
 export default function Header() {
+  const cart = useCart();
   const s = useSession();
   const loc = useLocation();
   const nav = useNavigate();
@@ -166,12 +170,13 @@ export default function Header() {
             <Action to="/recherche" icon={Search} label="Rechercher" className="hidden lg:flex" />
             <Action to={guard("/favoris")} icon={Heart} label="Favoris" />
             <Action to={guard("/messages")} icon={Mail} label="Messages" badge={s ? 3 : 0} />
+            <Action to="/panier" icon={ShoppingBag} label="Panier" badge={cartCount(cart)} />
             <Action to={guard("/proposer")} icon={CirclePlus} label="Proposer" />
             <AccountMenu />
           </div>
           <div className="ml-auto flex items-center gap-1 md:ml-0 xl:hidden">
             <Link to="/recherche" className="grid h-10 w-10 place-items-center text-white md:hidden" aria-label="Rechercher"><Search className="h-5 w-5" /></Link>
-            <Link to={guard("/messages")} className="grid h-10 w-10 place-items-center text-white md:hidden" aria-label="Messages"><Mail className="h-5 w-5" /></Link>
+            <Link to="/panier" className="relative grid h-10 w-10 place-items-center text-white md:hidden" aria-label="Panier"><ShoppingBag className="h-5 w-5" />{!!cartCount(cart) && <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-bordeaux px-1 text-[10px] font-semibold">{cartCount(cart)}</span>}</Link>
             <button onClick={() => setMobile(true)} className="grid h-10 w-10 place-items-center text-white" aria-label="Menu"><Menu className="h-6 w-6" /></button>
           </div>
         </div>
@@ -228,6 +233,7 @@ export default function Header() {
               </div>
               <div className="mt-8 grid gap-2">
                 <Link to={guard("/proposer")} className="btn-primary"><CirclePlus className="h-4 w-4" /> Proposer un service</Link>
+                <Link to={guard("/ma-boutique")} className="btn-ghost"><Store className="h-4 w-4" /> Ma boutique</Link>
                 {s?.role === "admin" && <Link to="/admin" className="btn-ghost"><LayoutDashboard className="h-4 w-4" /> Administration</Link>}
               </div>
             </div>

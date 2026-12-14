@@ -8,14 +8,14 @@ import { Drawer } from "../components/ui";
 import { useSession } from "./session";
 
 /* ───── Messages de confirmation ───── */
-type T = { id: number; msg: string; kind: "ok" | "info" };
+type T = { id: number; msg: string; kind: "ok" | "info" | "error" };
 let toasts: T[] = [];
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
 export function toast(msg: string, kind: T["kind"] = "ok") {
   const t = { id: Date.now() + Math.random(), msg, kind };
   toasts = [...toasts, t]; emit();
-  setTimeout(() => { toasts = toasts.filter((x) => x.id !== t.id); emit(); }, 3200);
+  setTimeout(() => { toasts = toasts.filter((x) => x.id !== t.id); emit(); }, kind === "error" ? 6000 : 3200);
 }
 export function Toaster() {
   const list = useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => toasts);
@@ -24,7 +24,7 @@ export function Toaster() {
       <AnimatePresence>
         {list.map((t) => (
           <motion.div key={t.id} initial={{ opacity: 0, y: 16, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }} className="pointer-events-auto flex max-w-md items-center gap-3 bg-nuit px-4 py-3 text-[14px] text-white shadow-bar">
-            <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${t.kind === "ok" ? "bg-ciel" : "bg-white/15"}`}>{t.kind === "ok" ? <Check className="h-3.5 w-3.5" /> : <Info className="h-3.5 w-3.5" />}</span>
+            <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full ${t.kind === "ok" ? "bg-ciel" : t.kind === "error" ? "bg-bordeaux" : "bg-white/15"}`}>{t.kind === "ok" ? <Check className="h-3.5 w-3.5" /> : <Info className="h-3.5 w-3.5" />}</span>
             {t.msg}
           </motion.div>
         ))}

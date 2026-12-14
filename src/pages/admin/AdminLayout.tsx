@@ -1,14 +1,14 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { Handshake, Megaphone } from "lucide-react";
+import { Handshake, Megaphone, ShoppingBag } from "lucide-react";
 import { Activity, BadgeCheck, BarChart3, Bell, Building2, Church, ExternalLink, FileText, Flag, FolderTree, Gauge, Globe2, KeyRound, LayoutList, Menu, MessagesSquare, ScrollText, Search, Settings, ShieldAlert, Shield, Users, UserCheck, X } from "lucide-react";
 import { LogoMark } from "../../components/Logo";
 import { Avatar } from "../../components/ui";
 import { signIn, useSession } from "../../lib/session";
 
 export const ADMIN_NAV: [string, [string, string, typeof Gauge, number?][]][] = [
-  ["Pilotage", [["", "Tableau de bord", Gauge], ["statistiques", "Statistiques", BarChart3]]],
+  ["Pilotage", [["", "Tableau de bord", Gauge], ["statistiques", "Statistiques", BarChart3], ["boutiques", "Boutiques et paiements", ShoppingBag]]],
   ["Comptes", [["utilisateurs", "Utilisateurs", Users], ["professionnels", "Professionnels", UserCheck], ["verifications", "Vérifications", BadgeCheck, 6], ["entreprises", "Entreprises", Building2], ["structures", "Églises et associations", Church]]],
   ["Contenus", [["annonces", "Annonces", LayoutList, 4], ["publications", "Publications", MessagesSquare], ["tremplin", "Projets Tremplin", Handshake], ["signalements", "Signalements", Flag, 5], ["editorial", "Contenus éditoriaux", FileText], ["popups", "Pop-ups", Megaphone], ["categories", "Catégories", FolderTree]]],
   ["Plateforme", [["zones", "Pays et villes", Globe2], ["suspect", "Activités suspectes", ShieldAlert, 3], ["roles", "Rôles et accès", KeyRound], ["journal", "Journal d'administration", ScrollText], ["parametres", "Paramètres", Settings]]],
