@@ -1,10 +1,13 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Bookmark, Briefcase, Calendar, Camera, Check, Download, Eye, FileText, Heart, ImagePlus, MapPin, MessageSquare, Package, Sparkles, Star, Trash2, TrendingUp, Users, } from "lucide-react";
 import { Avatar, Stars, Toggle, Verified, ease, spot } from "../components/ui";
 import { CATEGORIES, CONVERSATIONS, JOBS, LISTINGS, ME, PROS } from "../data/mock";
-import { signOut, useSession } from "../lib/session";
+import { refreshProfile, signOut, useSession } from "../lib/session";
+import { supabase } from "../lib/supabase";
+import { useExamples } from "../lib/site";
+import { api, uploadPhoto } from "../lib/shop";
 import { FormDrawer, toast, useDrawer } from "../lib/demo";
 import { MyOrdersTab } from "./Shop";
 
@@ -33,6 +36,10 @@ export function MySpace() {
   const [interests, setInterests] = useState(CATEGORIES.slice(0, 3).map((c) => c.slug));
   const [cancelled, setCancelled] = useState(false);
   const del = useDrawer<boolean>();
+  const examples = useExamples();
+  const real = !!s.id && !!supabase;
+  const tabs = examples ? TABS : TABS.filter(([k]) => ["profil", "commandes", "confidentialite"].includes(k));
+  const [delOpen, setDelOpen] = useState(false);
   const nav = useNavigate();
   const exportData = () => {
     const data = { profil: { nom: s.name, ville: s.city }, preferences: p, rayon_km: radius, centres_interet: interests, exporte_le: new Date().toISOString() };
@@ -44,24 +51,25 @@ export function MySpace() {
     <div className="wrap py-8">
       <div className="mb-8 flex flex-col gap-4 border-b border-ligne pb-6 sm:flex-row sm:items-center">
         <Avatar src={s.photo} name={s.name} size={72} />
-        <div className="flex-1"><h1 className="title flex items-center gap-2 text-[26px]">{s.name} <Verified className="!h-5 !w-5" /></h1><div className="text-[14px] text-nuit-400">{ME.role} · {s.city}</div></div>
-        <div className="grid grid-cols-3 divide-x divide-ligne border border-ligne text-center">{[["86", "Connexions"], ["4,9", "Note"], ["312", "Vues / mois"]].map(([v, l]) => <div key={l} className="px-5 py-2"><div className="text-[18px] font-semibold">{v}</div><div className="text-[11px] text-nuit-300">{l}</div></div>)}</div>
+        <div className="flex-1"><h1 className="title flex items-center gap-2 text-[26px]">{s.name} <Verified className="!h-5 !w-5" /></h1><div className="text-[14px] text-nuit-400">{examples ? ME.role : (s.email ?? "")}{s.city ? " · " + s.city : ""}</div></div>
+        {examples && <div className="grid grid-cols-3 divide-x divide-ligne border border-ligne text-center">{[["86", "Connexions"], ["4,9", "Note"], ["312", "Vues / mois"]].map(([v, l]) => <div key={l} className="px-5 py-2"><div className="text-[18px] font-semibold">{v}</div><div className="text-[11px] text-nuit-300">{l}</div></div>)}</div>}
       </div>
 
       <div className="grid gap-8 lg:grid-cols-[240px_1fr] grid-cols-1 [&>*]:min-w-0">
         <nav className="flex gap-1 overflow-x-auto scrollbar-none lg:flex-col">
-          {TABS.map(([k, l, I]) => (
+          {tabs.map(([k, l, I]) => (
             <button key={k} onClick={() => setParams({ tab: k })} className={`relative flex shrink-0 items-center gap-3 rounded px-3 py-2.5 text-left text-[14px] ${tab === k ? "bg-nuit-50 font-medium text-nuit" : "text-nuit-400 hover:text-nuit"}`}>
               {tab === k && <motion.span layoutId="ms" className="absolute inset-y-1 left-0 hidden w-[3px] bg-bordeaux lg:block" />}
               <I className="h-4 w-4" strokeWidth={1.7} />{l}
             </button>
           ))}
-          <Link to="/espace-pro" className="mt-4 hidden items-center justify-between border border-ligne px-3 py-3 text-[13px] font-medium text-ciel-600 hover:border-ciel lg:flex">Espace professionnel <ArrowRight className="h-4 w-4" /></Link>
+          {examples && <Link to="/espace-pro" className="mt-4 hidden items-center justify-between border border-ligne px-3 py-3 text-[13px] font-medium text-ciel-600 hover:border-ciel lg:flex">Espace professionnel <ArrowRight className="h-4 w-4" /></Link>}
         </nav>
 
         <AnimatePresence mode="wait">
           <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease }} className="min-w-0">
-            {tab === "profil" && (
+            {tab === "profil" && real && <RealProfile />}
+            {tab === "profil" && !real && (
               <div className="max-w-2xl">
                 <h2 className="mb-5 text-[20px] font-semibold">Mon profil</h2>
                 <div className="mb-6 flex items-center gap-4"><Avatar src={s.photo} name={s.name} size={64} /><label className="btn-ghost btn-sm cursor-pointer"><Camera className="h-4 w-4" />Changer la photo<input type="file" accept="image/*" className="hidden" onChange={(e) => { if (e.target.files?.[0]) toast("Photo mise à jour"); }} /></label></div>
@@ -98,7 +106,7 @@ export function MySpace() {
                   ))}
                 </div>
                 <h3 className="mt-8 font-semibold">Mes données</h3>
-                <div className="mt-3 flex flex-wrap gap-2"><button onClick={exportData} className="btn-ghost"><Download className="h-4 w-4" />Exporter mes données</button><button onClick={() => del.show(true)} className="btn-ghost !text-bordeaux"><Trash2 className="h-4 w-4" />Supprimer mon compte</button></div>
+                <div className="mt-3 flex flex-wrap gap-2"><button onClick={exportData} className="btn-ghost"><Download className="h-4 w-4" />Exporter mes données</button><button onClick={() => (real ? setDelOpen(true) : del.show(true))} className="btn-ghost !text-bordeaux"><Trash2 className="h-4 w-4" />Supprimer mon compte</button></div>
               </div>
             )}
             {tab === "geo" && (
@@ -113,6 +121,7 @@ export function MySpace() {
           </motion.div>
         </AnimatePresence>
       </div>
+      <DeleteAccount open={delOpen} onClose={() => setDelOpen(false)} />
       <FormDrawer open={!!del.open} onClose={del.close} title="Supprimer mon compte" intro="Votre profil, vos annonces et vos messages seront supprimés. Cette action est définitive. Pensez à exporter vos données avant." done="Votre compte a été supprimé"
         onDone={() => { signOut(); nav("/"); }} fields={[{ name: "confirm", label: "Tapez SUPPRIMER pour confirmer", required: true, placeholder: "SUPPRIMER" }, { name: "raison", label: "Pourquoi partez-vous ? (facultatif)", type: "textarea" }]} submit="Supprimer définitivement" />
     </div>
@@ -212,6 +221,79 @@ export function Publish() {
       <div className="mt-8 flex justify-between border-t border-ligne pt-6">
         <button onClick={() => (step ? setStep(step - 1) : nav(-1))} className="btn-ghost">{step ? "Précédent" : "Annuler"}</button>
         <button onClick={() => (step < 3 ? setStep(step + 1) : (toast("Annonce envoyée : elle sera en ligne après vérification"), nav("/mon-espace?tab=annonces")))} className="btn-accent">{step < 3 ? "Continuer" : "Publier l'annonce"}</button>
+      </div>
+    </div>
+  );
+}
+
+/* ───────────── Profil réel (Supabase) ───────────── */
+type Prof = { public_name: string; account_type: string; city: string; bio: string; skills: string; avatar_url: string | null };
+function RealProfile() {
+  const s = useSession();
+  const [f, setF] = useState<Prof | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!supabase || !s?.id) return;
+    void supabase.from("profiles").select("public_name, account_type, city, bio, skills, avatar_url").eq("id", s.id).maybeSingle().then(({ data }) => {
+      setF({ public_name: data?.public_name ?? s.name, account_type: data?.account_type ?? "particulier", city: data?.city ?? "", bio: data?.bio ?? "", skills: (data?.skills ?? []).join(", "), avatar_url: data?.avatar_url ?? null });
+    });
+  }, [s?.id]);
+  if (!f) return <div className="text-[14px] text-nuit-400">Chargement du profil…</div>;
+  const up = (k: keyof Prof) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  const photo = async (file?: File) => {
+    if (!file || !s?.id) return;
+    const url = await uploadPhoto(s.id, file);
+    if (!url) return toast("Envoi de la photo impossible", "error");
+    setF({ ...f, avatar_url: url }); toast("Photo prête, cliquez sur Enregistrer");
+  };
+  const save = async () => {
+    if (!supabase || !s?.id) return;
+    if (f.public_name.trim().length < 2) return toast("Le nom doit faire au moins 2 caractères", "error");
+    setBusy(true);
+    const { error } = await supabase.from("profiles").update({
+      public_name: f.public_name.trim(), account_type: f.account_type, city: f.city.trim() || null, bio: f.bio.trim() || null,
+      skills: f.skills.split(",").map((x) => x.trim()).filter(Boolean), avatar_url: f.avatar_url,
+    }).eq("id", s.id);
+    setBusy(false);
+    if (error) return toast("Enregistrement impossible : " + error.message, "error");
+    await refreshProfile();
+    toast("Profil enregistré");
+  };
+  return (
+    <div className="max-w-2xl">
+      <h2 className="mb-5 text-[20px] font-semibold">Mon profil</h2>
+      <div className="mb-6 flex items-center gap-4"><Avatar src={f.avatar_url ?? undefined} name={f.public_name} size={64} /><label className="btn-ghost btn-sm cursor-pointer"><Camera className="h-4 w-4" />Changer la photo<input type="file" accept="image/*" className="hidden" onChange={(e) => photo(e.target.files?.[0])} /></label></div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div><label className="label">Nom public</label><input className="input" value={f.public_name} onChange={up("public_name")} maxLength={60} /></div>
+        <div><label className="label">Type de compte</label><select className="input" value={f.account_type} onChange={up("account_type")}><option value="particulier">Particulier</option><option value="pro">Professionnel</option><option value="entreprise">Entreprise</option><option value="eglise">Église ou association</option></select></div>
+        <div className="sm:col-span-2"><label className="label">Ville</label><input className="input" value={f.city} onChange={up("city")} placeholder="Ex. Dijon" /></div>
+        <div className="sm:col-span-2"><label className="label">Présentation</label><textarea rows={3} className="input resize-none" value={f.bio} onChange={up("bio")} maxLength={1000} placeholder="Quelques mots sur vous" /></div>
+        <div className="sm:col-span-2"><label className="label">Compétences (séparées par des virgules)</label><input className="input" value={f.skills} onChange={up("skills")} placeholder="Ex. Couture, Comptabilité" /></div>
+      </div>
+      <button onClick={save} disabled={busy} className="btn-primary mt-6">{busy ? "Enregistrement…" : "Enregistrer"}</button>
+    </div>
+  );
+}
+
+function DeleteAccount({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const nav = useNavigate();
+  const [v, setV] = useState("");
+  const [busy, setBusy] = useState(false);
+  if (!open) return null;
+  const go = async () => {
+    setBusy(true);
+    try { await api("account-delete", { confirm: v.trim() }); await signOut(); toast("Votre compte a été supprimé"); nav("/"); }
+    catch (e) { toast((e as Error).message, "error"); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="fixed inset-0 z-[80] flex items-center justify-center bg-nuit/50 p-4" onClick={onClose}>
+      <div className="w-full max-w-md bg-white p-6" onClick={(e) => e.stopPropagation()}>
+        <h3 className="text-[18px] font-semibold">Supprimer mon compte</h3>
+        <p className="mt-2 text-[14px] text-nuit-400">Votre profil, votre boutique et vos contenus seront supprimés. C'est définitif. Si vous avez des ventes ou des achats payés, écrivez-nous plutôt depuis la page Contact.</p>
+        <label className="label mt-4">Tapez SUPPRIMER pour confirmer</label>
+        <input className="input" value={v} onChange={(e) => setV(e.target.value)} placeholder="SUPPRIMER" />
+        <div className="mt-5 flex justify-end gap-2"><button onClick={onClose} className="btn-ghost">Annuler</button><button disabled={busy || v.trim() !== "SUPPRIMER"} onClick={go} className="btn-primary !bg-bordeaux disabled:opacity-50">{busy ? "Suppression…" : "Supprimer définitivement"}</button></div>
       </div>
     </div>
   );

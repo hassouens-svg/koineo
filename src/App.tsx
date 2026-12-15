@@ -19,6 +19,12 @@ import PopupsAdmin from "./pages/admin/Popups";
 import ShopsAdmin from "./pages/admin/ShopsAdmin";
 import { CartPage, MyShop, OrderPage, ProductPage, ShopPage, Shops } from "./pages/Shop";
 import { useSession } from "./lib/session";
+import { useExamples } from "./lib/site";
+import { ComingSoon, Help, LaunchHome } from "./pages/Launch";
+import { NewPassword } from "./pages/Auth";
+import LaunchAdmin from "./pages/admin/LaunchAdmin";
+import { supabase } from "./lib/supabase";
+import { useNavigate } from "react-router-dom";
 import { Toaster } from "./lib/demo";
 import { Companies, CompanyPage, EventPage, Events, SearchPage, TenderPage } from "./pages/More";
 
@@ -29,6 +35,11 @@ function shouldSplash() {
   } catch { return true; }
 }
 
+/** Rubrique encore en exemples : remplacée par « Bientôt » au lancement. */
+function Ex({ pole, children }: { pole: string; children: JSX.Element }) {
+  return useExamples() ? children : <ComingSoon pole={pole} />;
+}
+
 /** Pages réservées aux membres connectés */
 function Member({ children }: { children: JSX.Element }) {
   return useSession() ? children : <Navigate to="/connexion" replace />;
@@ -37,6 +48,14 @@ function Member({ children }: { children: JSX.Element }) {
 export default function App() {
   const [splash, setSplash] = useState(shouldSplash);
   const s = useSession();
+  const examples = useExamples();
+  const nav = useNavigate();
+  // Lien « mot de passe oublié » : on ouvre la page pour choisir le nouveau mot de passe.
+  useEffect(() => {
+    if (!supabase) return;
+    const { data } = supabase.auth.onAuthStateChange((e) => { if (e === "PASSWORD_RECOVERY") nav("/nouveau-mot-de-passe"); });
+    return () => data.subscription.unsubscribe();
+  }, [nav]);
   useEffect(() => {
     if (!splash) return;
     const t = setTimeout(() => { setSplash(false); try { sessionStorage.setItem("koineo-splash", "1"); } catch { /* ignore */ } }, 2700);
@@ -50,50 +69,53 @@ export default function App() {
       <AnimatePresence>{splash && <Splash key="splash" />}</AnimatePresence>
       <Routes>
         <Route element={<SiteLayout />}>
-          <Route index element={s ? <Home /> : <Landing />} />
+          <Route index element={s ? (examples ? <Home /> : <LaunchHome />) : <Landing />} />
           <Route path="decouvrir" element={<Landing />} />
-          <Route path="annonces" element={<Listings />} />
-          <Route path="annonces/:id" element={<ListingDetail />} />
-          <Route path="categories" element={<Categories />} />
+          <Route path="annonces" element={<Ex pole="Marketplace"><Listings /></Ex>} />
+          <Route path="annonces/:id" element={<Ex pole="Marketplace"><ListingDetail /></Ex>} />
+          <Route path="categories" element={<Ex pole="Marketplace"><Categories /></Ex>} />
           <Route path="boutiques" element={<Shops />} />
           <Route path="boutiques/:slug" element={<ShopPage />} />
           <Route path="produits/:id" element={<ProductPage />} />
           <Route path="panier" element={<CartPage />} />
           <Route path="commande/:id" element={<Member><OrderPage /></Member>} />
           <Route path="ma-boutique" element={<Member><MyShop /></Member>} />
-          <Route path="professionnels" element={<Pros />} />
-          <Route path="professionnels/:id" element={<ProProfile />} />
-          <Route path="business" element={<Business />} />
+          <Route path="professionnels" element={<Ex pole="Annuaire des pros"><Pros /></Ex>} />
+          <Route path="professionnels/:id" element={<Ex pole="Annuaire des pros"><ProProfile /></Ex>} />
+          <Route path="business" element={<Ex pole="Business"><Business /></Ex>} />
           <Route path="tremplin" element={<Tremplin />} />
           <Route path="tremplin/:id" element={<ProjectPage />} />
           <Route path="associes/*" element={<Navigate to="/tremplin" replace />} />
-          <Route path="emploi" element={<Jobs />} />
-          <Route path="solidarite" element={<Solidarity />} />
-          <Route path="eglises" element={<Churches />} />
-          <Route path="eglises/:id" element={<ChurchPage />} />
-          <Route path="evenements" element={<Events />} />
-          <Route path="evenements/:id" element={<EventPage />} />
-          <Route path="entreprises" element={<Companies />} />
-          <Route path="entreprises/:id" element={<CompanyPage />} />
-          <Route path="appels-offres/:id" element={<TenderPage />} />
-          <Route path="recherche" element={<SearchPage />} />
+          <Route path="emploi" element={<Ex pole="Emploi"><Jobs /></Ex>} />
+          <Route path="solidarite" element={<Ex pole="Solidarité"><Solidarity /></Ex>} />
+          <Route path="eglises" element={<Ex pole="Églises"><Churches /></Ex>} />
+          <Route path="eglises/:id" element={<Ex pole="Églises"><ChurchPage /></Ex>} />
+          <Route path="evenements" element={<Ex pole="Événements"><Events /></Ex>} />
+          <Route path="evenements/:id" element={<Ex pole="Événements"><EventPage /></Ex>} />
+          <Route path="entreprises" element={<Ex pole="Entreprises"><Companies /></Ex>} />
+          <Route path="entreprises/:id" element={<Ex pole="Entreprises"><CompanyPage /></Ex>} />
+          <Route path="appels-offres/:id" element={<Ex pole="Business"><TenderPage /></Ex>} />
+          <Route path="recherche" element={<Ex pole="Recherche"><SearchPage /></Ex>} />
           <Route path="a-propos" element={<About />} />
           <Route path="tarifs" element={<Navigate to="/" replace />} />
           <Route path="contact" element={<Contact />} />
+          <Route path="aide" element={<Help />} />
           <Route path="legal" element={<Legal />} />
-          <Route path="messages" element={<Member><Messages /></Member>} />
-          <Route path="favoris" element={<Member><Favorites /></Member>} />
-          <Route path="notifications" element={<Member><Notifications /></Member>} />
+          <Route path="messages" element={<Member><Ex pole="Messagerie"><Messages /></Ex></Member>} />
+          <Route path="favoris" element={<Member><Ex pole="Marketplace"><Favorites /></Ex></Member>} />
+          <Route path="notifications" element={<Member><Ex pole="Messagerie"><Notifications /></Ex></Member>} />
           <Route path="mon-espace" element={<Member><MySpace /></Member>} />
-          <Route path="espace-pro" element={<Member><ProSpace /></Member>} />
-          <Route path="proposer" element={<Member><Publish /></Member>} />
+          <Route path="espace-pro" element={<Member><Ex pole="Espace professionnel"><ProSpace /></Ex></Member>} />
+          <Route path="proposer" element={<Member><Ex pole="Marketplace"><Publish /></Ex></Member>} />
         </Route>
-        <Route element={<SiteLayout footer={false} />}><Route path="carte" element={<Suspense fallback={<div className="h-[calc(100dvh-120px)] bg-nuit-50" />}><MapPage /></Suspense>} /></Route>
+        <Route element={<SiteLayout footer={false} />}><Route path="carte" element={<Ex pole="KOINÉO Map"><Suspense fallback={<div className="h-[calc(100dvh-120px)] bg-nuit-50" />}><MapPage /></Suspense></Ex>} /></Route>
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Register />} />
         <Route path="mot-de-passe" element={<ForgotPassword />} />
+        <Route path="nouveau-mot-de-passe" element={<NewPassword />} />
         <Route path="admin" element={<AdminLayout />}>
-          <Route index element={<A.Dashboard />} />
+          <Route index element={examples ? <A.Dashboard /> : <Navigate to="/admin/lancement" replace />} />
+          <Route path="lancement" element={<LaunchAdmin />} />
           <Route path="statistiques" element={<A.Statistics />} />
           <Route path="utilisateurs" element={<A.UsersPage />} />
           <Route path="professionnels" element={<A.ProsPage />} />

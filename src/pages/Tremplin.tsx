@@ -4,8 +4,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Building2, CalendarPlus, Check, Clock, Coffee, FileSignature, Heart, Lightbulb, Lock, MapPin, Mic, Network, Plus, Rocket, Scale, Share2, ShieldCheck, SlidersHorizontal, Sparkles, Users, Video, Wallet } from "lucide-react";
-import { Avatar, Drawer, Verified, rise, stagger } from "../components/ui";
-import { ASSET_SKILLS, COMMITMENTS, EVENINGS, MEETING_PLACES, MENTORS, STAGES, SUPPORTS, compat, supportOf, type Project, type SupportKind } from "../data/tremplin";
+import { Avatar, Drawer, Empty, Verified, rise, stagger } from "../components/ui";
+import { ASSET_SKILLS, COMMITMENTS, EVENINGS, MEETING_PLACES, MENTORS, PROJECTS, STAGES, SUPPORTS, compat, supportOf, type Project, type SupportKind } from "../data/tremplin";
+import { useExamples } from "../lib/site";
 import { FormDrawer, toast, useDrawer, useGate, useSet } from "../lib/demo";
 import { fmtDate, icsHref, loadPrivate, useTremplin, type Offer } from "../lib/tremplin";
 
@@ -232,6 +233,7 @@ const GUIDES = [
 /* ───────────── Page principale ───────────── */
 export default function Tremplin() {
   const t = useTremplin();
+  const examples = useExamples();
   const params = new URLSearchParams(location.search);
   const [tab, setTab] = useState<"projets" | "suivi">(params.get("onglet") === "suivi" ? "suivi" : "projets");
   const [kind, setKind] = useState<SupportKind | "tous">("tous");
@@ -268,7 +270,7 @@ export default function Tremplin() {
               <a href="#projets" onClick={() => setTab("projets")} className="btn border border-white/30 text-white hover:bg-white/10">Accompagner un projet</a>
             </div>
           </div>
-          <div className="hidden grid-cols-3 gap-px bg-white/10 sm:grid">
+          {examples && <div className="hidden grid-cols-3 gap-px bg-white/10 sm:grid">
             {[[t.projects.length, "projets présentés"], [64, "membres qui accompagnent"], [23, "rencontres ce mois-ci"]].map(([n, l]) => (
               <div key={l} className="bg-nuit/80 p-6"><div className="text-[38px] font-semibold">{n}</div><div className="mt-1 text-[13px] leading-snug text-white/60">{l}</div></div>
             ))}
@@ -276,7 +278,7 @@ export default function Tremplin() {
               <div className="flex -space-x-2">{t.projects.slice(0, 5).map((p) => <Avatar key={p.id} src={p.founder.photo} name={p.founder.name} size={34} ring />)}</div>
               <div className="text-[13px] text-white/70">Prisca, Samuel, Priscille et les autres attendent votre regard.</div>
             </div>
-          </div>
+          </div>}
         </div>
       </section>
 
@@ -327,7 +329,7 @@ export default function Tremplin() {
         )}
       </section>
 
-      {/* Soirées Tremplin */}
+      {examples && <>{/* Soirées Tremplin */}
       <section className="bg-nuit text-white">
         <div className="wrap grid gap-8 py-10 sm:py-14 lg:grid-cols-[1fr_1.2fr] lg:items-center">
           <div>
@@ -346,7 +348,7 @@ export default function Tremplin() {
             ))}
           </div>
         </div>
-      </section>
+      </section></>}
 
       {/* Ressources et mentors */}
       <section className="border-b border-ligne bg-nuit-50/60">
@@ -363,7 +365,7 @@ export default function Tremplin() {
               ))}
             </div>
           </div>
-          <div>
+          {examples && <div>
             <div className="flex items-center gap-2 font-semibold"><Users className="h-4 w-4 text-ciel" />Des mentors bénévoles</div>
             <div className="mt-4 space-y-px border border-ligne bg-ligne">
               {MENTORS.map((m) => (
@@ -373,7 +375,7 @@ export default function Tremplin() {
                 </Link>
               ))}
             </div>
-          </div>
+          </div>}
         </div>
       </section>
 
@@ -474,7 +476,9 @@ function Suivi({ t, onMeet, onPublish, upcoming, goProjects }: { t: ReturnType<t
 export function ProjectPage() {
   const { id } = useParams();
   const t = useTremplin();
-  const p = t.projects.find((x) => x.id === id) ?? t.projects.find((x) => x.id === "a1")!;
+  const examples = useExamples();
+  const found = t.projects.find((x) => x.id === id);
+  const p = found ?? t.projects[0] ?? PROJECTS[0];
   const mySkills = useSet("assoc-skills");
   const gate = useGate();
   const help = useDrawer<Project>();
@@ -491,6 +495,8 @@ export function ProjectPage() {
   const steps = ["Proposition envoyée", "Acceptée", "Rencontre planifiée", "Rencontre faite", "On continue ensemble"];
   const reached = !o ? 0 : o.status !== "acceptee" ? 1 : !m ? 2 : m.status !== "faite" ? 3 : m.outcome === "continuer" ? 5 : 4;
 
+  if (!found && !t.ready) return <div className="py-24" />;
+  if (!found && (!examples || t.live)) return <div className="wrap py-16"><Empty title="Projet introuvable"><Link to="/tremplin" className="text-ciel-600">Voir les projets</Link></Empty></div>;
   return (
     <>
       <section className="relative overflow-hidden bg-nuit text-white">

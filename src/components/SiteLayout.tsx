@@ -7,12 +7,17 @@ import Header, { POLES } from "./Header";
 import { LogoMark } from "./Logo";
 import PopupHost from "./Popup";
 import { CATEGORIES } from "../data/mock";
+import { useExamples } from "../lib/site";
+import { cartCount, useCart } from "../lib/shop";
+import { supabase } from "../lib/supabase";
+import { ShoppingBag, Store } from "lucide-react";
 
 export function Footer() {
+  const examples = useExamples();
   const cols: [string, [string, string][]][] = [
     ["Les pôles", POLES.map((p) => [p.label, p.to])],
-    ["Services", CATEGORIES.slice(0, 6).map((c) => [c.short, `/annonces?cat=${c.slug}`])],
-    ["KOINÉO", [["La vision", "/a-propos"], ["Événements", "/evenements"], ["Entreprises", "/entreprises"], ["KOINÉO Tremplin", "/tremplin"], ["Proposer un service", "/proposer"], ["Créer la page de mon église", "/inscription"], ["Nous contacter", "/contact"]]],
+    examples ? ["Services", CATEGORIES.slice(0, 6).map((c) => [c.short, `/annonces?cat=${c.slug}`])] : ["Boutiques", [["Toutes les boutiques", "/boutiques"], ["Ouvrir ma boutique", "/ma-boutique"], ["Mon panier", "/panier"], ["Mes commandes", "/mon-espace?tab=commandes"]]],
+    ["KOINÉO", [["La vision", "/a-propos"], ["Événements", "/evenements"], ["Entreprises", "/entreprises"], ["KOINÉO Tremplin", "/tremplin"], ["Aide et FAQ", "/aide"], ["Nous contacter", "/contact"], ...(examples ? [["Proposer un service", "/proposer"] as [string, string]] : []), ["Créer la page de mon église", "/inscription"], ["Nous contacter", "/contact"]]],
     ["Informations", [["Confidentialité et RGPD", "/legal#confidentialite"], ["Conditions d'utilisation", "/legal#cgu"], ["Mentions légales", "/legal#mentions"], ["Charte de la communauté", "/legal#charte"]]],
   ];
   return (
@@ -21,11 +26,11 @@ export function Footer() {
         <div>
           <div className="flex items-center gap-2.5"><span className="grid h-10 w-10 place-items-center rounded bg-white"><LogoMark size={30} /></span><span className="text-[19px] font-semibold tracking-[.14em]">KOINÉO</span></div>
           <p className="mt-5 max-w-xs text-[14px] leading-relaxed text-white/60">Le nom s'inspire de <em>Koinonia</em>, un terme grec associé à la communion, au partage et à la fraternité.</p>
-          <form onSubmit={(e) => { e.preventDefault(); (e.currentTarget as HTMLFormElement).reset(); toast("Inscription à la newsletter confirmée"); }} className="mt-6 flex max-w-xs border border-white/20">
-            <input type="email" required placeholder="Votre adresse e-mail" className="min-w-0 flex-1 bg-transparent px-3.5 py-3 text-[13px] outline-none placeholder:text-white/40" />
+          <form onSubmit={async (e) => { e.preventDefault(); const f = e.currentTarget as HTMLFormElement; const email = (new FormData(f).get("email") as string || "").trim(); const { error } = supabase ? await supabase.from("contact_messages").insert({ name: "Newsletter", email, subject: "Newsletter", message: "Inscription à la newsletter" }) : { error: null }; if (error) { toast("Inscription impossible pour le moment", "error"); return; } f.reset(); toast("Inscription à la newsletter confirmée"); }} className="mt-6 flex max-w-xs border border-white/20">
+            <input name="email" type="email" required placeholder="Votre adresse e-mail" className="min-w-0 flex-1 bg-transparent px-3.5 py-3 text-[13px] outline-none placeholder:text-white/40" />
             <button className="bg-ciel px-4 text-[13px] font-medium transition hover:bg-ciel-600">S'inscrire</button>
           </form>
-          <div className="mt-6 flex gap-2">{[Instagram, Facebook, Linkedin, Youtube].map((I, i) => <a key={i} href="#" className="grid h-9 w-9 place-items-center border border-white/15 transition hover:border-white/50" aria-label="Réseau social"><I className="h-4 w-4" /></a>)}</div>
+          {examples && <div className="mt-6 flex gap-2">{[Instagram, Facebook, Linkedin, Youtube].map((I, i) => <a key={i} href="#" className="grid h-9 w-9 place-items-center border border-white/15 transition hover:border-white/50" aria-label="Réseau social"><I className="h-4 w-4" /></a>)}</div>}
         </div>
         {/* Sur téléphone : rubriques repliables, pour ne pas faire défiler 30 liens */}
         <div className="divide-y divide-white/10 border-y border-white/10 sm:hidden">
@@ -76,10 +81,18 @@ export default function SiteLayout({ footer = true }: { footer?: boolean }) {
 function TabBar() {
   const s = useSession();
   const { pathname } = useLocation();
+  const examples = useExamples();
+  const cart = useCart();
+  const n = cartCount(cart);
   const tabs = [
     { to: "/", l: "Accueil", I: Home, on: pathname === "/" },
-    { to: "/annonces", l: "Services", I: Compass, on: pathname.startsWith("/annonces") || pathname.startsWith("/professionnels") || pathname.startsWith("/categories") },
-    { to: "/carte", l: "Carte", I: MapPin, on: pathname.startsWith("/carte") },
+    ...(examples ? [
+      { to: "/annonces", l: "Services", I: Compass, on: pathname.startsWith("/annonces") || pathname.startsWith("/professionnels") || pathname.startsWith("/categories") },
+      { to: "/carte", l: "Carte", I: MapPin, on: pathname.startsWith("/carte") },
+    ] : [
+      { to: "/boutiques", l: "Boutiques", I: Store, on: pathname.startsWith("/boutiques") || pathname.startsWith("/produits") },
+      { to: "/panier", l: n ? `Panier (${n})` : "Panier", I: ShoppingBag, on: pathname.startsWith("/panier") },
+    ]),
     { to: "/tremplin", l: "Tremplin", I: Rocket, on: pathname.startsWith("/tremplin") },
     { to: s ? "/mon-espace" : "/connexion", l: s ? "Mon espace" : "Connexion", I: User, on: pathname.startsWith("/mon-espace") || pathname.startsWith("/connexion") },
   ];

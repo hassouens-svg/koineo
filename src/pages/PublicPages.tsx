@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Mail, MapPin, MessageSquare } from "lucide-react";
 import { PageTop, Reveal, SectionTitle, spot } from "../components/ui";
+import { supabase } from "../lib/supabase";
+import { toast } from "../lib/demo";
 import { Plans, POLES_FULL } from "./Landing";
 
 /* ───────────── À PROPOS / VISION ───────────── */
@@ -66,17 +68,28 @@ export function Pricing() {
 /* ───────────── CONTACT ───────────── */
 export function Contact() {
   const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const send = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const d = new FormData(e.currentTarget);
+    const v = (k: string) => String(d.get(k) ?? "").trim();
+    setBusy(true);
+    const { error } = supabase ? await supabase.from("contact_messages").insert({ name: v("name"), email: v("email"), subject: v("subject"), message: v("message") }) : { error: null };
+    setBusy(false);
+    if (error) return toast("Envoi impossible pour le moment, réessayez plus tard", "error");
+    setSent(true);
+  };
   return (
     <>
       <PageTop crumbs={[["Contact"]]} title="Nous contacter" subtitle="Une question, un partenariat, la page de votre église : écrivez-nous." />
       <div className="wrap grid gap-12 py-12 lg:grid-cols-[1fr_1.4fr] grid-cols-1 [&>*]:min-w-0">
-        <div className="space-y-6">{[[Mail, "E-mail", "contact@koineo.app"], [MapPin, "Siège", "Dijon, France"], [MessageSquare, "Délai de réponse", "Sous 48 heures ouvrées"]].map(([I, t, v]) => { const Ic = I as typeof Mail; return <div key={t as string} className="flex gap-4 border-b border-ligne pb-5"><Ic className="h-5 w-5 text-ciel-600" /><div><div className="text-[13px] text-nuit-300">{t as string}</div><div className="font-medium">{v as string}</div></div></div>; })}</div>
-        <form onSubmit={(e) => { e.preventDefault(); setSent(true); }} className="grid gap-4 sm:grid-cols-2">
-          <div><label className="label">Nom</label><input required className="input" /></div>
-          <div><label className="label">E-mail</label><input required type="email" className="input" /></div>
-          <div className="sm:col-span-2"><label className="label">Objet</label><select className="input"><option>Question générale</option><option>Créer la page de mon église</option><option>Partenariat</option><option>Signaler un problème</option></select></div>
-          <div className="sm:col-span-2"><label className="label">Message</label><textarea required rows={6} className="input resize-none" /></div>
-          <div className="sm:col-span-2">{sent ? <div className="flex items-center gap-2 bg-ciel-50 px-4 py-3 text-[14px] text-ciel-700"><Check className="h-4 w-4" />Message envoyé. Merci !</div> : <button className="btn-primary">Envoyer</button>}</div>
+        <div className="space-y-6">{[[Mail, "Par écrit", "Avec le formulaire ci-contre"], [MapPin, "Siège", "Dijon, France"], [MessageSquare, "Délai de réponse", "Sous 48 heures ouvrées"]].map(([I, t, v]) => { const Ic = I as typeof Mail; return <div key={t as string} className="flex gap-4 border-b border-ligne pb-5"><Ic className="h-5 w-5 text-ciel-600" /><div><div className="text-[13px] text-nuit-300">{t as string}</div><div className="font-medium">{v as string}</div></div></div>; })}</div>
+        <form onSubmit={send} className="grid gap-4 sm:grid-cols-2">
+          <div><label className="label">Nom</label><input name="name" required maxLength={120} className="input" /></div>
+          <div><label className="label">E-mail</label><input name="email" required type="email" className="input" /></div>
+          <div className="sm:col-span-2"><label className="label">Objet</label><select name="subject" className="input"><option>Question générale</option><option>Ma boutique ou un paiement</option><option>Une commande</option><option>Créer la page de mon église</option><option>Partenariat</option><option>Signaler un problème</option></select></div>
+          <div className="sm:col-span-2"><label className="label">Message</label><textarea name="message" required rows={6} maxLength={5000} className="input resize-none" /></div>
+          <div className="sm:col-span-2">{sent ? <div className="flex items-center gap-2 bg-ciel-50 px-4 py-3 text-[14px] text-ciel-700"><Check className="h-4 w-4" />Message envoyé. Nous vous répondons par e-mail.</div> : <button disabled={busy} className="btn-primary">{busy ? "Envoi…" : "Envoyer"}</button>}</div>
         </form>
       </div>
     </>

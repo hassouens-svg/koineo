@@ -8,6 +8,7 @@ import { CAT_ICON } from "./catIcons";
 import { CATEGORIES, LISTINGS, LISTING_DETAILS, PROS } from "../data/mock";
 import { signOut, useSession } from "../lib/session";
 import { cartCount, useCart } from "../lib/shop";
+import { useExamples } from "../lib/site";
 
 export const POLES = [
   { to: "/annonces", label: "Marketplace" },
@@ -52,6 +53,7 @@ function Action({ to, icon: I, label, badge, className = "" }: { to: string; ico
 
 function AccountMenu() {
   const s = useSession();
+  const examples = useExamples();
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
   if (!s)
@@ -63,9 +65,11 @@ function AccountMenu() {
     );
   const items = [
     { to: "/mon-espace", icon: User, l: "Mon espace" },
-    { to: "/espace-pro", icon: Briefcase, l: "Espace professionnel" },
+    { to: "/mon-espace?tab=commandes", icon: ShoppingBag, l: "Mes commandes" },
+    ...(examples ? [{ to: "/espace-pro", icon: Briefcase, l: "Espace professionnel" }] : []),
     { to: "/ma-boutique", icon: Store, l: "Ma boutique" },
-    { to: "/notifications", icon: Bell, l: "Notifications" },
+    ...(examples ? [{ to: "/notifications", icon: Bell, l: "Notifications" }] : []),
+    { to: "/aide", icon: Settings, l: "Aide" },
     { to: "/mon-espace?tab=confidentialite", icon: Settings, l: "Confidentialité" },
     ...(s.role === "admin" ? [{ to: "/admin", icon: Shield, l: "Administration" }] : []),
   ];
@@ -137,6 +141,7 @@ function Mega({ slug, onClose }: { slug: string; onClose: () => void }) {
 
 export default function Header() {
   const cart = useCart();
+  const examples = useExamples();
   const s = useSession();
   const loc = useLocation();
   const nav = useNavigate();
@@ -167,15 +172,15 @@ export default function Header() {
             ))}
           </nav>
           <div className="ml-auto hidden items-center md:flex">
-            <Action to="/recherche" icon={Search} label="Rechercher" className="hidden lg:flex" />
-            <Action to={guard("/favoris")} icon={Heart} label="Favoris" />
-            <Action to={guard("/messages")} icon={Mail} label="Messages" badge={s ? 3 : 0} />
+            {examples && <Action to="/recherche" icon={Search} label="Rechercher" className="hidden lg:flex" />}
+            {examples && <Action to={guard("/favoris")} icon={Heart} label="Favoris" />}
+            {examples && <Action to={guard("/messages")} icon={Mail} label="Messages" badge={s ? 3 : 0} />}
             <Action to="/panier" icon={ShoppingBag} label="Panier" badge={cartCount(cart)} />
-            <Action to={guard("/proposer")} icon={CirclePlus} label="Proposer" />
+            {examples ? <Action to={guard("/proposer")} icon={CirclePlus} label="Proposer" /> : <Action to={guard("/ma-boutique")} icon={Store} label="Vendre" />}
             <AccountMenu />
           </div>
           <div className="ml-auto flex items-center gap-1 md:ml-0 xl:hidden">
-            <Link to="/recherche" className="grid h-10 w-10 place-items-center text-white md:hidden" aria-label="Rechercher"><Search className="h-5 w-5" /></Link>
+            {examples && <Link to="/recherche" className="grid h-10 w-10 place-items-center text-white md:hidden" aria-label="Rechercher"><Search className="h-5 w-5" /></Link>}
             <Link to="/panier" className="relative grid h-10 w-10 place-items-center text-white md:hidden" aria-label="Panier"><ShoppingBag className="h-5 w-5" />{!!cartCount(cart) && <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-bordeaux px-1 text-[10px] font-semibold">{cartCount(cart)}</span>}</Link>
             <button onClick={() => setMobile(true)} className="grid h-10 w-10 place-items-center text-white" aria-label="Menu"><Menu className="h-6 w-6" /></button>
           </div>
@@ -183,7 +188,7 @@ export default function Header() {
       </div>
 
       {/* Barre des catégories : les services sont visibles tout de suite */}
-      <div className="relative border-b border-ligne bg-white">
+      {examples && <div className="relative border-b border-ligne bg-white">
         <div className="wrap flex h-12 items-center gap-1 overflow-x-auto scrollbar-none xl:justify-between">
           {CATEGORIES.map((c) => (
             <button
@@ -208,7 +213,7 @@ export default function Header() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </div>}
 
       {/* Menu mobile */}
       <AnimatePresence>
@@ -227,13 +232,14 @@ export default function Header() {
                   <Link to={p.to} className="flex items-center justify-between border-b border-ligne py-3.5 text-[17px] font-medium">{p.label}<ChevronRight className="h-4 w-4 text-nuit-300" /></Link>
                 </motion.div>
               ))}
-              <div className="mb-2 mt-8 text-[12px] font-semibold uppercase tracking-[.14em] text-nuit-300">Catégories de services</div>
+              {examples && <><div className="mb-2 mt-8 text-[12px] font-semibold uppercase tracking-[.14em] text-nuit-300">Catégories de services</div>
               <div className="grid grid-cols-2 gap-2">
                 {CATEGORIES.map((c) => { const I = CAT_ICON[c.slug]; return <Link key={c.slug} to={`/annonces?cat=${c.slug}`} className="flex items-center gap-2 rounded border border-ligne px-3 py-2.5 text-[14px]"><I className="h-4 w-4 text-ciel-600" strokeWidth={1.6} />{c.short}</Link>; })}
-              </div>
+              </div></>}
               <div className="mt-8 grid gap-2">
-                <Link to={guard("/proposer")} className="btn-primary"><CirclePlus className="h-4 w-4" /> Proposer un service</Link>
+                {examples && <Link to={guard("/proposer")} className="btn-primary"><CirclePlus className="h-4 w-4" /> Proposer un service</Link>}
                 <Link to={guard("/ma-boutique")} className="btn-ghost"><Store className="h-4 w-4" /> Ma boutique</Link>
+                <Link to="/aide" className="btn-ghost">Aide et questions fréquentes</Link>
                 {s?.role === "admin" && <Link to="/admin" className="btn-ghost"><LayoutDashboard className="h-4 w-4" /> Administration</Link>}
               </div>
             </div>

@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Ban, Check, ChevronLeft, ChevronRight, Download, Ey
 import { Avatar, Drawer, Toggle, ease } from "../../components/ui";
 import { CATEGORIES } from "../../data/mock";
 import { PROJECTS } from "../../data/tremplin";
+import { useExamples } from "../../lib/site";
 import { fromRow } from "../../lib/tremplin";
 import { toast } from "../../lib/demo";
 import { supabase } from "../../lib/supabase";
@@ -519,7 +520,8 @@ export function TremplinAdmin() {
   };
   const base = ["Publié", "Publié", "À modérer", "Publié", "Publié", "Publié", "À modérer", "Publié"];
   const examples: TRow[] = PROJECTS.map((p, i) => ({ id: p.id, name: p.name, founder: p.founder.name, photo: p.founder.photo, city: p.city, stage: p.stage, seeking: p.seeking, interested: p.interested, matches: [3, 5, 1, 0, 4, 2, 6, 2][i], reports: i === 6 ? 1 : 0, status: st[p.id] ?? base[i] }));
-  const rows = [...db, ...examples];
+  const showEx = useExamples();
+  const rows = showEx ? [...db, ...examples] : db;
   const waiting = rows.filter((r) => r.status === "À modérer").length;
   return (
     <>

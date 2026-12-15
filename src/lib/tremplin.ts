@@ -3,6 +3,7 @@
    - Supabase (membre connecté pour de vrai) : tables projects, project_offers, project_meetings, project_cheers ;
    - démonstration (localStorage) : les réponses des autres membres sont simulées. */
 import { useEffect, useSyncExternalStore } from "react";
+import { useExamples } from "./site";
 import { MENTORS, PROJECTS, TALENTS, type Project, type SupportKind } from "../data/tremplin";
 import { toast } from "./demo";
 import { useSession } from "./session";
@@ -120,7 +121,7 @@ function ensure(key: string, me?: string) {
   if (mode === key) return;
   mode = key;
   if (key === "demo") demoLoad();
-  else { set({ offers: [], cheers: [], mine: [], ready: false }); void liveLoadPublic(); if (me) void liveLoad(me); else set({ ready: true }); }
+  else { set({ offers: [], cheers: [], mine: [], ready: false }); if (me) { void liveLoadPublic(); void liveLoad(me); } else void liveLoadPublic().then(() => set({ ready: true })); }
 }
 
 /* ───────────── Hook ───────────── */
@@ -136,7 +137,8 @@ export function useTremplin() {
   const fail = (e: { message: string } | null) => { if (e) { toast(e.message.includes("propre projet") ? "On ne propose pas son aide à son propre projet." : "Action impossible pour le moment. Réessayez.", "info"); return true; } return false; };
 
   /** Projets visibles : ceux de la base, puis les exemples. */
-  const projects: Project[] = [...st.live, ...PROJECTS];
+  const examples = useExamples();
+  const projects: Project[] = examples ? [...st.live, ...PROJECTS] : st.live;
   const offerFor = (projectId: string) => st.offers.find((o) => o.mine && o.projectId === projectId && o.status !== "retiree");
 
   return {

@@ -5,6 +5,8 @@ import { ArrowRight, ArrowUpRight, Briefcase, Heart, Building2, Check, Church, E
 import { Avatar, Magnetic, MoreLink, Reveal, SectionTitle, Stars, Verified, ease, spot } from "../components/ui";
 import { CAT_ICON } from "../components/catIcons";
 import { PROJECTS } from "../data/tremplin";
+import { useExamples } from "../lib/site";
+import { LatestProducts, LiveProjects } from "./Launch";
 import { CATEGORIES, CHURCHES, JOBS, LISTINGS, MAP_ITEMS, PROS, TENDERS, img } from "../data/mock";
 import { toast, useGate, useSet } from "../lib/demo";
 
@@ -12,7 +14,7 @@ import { toast, useGate, useSet } from "../lib/demo";
 const TABS = ["Services", "Professionnels", "Emplois", "Églises", "Événements"] as const;
 const TAB_TO: Record<(typeof TABS)[number], string> = { Services: "/annonces", Professionnels: "/recherche?type=Professionnels", Emplois: "/recherche?type=Emplois", Églises: "/recherche?type=Églises", Événements: "/recherche?type=Événements" };
 
-function Hero() {
+function Hero({ launch = false }: { launch?: boolean }) {
   const nav = useNavigate();
   const [tab, setTab] = useState<(typeof TABS)[number]>("Services");
   const [q, setQ] = useState("");
@@ -46,7 +48,16 @@ function Hero() {
         </div>
       </div>
 
+      {launch && (
+        <div className="wrap relative z-10 -mt-[60px]">
+          <div className="mx-auto flex max-w-3xl flex-col gap-3 bg-white p-5 shadow-bar sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div><div className="text-[17px] font-semibold">Rejoignez la communauté</div><div className="text-[14px] text-nuit-400">Gratuit, avec Google en un clic.</div></div>
+            <div className="flex flex-wrap gap-2"><Link to="/inscription" className="btn-accent">Créer mon compte</Link><Link to="/boutiques" className="btn-ghost">Voir les boutiques</Link></div>
+          </div>
+        </div>
+      )}
       {/* Recherche globale, à cheval sur la photo */}
+      {!launch && (
       <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.8, ease }} className="wrap relative z-10 -mt-[92px]">
         <div className="mx-auto max-w-5xl">
           <div className="flex gap-1 overflow-x-auto scrollbar-none">
@@ -77,6 +88,7 @@ function Hero() {
           </div>
         </div>
       </motion.div>
+      )}
     </section>
   );
 }
@@ -446,7 +458,7 @@ export function Plans() {
 }
 
 /* ───────────── CTA ───────────── */
-function Final() {
+function Final({ launch = false }: { launch?: boolean }) {
   return (
     <section className="wrap py-12 sm:py-20">
       <div className="relative overflow-hidden rounded bg-bordeaux px-6 py-10 sm:py-14 text-center text-white sm:px-12">
@@ -456,7 +468,7 @@ function Final() {
         <h2 className="relative mx-auto mt-4 max-w-3xl text-[28px] font-semibold leading-tight tracking-[-.02em] sm:text-[40px]">« Les talents se rencontrent. Les opportunités circulent. La communauté grandit. »</h2>
         <div className="relative mt-8 flex flex-wrap justify-center gap-3">
           <Magnetic><Link to="/inscription" className="btn bg-white text-bordeaux hover:bg-ivoire">Créer mon compte</Link></Magnetic>
-          <Magnetic><Link to="/proposer" className="btn border border-white/40 text-white hover:border-white">Proposer un service</Link></Magnetic>
+          <Magnetic><Link to={launch ? "/ma-boutique" : "/proposer"} className="btn border border-white/40 text-white hover:border-white">{launch ? "Ouvrir ma boutique" : "Proposer un service"}</Link></Magnetic>
         </div>
       </div>
     </section>
@@ -464,6 +476,19 @@ function Final() {
 }
 
 export default function Landing() {
+  const examples = useExamples();
+  if (!examples)
+    return (
+      <>
+        <Hero launch />
+        <LatestProducts title="Achetez chez les membres" />
+        <LiveProjects />
+        <Koinonia />
+        <Poles />
+        <Vision />
+        <Final launch />
+      </>
+    );
   return (
     <>
       <Hero />

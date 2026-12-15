@@ -7,9 +7,12 @@ import { Avatar } from "../components/ui";
 import { supabase } from "../lib/supabase";
 import { MEMBERS } from "../data/mock";
 import { signIn } from "../lib/session";
+import { useExamples } from "../lib/site";
+import { toast } from "../lib/demo";
 
 /** Gabarit écran d'authentification : panneau de marque + formulaire */
 function AuthFrame({ children, back = "/" }: { children: ReactNode; photo?: string; quote?: string; who?: string; back?: string }) {
+  const examples = useExamples();
   return (
     <div className="grid min-h-[100svh] bg-white lg:grid-cols-[1fr_1.1fr] grid-cols-1 [&>*]:min-w-0">
       <div className="relative hidden overflow-hidden bg-nuit text-white lg:flex lg:flex-col">
@@ -20,7 +23,7 @@ function AuthFrame({ children, back = "/" }: { children: ReactNode; photo?: stri
           <div className="text-[56px] font-light italic leading-none text-or/60">κοινωνία</div>
           <p className="mt-5 text-[17px] leading-relaxed text-white/80">Le nom s'inspire de <em>Koinonia</em>, un terme grec associé à la communion, au partage et à la fraternité.</p>
           <div className="mt-8 border-t border-white/15 pt-6 text-[15px] font-medium leading-relaxed">Les talents se rencontrent.<br />Les opportunités circulent.<br /><span className="text-ciel-300">La communauté grandit.</span></div>
-          <div className="mt-8 flex items-center gap-3 text-[13px] text-white/60"><div className="flex -space-x-2">{MEMBERS.slice(0, 5).map((m) => <Avatar key={m.name} src={m.photo} name={m.name} size={30} ring className="!ring-nuit" />)}</div>Une communauté qui grandit chaque jour</div>
+          {examples && <div className="mt-8 flex items-center gap-3 text-[13px] text-white/60"><div className="flex -space-x-2">{MEMBERS.slice(0, 5).map((m) => <Avatar key={m.name} src={m.photo} name={m.name} size={30} ring className="!ring-nuit" />)}</div>Une communauté qui grandit chaque jour</div>}
         </motion.div>
       </div>
       <div className="flex flex-col px-6 py-6 sm:px-12">
@@ -110,7 +113,7 @@ export function ForgotPassword() {
   const [email, setEmail] = useState("");
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (supabase) await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/connexion" });
+    if (supabase) await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/nouveau-mot-de-passe" });
     setSent(true);
   }
   return (
@@ -133,6 +136,43 @@ export function ForgotPassword() {
           </motion.form>
         )}
       </AnimatePresence>
+    </AuthFrame>
+  );
+}
+
+/* ───────── NOUVEAU MOT DE PASSE (après le lien reçu par e-mail) ───────── */
+export function NewPassword() {
+  const nav = useNavigate();
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setErr("");
+    if (pw.length < 8) return setErr("8 caractères minimum.");
+    if (pw !== pw2) return setErr("Les deux mots de passe ne sont pas identiques.");
+    if (!supabase) return;
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: pw });
+    setBusy(false);
+    if (error) return setErr(/session/i.test(error.message) ? "Le lien a expiré. Redemandez un lien depuis « Mot de passe oublié »." : "Impossible de changer le mot de passe : " + error.message);
+    toast("Mot de passe modifié");
+    nav("/mon-espace");
+  }
+  return (
+    <AuthFrame back="/connexion">
+      <form onSubmit={submit}>
+        <h1 className="title text-[30px]">Nouveau mot de passe.</h1>
+        <p className="mt-2 text-nuit-300">Choisissez un mot de passe d'au moins 8 caractères.</p>
+        <label className="label mt-8">Nouveau mot de passe</label>
+        <input type="password" required autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} className="input" />
+        <label className="label mt-4">Confirmer</label>
+        <input type="password" required autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} className="input" />
+        {err && <p className="mt-3 text-[13px] text-bordeaux">{err}</p>}
+        <button disabled={busy} className="btn-primary mt-5 w-full !py-3.5 disabled:opacity-60">Enregistrer</button>
+        <Link to="/mot-de-passe" className="mt-4 block text-center text-[13px] text-nuit-400">Redemander un lien</Link>
+      </form>
     </AuthFrame>
   );
 }
