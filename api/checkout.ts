@@ -2,8 +2,8 @@ import type Stripe from "stripe";
 import { SITE, HttpError, admin, body, handler, stripe, user } from "./_lib.js";
 
 type Line = { id: string; qty: number };
-type Product = { id: string; shop_id: string; title: string; price_cents: number; stock: number | null; photos: string[]; active: boolean };
-type Shop = { id: string; name: string; status: string; stripe_account_id: string | null; charges_enabled: boolean; pickup: boolean; delivery: boolean; delivery_cents: number; free_from_cents: number | null; owner_id: string };
+type Product = { id: string; shop_id: string; title: string; price_cents: number; stock: number | null; photos: string[]; active: boolean; kind: string };
+type Shop = { id: string; name: string; status: string; published: boolean; pickup: boolean; delivery: boolean; delivery_cents: number; free_from_cents: number | null; owner_id: string };
 
 /**
  * Crée la commande à partir du panier, en recalculant tous les prix côté serveur,
@@ -22,7 +22,7 @@ export default handler(async (req) => {
   if (settings && !settings.enabled) throw new HttpError(503, "Les achats sont momentanément fermés.");
   const feePct = Number(settings?.fee_percent ?? 0);
 
-  const { data: products } = await db.from("products").select("id,shop_id,title,price_cents,stock,photos,active").in("id", lines.map((l) => l.id));
+  const { data: products } = await db.from("products").select("id,shop_id,title,price_cents,stock,photos,active,kind").in("id", lines.map((l) => l.id));
   const byId = new Map((products as Product[] | null ?? []).map((p) => [p.id, p]));
   const shopIds = [...new Set((products as Product[] | null ?? []).map((p) => p.shop_id))];
   const { data: shops } = await db.from("shops").select("*").in("id", shopIds);
@@ -34,7 +34,7 @@ export default handler(async (req) => {
     const p = byId.get(l.id);
     if (!p || !p.active) throw new HttpError(409, "Un article de votre panier n'est plus disponible. Retirez-le puis réessayez.");
     const s = shopById.get(p.shop_id);
-    if (!s || s.status !== "active" || !s.stripe_account_id || !s.charges_enabled) throw new HttpError(409, `La boutique de « ${p.title} » ne peut pas encore recevoir de paiements.`);
+    if (!s || s.status !== "active" || !s.published) throw new HttpError(409, `La boutique de « ${p.title} » n'est pas ouverte en ce moment.`);
     if (s.owner_id === u.id) throw new HttpError(409, "Vous ne pouvez pas acheter dans votre propre boutique.");
     if (p.stock !== null && p.stock < l.qty) throw new HttpError(409, p.stock === 0 ? `« ${p.title} » est épuisé.` : `Il ne reste que ${p.stock} « ${p.title} ».`);
     const g = groups.get(s.id) ?? { shop: s, lines: [] };
@@ -43,12 +43,13 @@ export default handler(async (req) => {
   }
 
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
-  const parts: { shop: Shop; mode: "retrait" | "livraison"; subtotal: number; shipping: number; fee: number; payout: number; lines: { p: Product; qty: number }[] }[] = [];
+  const parts: { shop: Shop; mode: "retrait" | "livraison" | "prestation"; subtotal: number; shipping: number; fee: number; payout: number; lines: { p: Product; qty: number }[] }[] = [];
   let needsAddress = false;
   for (const { shop, lines: gl } of groups.values()) {
-    let mode = delivery[shop.id] ?? (shop.pickup ? "retrait" : "livraison");
+    let mode: "retrait" | "livraison" | "prestation" = delivery[shop.id] ?? (shop.pickup ? "retrait" : "livraison");
     if (mode === "retrait" && !shop.pickup) mode = "livraison";
     if (mode === "livraison" && !shop.delivery) mode = "retrait";
+    if (gl.every((l) => l.p.kind === "prestation")) mode = "prestation";
     const subtotal = gl.reduce((n, l) => n + l.p.price_cents * l.qty, 0);
     const shipping = mode === "livraison" && !(shop.free_from_cents && subtotal >= shop.free_from_cents) ? shop.delivery_cents : 0;
     const fee = Math.round(((subtotal + shipping) * feePct) / 100);
@@ -83,7 +84,7 @@ export default handler(async (req) => {
     client_reference_id: order.id,
     metadata: { order_id: order.id },
     payment_intent_data: { transfer_group: order.id, metadata: { order_id: order.id } },
-    ...(needsAddress ? { shipping_address_collection: { allowed_countries: ["FR", "BE", "CH", "LU", "MC", "DE", "ES", "IT", "NL", "PT", "GB"] }, phone_number_collection: { enabled: true } } : {}),
+    ...(needsAddress ? { shipping_address_collection: { allowed_countries: ["FR", "BE", "CH", "LU", "MC", "DE", "ES", "IT", "NL", "PT", "GB"] } } : {}),
     expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
     success_url: `${SITE}/commande/${order.id}?paiement=ok`,
     cancel_url: `${SITE}/panier?paiement=annule`,

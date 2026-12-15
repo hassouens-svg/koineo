@@ -8,15 +8,42 @@ export type Shop = {
   pickup: boolean; pickup_info: string | null; delivery: boolean; delivery_cents: number; free_from_cents: number | null;
   stripe_account_id: string | null; charges_enabled: boolean; payouts_enabled: boolean; details_submitted: boolean;
   status: "active" | "suspendue"; created_at: string;
+  theme: Theme; highlights: string[]; published: boolean;
+  legal_status: LegalStatus; siret: string | null; verification: "aucune" | "en_attente" | "validee" | "refusee"; verification_note: string | null;
+  documents: { path: string; name: string; at: string }[];
 };
+export type Theme = "nuit" | "bordeaux" | "or" | "ciel";
+export type LegalStatus = "particulier" | "micro" | "societe" | "association";
+export const LEGAL: Record<LegalStatus, string> = { particulier: "Particulier", micro: "Micro-entrepreneur", societe: "Société (SAS, SARL…)", association: "Association ou église" };
+export const THEMES: Record<Theme, { label: string; bg: string; text: string; btn: string; ring: string }> = {
+  nuit: { label: "Nuit", bg: "bg-nuit", text: "text-nuit", btn: "bg-nuit text-white hover:bg-nuit-600", ring: "border-nuit" },
+  bordeaux: { label: "Bordeaux", bg: "bg-bordeaux", text: "text-bordeaux", btn: "bg-bordeaux text-white hover:opacity-90", ring: "border-bordeaux" },
+  or: { label: "Or", bg: "bg-or", text: "text-or-700", btn: "bg-or text-nuit hover:bg-or-400", ring: "border-or" },
+  ciel: { label: "Ciel", bg: "bg-ciel", text: "text-ciel-700", btn: "bg-ciel text-white hover:bg-ciel-600", ring: "border-ciel" },
+};
+export const PLACE: Record<string, string> = { distance: "À distance", sur_place: "Sur place", les_deux: "À distance ou sur place" };
+
+/** Règle de confiance : pas de téléphone, d'e-mail ni de lien de messagerie (même règle que la base). */
+export const CONTACT_RULE = "Pour la sécurité de tous, les numéros de téléphone, e-mails et liens de messagerie ne sont pas autorisés. Tout se passe sur KOINÉO.";
+export function hasContact(...texts: (string | null | undefined)[]) {
+  return texts.some((t) => !!t && (
+    /(^|[^0-9])0[1-9]([\s.-]?[0-9]{2}){4}($|[^0-9])/.test(t) ||
+    /(^|[^0-9])(\+|00)[0-9]{2,3}[\s.-]?[0-9]([\s.-]?[0-9]){7,}/.test(t) ||
+    /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i.test(t) ||
+    /(wa\.me|whatsapp|t\.me\/|telegram|snapchat|signal\.me)/i.test(t)
+  ));
+}
+/** Message lisible pour une erreur de la base. */
+export const dbError = (m: string) => (/téléphone|messagerie/.test(m) ? CONTACT_RULE : m);
 export type Product = {
   id: string; shop_id: string; title: string; description: string | null; price_cents: number; stock: number | null;
-  photos: string[]; category: string | null; active: boolean; created_at: string; shops?: Pick<Shop, "name" | "slug" | "city" | "charges_enabled" | "logo_url">;
+  photos: string[]; category: string | null; active: boolean; created_at: string; kind: "produit" | "prestation"; duration: string | null; place: string | null;
+  shops?: Pick<Shop, "name" | "slug" | "city" | "charges_enabled" | "logo_url">;
 };
 export type OrderItem = { id: string; product_id: string | null; title: string; photo: string | null; unit_cents: number; qty: number; order_shop_id: string };
 export type OrderShop = {
   id: string; order_id: string; shop_id: string; subtotal_cents: number; shipping_cents: number; fee_cents: number; payout_cents: number;
-  delivery: "retrait" | "livraison"; status: string; tracking: string | null; transfer_id: string | null; transfer_error: string | null; created_at: string;
+  delivery: "retrait" | "livraison" | "prestation"; status: string; tracking: string | null; transfer_id: string | null; transfer_error: string | null; created_at: string;
   shops?: Pick<Shop, "name" | "slug" | "pickup_info" | "city">; order_items?: OrderItem[];
   orders?: Pick<Order, "number" | "buyer_email" | "status" | "shipping_address" | "paid_at" | "created_at">;
 };
@@ -32,9 +59,11 @@ export const slugify = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "")
 
 export const ORDER_STATUS: Record<string, string> = { en_attente: "En attente de paiement", payee: "Payée", annulee: "Annulée", remboursee: "Remboursée" };
 export const PART_STATUS: Record<string, string> = { en_attente: "En attente de paiement", a_preparer: "À préparer", prete: "Prête à retirer", expediee: "Expédiée", livree: "Livrée / remise", annulee: "Annulée" };
+export const partStatus = (s: string, delivery?: string) => (delivery === "prestation" ? ({ a_preparer: "À planifier", prete: "Planifiée", livree: "Réalisée" } as Record<string, string>)[s] : undefined) ?? PART_STATUS[s] ?? s;
+export const PAYOUT_STATUS: Record<string, string> = { demandee: "En attente de validation", payee: "Virement envoyé", refusee: "Refusée", erreur: "À reprendre par l'équipe" };
 
 /* ─── Panier (dans le navigateur) ─── */
-export type CartLine = { id: string; qty: number; title: string; price_cents: number; photo?: string; shop_id: string; shop_name: string; stock: number | null };
+export type CartLine = { id: string; qty: number; title: string; price_cents: number; photo?: string; shop_id: string; shop_name: string; stock: number | null; kind?: "produit" | "prestation" };
 const CKEY = "koineo-cart";
 const subs = new Set<() => void>();
 let cart: CartLine[] = load();
@@ -51,7 +80,7 @@ export function addToCart(p: Product, qty = 1) {
   const cur = cart.find((l) => l.id === p.id);
   const next = cur
     ? cart.map((l) => (l.id === p.id ? { ...l, qty: Math.min(l.qty + qty, max) } : l))
-    : [...cart, { id: p.id, qty: Math.min(qty, max), title: p.title, price_cents: p.price_cents, photo: p.photos[0], shop_id: p.shop_id, shop_name: p.shops?.name ?? "Boutique", stock: p.stock }];
+    : [...cart, { id: p.id, qty: Math.min(qty, max), title: p.title, price_cents: p.price_cents, photo: p.photos[0], shop_id: p.shop_id, shop_name: p.shops?.name ?? "Boutique", stock: p.stock, kind: p.kind }];
   save(next);
 }
 export const setQty = (id: string, qty: number) => save(qty <= 0 ? cart.filter((l) => l.id !== id) : cart.map((l) => (l.id === id ? { ...l, qty: Math.min(qty, l.stock ?? 99) } : l)));
@@ -89,10 +118,10 @@ export function useQuery<T>(fn: () => Promise<T>, deps: unknown[] = []): [T | un
   return [data, () => setN((x) => x + 1), loading];
 }
 
-const PRODUCT_COLS = "*, shops!inner(name,slug,city,charges_enabled,logo_url,status,owner_id)";
+const PRODUCT_COLS = "*, shops!inner(name,slug,city,charges_enabled,logo_url,status,owner_id,published)";
 export async function listProducts(opts: { shop?: string; q?: string; limit?: number } = {}): Promise<Product[]> {
   if (!supabase) return [];
-  let q = supabase.from("products").select(PRODUCT_COLS).eq("active", true).eq("shops.status", "active").order("created_at", { ascending: false }).limit(opts.limit ?? 60);
+  let q = supabase.from("products").select(PRODUCT_COLS).eq("active", true).eq("shops.status", "active").eq("shops.published", true).order("created_at", { ascending: false }).limit(opts.limit ?? 60);
   if (opts.shop) q = q.eq("shop_id", opts.shop);
   if (opts.q) q = q.ilike("title", `%${opts.q}%`);
   const { data } = await q;
@@ -105,7 +134,7 @@ export async function getProduct(id: string): Promise<Product | null> {
 }
 export async function listShops(): Promise<(Shop & { products: { count: number }[] })[]> {
   if (!supabase) return [];
-  const { data } = await supabase.from("shops").select("*, products(count)").eq("status", "active").order("created_at", { ascending: false });
+  const { data } = await supabase.from("shops").select("*, products(count)").eq("status", "active").eq("published", true).order("created_at", { ascending: false });
   return (data ?? []) as (Shop & { products: { count: number }[] })[];
 }
 export async function getShop(slug: string): Promise<Shop | null> {
@@ -135,4 +164,29 @@ export async function getOrder(id: string): Promise<Order | null> {
   if (!supabase) return null;
   const { data } = await supabase.from("orders").select("*, order_shops(*, shops(name,slug,pickup_info,city), order_items(*))").eq("id", id).maybeSingle();
   return data as Order | null;
+}
+
+/* ─── Virements vendeur ─── */
+export type PayoutRequest = { id: string; shop_id: string; amount_cents: number; parts: string[]; status: "demandee" | "payee" | "refusee" | "erreur"; note: string | null; created_at: string; decided_at: string | null; shops?: Pick<Shop, "name" | "slug" | "verification" | "legal_status" | "charges_enabled"> };
+export type PayoutSummary = {
+  available_cents: number; pending_cents: number; requested_cents: number; paid_cents: number;
+  limit_cents: number | null; used_cents: number; verified: boolean; rib: boolean; bank?: string | null;
+  requests: PayoutRequest[];
+};
+
+/* ─── Messages d'une commande ─── */
+export type OrderMessage = { id: string; order_shop_id: string; sender_id: string; body: string; created_at: string };
+export async function orderMessages(partId: string): Promise<OrderMessage[]> {
+  if (!supabase) return [];
+  const { data } = await supabase.from("order_messages").select("*").eq("order_shop_id", partId).order("created_at");
+  return (data ?? []) as OrderMessage[];
+}
+
+/** Lien à partager vers la page publique d'une boutique. */
+export const shopLink = (slug: string) => `${location.origin}/s/${slug}`;
+export async function share(title: string, url: string) {
+  try {
+    if (navigator.share) { await navigator.share({ title, url }); return "partage"; }
+  } catch { return "annule"; }
+  try { await navigator.clipboard.writeText(url); return "copie"; } catch { return "echec"; }
 }

@@ -19,7 +19,8 @@ export default handler(async (req) => {
     const acc = await st.accounts.retrieve(shop.stripe_account_id);
     const flags = { charges_enabled: acc.capabilities?.transfers === "active", payouts_enabled: !!acc.payouts_enabled, details_submitted: !!acc.details_submitted };
     await db.from("shops").update(flags).eq("id", shop.id);
-    return { ...flags, requirements: acc.requirements?.currently_due ?? [] };
+    const bank = acc.external_accounts?.data?.find((x) => x.object === "bank_account") as { last4?: string; bank_name?: string | null } | undefined;
+    return { ...flags, requirements: acc.requirements?.currently_due ?? [], bank: bank?.last4 ? `${bank.bank_name ? bank.bank_name + " · " : ""}IBAN se terminant par ${bank.last4}` : null };
   }
 
   if (action === "dashboard") {

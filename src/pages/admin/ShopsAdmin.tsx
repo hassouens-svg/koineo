@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, Download, ExternalLink, Loader2, RefreshCw, Save, ShieldCheck, Store, X } from "lucide-react";
+import { BadgeCheck, Banknote, Check, Download, ExternalLink, FileText, Loader2, RefreshCw, Save, ShieldCheck, Store, X } from "lucide-react";
 import { toast } from "../../lib/demo";
 import { supabase } from "../../lib/supabase";
-import { ORDER_STATUS, PART_STATUS, api, eur, useQuery, type Order, type Shop } from "../../lib/shop";
+import { LEGAL, ORDER_STATUS, PAYOUT_STATUS, PART_STATUS, api, eur, toCents, useQuery, type Order, type PayoutRequest, type Shop } from "../../lib/shop";
 
 type StripeState = { supabase: boolean; supabase_error?: string | null; stripe: boolean; mode: string | null; connect: boolean; webhooks: number };
 type AdminOrder = Order & { order_shops: (Order["order_shops"] extends (infer U)[] | undefined ? U : never)[] };
@@ -14,12 +14,12 @@ const Box = ({ title, action, children }: { title: string; action?: React.ReactN
 const Dot = ({ ok }: { ok: boolean }) => <span className={`grid h-5 w-5 place-items-center rounded-full ${ok ? "bg-ciel-50 text-ciel-700" : "bg-bordeaux-50 text-bordeaux"}`}>{ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}</span>;
 
 export default function ShopsAdmin() {
-  const [tab, setTab] = useState<"config" | "boutiques" | "commandes">("config");
+  const [tab, setTab] = useState<"virements" | "verifs" | "config" | "boutiques" | "commandes">("virements");
   return (
     <>
-      <div className="mb-6"><h1 className="title text-[24px]">Boutiques et paiements</h1><p className="mt-0.5 text-[13px] text-nuit-400">Stripe Connect : les acheteurs paient KOINÉO, chaque vendeur reçoit sa part automatiquement.</p></div>
-      <div className="mb-5 flex gap-2">{([["config", "Configuration"], ["boutiques", "Boutiques"], ["commandes", "Commandes"]] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`chip ${tab === k ? "chip-on" : "chip-off"}`}>{l}</button>)}</div>
-      {!supabase ? <p className="text-[14px] text-nuit-400">Disponible avec la base de données en ligne.</p> : tab === "config" ? <Config /> : tab === "boutiques" ? <ShopList /> : <Orders />}
+      <div className="mb-6"><h1 className="title text-[24px]">Boutiques et paiements</h1><p className="mt-0.5 text-[13px] text-nuit-400">Les acheteurs paient KOINÉO. Chaque vendeur demande son virement, vous le validez ici.</p></div>
+      <div className="mb-5 flex flex-wrap gap-2">{([["virements", "Demandes de virement"], ["verifs", "Justificatifs"], ["config", "Configuration"], ["boutiques", "Boutiques"], ["commandes", "Commandes"]] as const).map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`chip ${tab === k ? "chip-on" : "chip-off"}`}>{l}</button>)}</div>
+      {!supabase ? <p className="text-[14px] text-nuit-400">Disponible avec la base de données en ligne.</p> : tab === "virements" ? <Payouts /> : tab === "verifs" ? <Verifications /> : tab === "config" ? <Config /> : tab === "boutiques" ? <ShopList /> : <Orders />}
     </>
   );
 }
@@ -30,6 +30,7 @@ function Config() {
   const [busy, setBusy] = useState("");
   const [fee, setFee] = useState("0");
   const [enabled, setEnabled] = useState(true);
+  const [limit, setLimit] = useState("2000");
   const load = async (action = "status") => {
     setBusy(action); setErr("");
     try { setSt(await api<StripeState>("stripe-admin", { action })); if (action === "setup") toast("Réception des paiements configurée"); }
@@ -38,12 +39,12 @@ function Config() {
   };
   useEffect(() => {
     void load();
-    supabase!.from("marketplace_settings").select("*").eq("id", 1).single().then(({ data }) => { if (data) { setFee(String(data.fee_percent).replace(".", ",")); setEnabled(data.enabled); } });
+    supabase!.from("marketplace_settings").select("*").eq("id", 1).single().then(({ data }) => { if (data) { setFee(String(data.fee_percent).replace(".", ",")); setEnabled(data.enabled); if (data.payout_limit_cents != null) setLimit(String(data.payout_limit_cents / 100)); } });
   }, []);
   const saveSettings = async () => {
     const v = parseFloat(fee.replace(",", "."));
     if (!(v >= 0 && v <= 50)) { toast("Commission entre 0 et 50 %", "error"); return; }
-    const { error } = await supabase!.from("marketplace_settings").update({ fee_percent: v, enabled, updated_at: new Date().toISOString() }).eq("id", 1);
+    const { error } = await supabase!.from("marketplace_settings").update({ fee_percent: v, enabled, payout_limit_cents: toCents(limit), updated_at: new Date().toISOString() }).eq("id", 1);
     toast(error ? "Enregistrement impossible" : "Réglages enregistrés", error ? "error" : "ok");
   };
   const rows: [string, boolean, string][] = st ? [
@@ -67,6 +68,7 @@ function Config() {
         <div className="grid gap-4 p-5">
           <label className="flex items-center justify-between text-[13px] font-medium">Achats ouverts<input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} className="h-4 w-4" /></label>
           <div><label className="label">Commission KOINÉO sur chaque vente (%)</label><input value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" className="input" /><p className="mt-1.5 text-[12px] text-nuit-400">Retenue sur la part du vendeur. Les frais Stripe (environ 1,5 % + 0,25 € par carte européenne) sont prélevés sur le compte KOINÉO : une commission d'au moins 3 % les couvre.</p></div>
+          <div><label className="label">Plafond de virements sans justificatif (€, par vendeur)</label><input value={limit} onChange={(e) => setLimit(e.target.value)} inputMode="decimal" className="input" /><p className="mt-1.5 text-[12px] text-nuit-400">Au-delà, le vendeur doit déposer un justificatif (SIRENE, Kbis, statuts) que vous validez dans « Justificatifs ». 2 000 € correspond au seuil de déclaration DAC7.</p></div>
         </div>
       </Box>
     </div>
@@ -104,16 +106,10 @@ function ShopList() {
 }
 
 function Orders() {
-  const [list, reload, loading] = useQuery(async () => {
+  const [list, , loading] = useQuery(async () => {
     const { data } = await supabase!.from("orders").select("*, order_shops(*, shops(name,slug))").order("created_at", { ascending: false }).limit(300);
     return (data ?? []) as AdminOrder[];
   }, []);
-  const [busy, setBusy] = useState("");
-  const retry = async (id: string) => {
-    setBusy(id);
-    try { await api("stripe-admin", { action: "retry", order_shop_id: id }); toast("Virement envoyé"); reload(); } catch (e) { toast((e as Error).message, "error"); }
-    setBusy("");
-  };
   const csv = () => {
     const rows = [["N°", "Date", "Acheteur", "Statut", "Total", "Commission", "Boutique", "Part vendeur", "Virement"]];
     for (const o of list ?? []) for (const p of o.order_shops) rows.push([String(o.number), o.created_at.slice(0, 10), o.buyer_email ?? "", ORDER_STATUS[o.status], (o.total_cents / 100).toFixed(2), (p.fee_cents / 100).toFixed(2), p.shops?.name ?? "", (p.payout_cents / 100).toFixed(2), p.transfer_id ?? p.transfer_error ?? ""]);
@@ -137,7 +133,7 @@ function Orders() {
                 <td className="py-3">{new Date(o.created_at).toLocaleDateString("fr-FR")}</td>
                 <td className="py-3">{o.buyer_email}</td>
                 <td className="py-3">{eur(o.total_cents)}</td>
-                <td className="py-3">{o.order_shops.map((p) => <div key={p.id} className="mb-1">{p.shops?.name} · {eur(p.payout_cents)} · {PART_STATUS[p.status]}{p.transfer_error && !p.transfer_id && <button onClick={() => retry(p.id)} disabled={busy === p.id} className="ml-2 text-bordeaux underline">{busy === p.id ? "…" : "Relancer le virement"}</button>}</div>)}</td>
+                <td className="py-3">{o.order_shops.map((p) => <div key={p.id} className="mb-1">{p.shops?.name} · {eur(p.payout_cents)} · {PART_STATUS[p.status]}{p.transfer_id ? " · virée" : ""}</div>)}</td>
                 <td className="py-3 pr-4">{ORDER_STATUS[o.status]}</td>
               </tr>
             ))}</tbody>
@@ -147,3 +143,97 @@ function Orders() {
     </div>
   );
 }
+
+/* ─── Demandes de virement : vous validez, KOINÉO vire ─── */
+function Payouts() {
+  const [list, reload, loading] = useQuery(async () => {
+    const { data, error } = await supabase!.from("payout_requests").select("*, shops(name,slug,verification,legal_status,charges_enabled)").order("created_at", { ascending: false }).limit(200);
+    if (error) throw error;
+    return (data ?? []) as PayoutRequest[];
+  }, []);
+  const [busy, setBusy] = useState("");
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const act = async (r: PayoutRequest, action: "approve" | "refuse") => {
+    if (action === "approve" && !confirm(`Virer ${eur(r.amount_cents)} à ${r.shops?.name} ?`)) return;
+    if (action === "refuse" && !notes[r.id]?.trim()) { toast("Écrivez au vendeur la raison du refus", "error"); return; }
+    setBusy(r.id + action);
+    try { await api("payout", { action, request_id: r.id, note: notes[r.id] }); toast(action === "approve" ? "Virement envoyé" : "Demande refusée, le vendeur voit votre message"); reload(); }
+    catch (e) { toast((e as Error).message, "error"); reload(); }
+    setBusy("");
+  };
+  if (loading) return <Loader2 className="h-5 w-5 animate-spin text-nuit-300" />;
+  if (!list) return <SqlHint />;
+  const todo = list.filter((r) => r.status === "demandee" || r.status === "erreur");
+  const done = list.filter((r) => !todo.includes(r));
+  return (
+    <div className="grid gap-6">
+      <Box title={`À traiter (${todo.length})`}>
+        {!todo.length ? <p className="p-5 text-[14px] text-nuit-400">Aucune demande en attente.</p> : todo.map((r) => (
+          <div key={r.id} className="grid gap-3 border-b border-ligne p-5 last:border-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <Banknote className="h-5 w-5 text-nuit-300" />
+              <div className="flex-1"><div className="text-[15px] font-semibold">{eur(r.amount_cents)} · <Link to={`/s/${r.shops?.slug}`} target="_blank" className="text-ciel-600">{r.shops?.name}</Link></div><div className="text-[12px] text-nuit-400">Demandé le {new Date(r.created_at).toLocaleString("fr-FR")} · {r.parts.length} commande(s) remise(s) · {LEGAL[r.shops?.legal_status ?? "particulier"]} · {r.shops?.verification === "validee" ? "justificatif validé" : "sans justificatif"}</div></div>
+              {!r.shops?.charges_enabled && <span className="tag bg-bordeaux-50 text-bordeaux">RIB non enregistré</span>}
+              {r.status === "erreur" && <span className="tag bg-bordeaux-50 text-bordeaux">{PAYOUT_STATUS.erreur}</span>}
+            </div>
+            {r.note && r.status === "erreur" && <p className="text-[12px] text-bordeaux">{r.note}</p>}
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input value={notes[r.id] ?? ""} onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })} className="input flex-1 !py-2 text-[13px]" placeholder="Message au vendeur (obligatoire pour un refus)" />
+              <button onClick={() => act(r, "approve")} disabled={!!busy} className="btn-primary btn-sm">{busy === r.id + "approve" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}Valider et virer</button>
+              <button onClick={() => act(r, "refuse")} disabled={!!busy} className="btn-ghost btn-sm">Refuser</button>
+            </div>
+          </div>
+        ))}
+      </Box>
+      {!!done.length && (
+        <Box title="Historique">
+          <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-[13px]"><tbody>{done.map((r) => <tr key={r.id} className="border-t border-ligne first:border-0"><td className="px-5 py-2.5">{new Date(r.created_at).toLocaleDateString("fr-FR")}</td><td>{r.shops?.name}</td><td>{eur(r.amount_cents)}</td><td>{PAYOUT_STATUS[r.status]}</td><td className="pr-5 text-nuit-400">{r.note}</td></tr>)}</tbody></table></div>
+        </Box>
+      )}
+    </div>
+  );
+}
+
+/* ─── Justificatifs des vendeurs ─── */
+function Verifications() {
+  const [list, reload, loading] = useQuery(async () => {
+    const { data, error } = await supabase!.from("shops").select("*").neq("verification", "aucune").order("created_at", { ascending: false });
+    if (error) throw error;
+    return (data ?? []) as Shop[];
+  }, []);
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const open = async (path: string) => {
+    const { data, error } = await supabase!.storage.from("justificatifs").createSignedUrl(path, 300);
+    if (error || !data) { toast("Document introuvable", "error"); return; }
+    window.open(data.signedUrl, "_blank");
+  };
+  const decide = async (s: Shop, ok: boolean) => {
+    if (!ok && !notes[s.id]?.trim()) { toast("Écrivez au vendeur ce qui manque", "error"); return; }
+    const { error } = await supabase!.from("shops").update({ verification: ok ? "validee" : "refusee", verification_note: notes[s.id]?.trim() || (ok ? "Justificatif validé. Votre plafond est levé." : null) }).eq("id", s.id);
+    toast(error ? "Action impossible : " + error.message : ok ? "Vendeur vérifié" : "Refus envoyé au vendeur", error ? "error" : "ok");
+    reload();
+  };
+  if (loading) return <Loader2 className="h-5 w-5 animate-spin text-nuit-300" />;
+  if (!list) return <SqlHint />;
+  const todo = list.filter((s) => s.verification === "en_attente");
+  return (
+    <div className="grid gap-6">
+      <Box title={`À vérifier (${todo.length})`}>
+        {!todo.length ? <p className="p-5 text-[14px] text-nuit-400">Aucun justificatif en attente.</p> : todo.map((s) => (
+          <div key={s.id} className="grid gap-3 border-b border-ligne p-5 last:border-0">
+            <div><div className="text-[15px] font-semibold"><Link to={`/s/${s.slug}`} target="_blank" className="text-ciel-600">{s.name}</Link></div><div className="text-[12px] text-nuit-400">{LEGAL[s.legal_status]}{s.siret ? ` · SIRET ${s.siret}` : ""}{s.siret && <> · <a href={`https://annuaire-entreprises.data.gouv.fr/etablissement/${s.siret}`} target="_blank" rel="noreferrer" className="text-ciel-600">vérifier sur l'annuaire des entreprises</a></>}</div></div>
+            <div className="flex flex-wrap gap-2">{s.documents?.map((d) => <button key={d.path} onClick={() => open(d.path)} className="btn-ghost btn-sm"><FileText className="h-4 w-4" />{d.name}</button>)}</div>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <input value={notes[s.id] ?? ""} onChange={(e) => setNotes({ ...notes, [s.id]: e.target.value })} className="input flex-1 !py-2 text-[13px]" placeholder="Message au vendeur (obligatoire pour un refus)" />
+              <button onClick={() => decide(s, true)} className="btn-primary btn-sm"><BadgeCheck className="h-4 w-4" />Valider</button>
+              <button onClick={() => decide(s, false)} className="btn-ghost btn-sm">Refuser</button>
+            </div>
+          </div>
+        ))}
+      </Box>
+      {list.length > todo.length && <Box title="Déjà traités"><div className="divide-y divide-ligne">{list.filter((s) => !todo.includes(s)).map((s) => <div key={s.id} className="flex items-center justify-between px-5 py-2.5 text-[13px]"><span>{s.name} · {LEGAL[s.legal_status]}</span><span className={s.verification === "validee" ? "text-ciel-700" : "text-bordeaux"}>{s.verification === "validee" ? "Validé" : "Refusé"}</span></div>)}</div></Box>}
+    </div>
+  );
+}
+
+const SqlHint = () => <p className="bg-or-50 px-4 py-3 text-[13px] text-or-700">Cette partie a besoin de la mise à jour de la base (fichier 0009_vendeurs.sql à lancer dans Supabase → SQL Editor).</p>;

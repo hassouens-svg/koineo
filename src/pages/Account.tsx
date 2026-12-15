@@ -52,6 +52,7 @@ export function MySpace() {
       <div className="mb-8 flex flex-col gap-4 border-b border-ligne pb-6 sm:flex-row sm:items-center">
         <Avatar src={s.photo} name={s.name} size={72} />
         <div className="flex-1"><h1 className="title flex items-center gap-2 text-[26px]">{s.name} <Verified className="!h-5 !w-5" /></h1><div className="text-[14px] text-nuit-400">{examples ? ME.role : (s.email ?? "")}{s.city ? " · " + s.city : ""}</div></div>
+        {!examples && <Link to="/ma-boutique" className="btn-ghost btn-sm self-start sm:self-center">Ma boutique et ma page publique <ArrowRight className="h-4 w-4" /></Link>}
         {examples && <div className="grid grid-cols-3 divide-x divide-ligne border border-ligne text-center">{[["86", "Connexions"], ["4,9", "Note"], ["312", "Vues / mois"]].map(([v, l]) => <div key={l} className="px-5 py-2"><div className="text-[18px] font-semibold">{v}</div><div className="text-[11px] text-nuit-300">{l}</div></div>)}</div>}
       </div>
 

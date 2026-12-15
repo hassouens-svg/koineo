@@ -58,18 +58,7 @@ async function markPaid(st: Stripe, db: ReturnType<typeof admin>, s: Stripe.Chec
   const { data: items } = await db.from("order_items").select("product_id,qty").eq("order_id", id);
   for (const it of items ?? []) if (it.product_id) await db.rpc("take_stock", { p: it.product_id, n: it.qty });
 
-  const { data: parts } = await db.from("order_shops").select("id,payout_cents,shops(stripe_account_id)").eq("order_id", id);
-  for (const part of (parts ?? []) as unknown as { id: string; payout_cents: number; shops: { stripe_account_id: string | null } }[]) {
-    const update: Record<string, unknown> = { status: "a_preparer" };
-    try {
-      if (part.payout_cents > 0 && part.shops?.stripe_account_id && charge) {
-        // Virement automatique de la part du vendeur depuis le compte KOINÉO.
-        const tr = await st.transfers.create({ amount: part.payout_cents, currency: "eur", destination: part.shops.stripe_account_id, source_transaction: charge, transfer_group: id, metadata: { order_id: id, order_shop_id: part.id } }, { idempotencyKey: `transfer-${part.id}` });
-        update.transfer_id = tr.id;
-      }
-    } catch (e) {
-      update.transfer_error = (e as Error).message?.slice(0, 300);
-    }
-    await db.from("order_shops").update(update).eq("id", part.id);
-  }
+  // La part de chaque vendeur reste sur le compte KOINÉO : il demande son virement,
+  // l'équipe le valide (voir api/payout.ts).
+  await db.from("order_shops").update({ status: "a_preparer" }).eq("order_id", id).eq("status", "en_attente");
 }

@@ -17,7 +17,7 @@ export function Footer() {
   const cols: [string, [string, string][]][] = [
     ["Les pôles", POLES.map((p) => [p.label, p.to])],
     examples ? ["Services", CATEGORIES.slice(0, 6).map((c) => [c.short, `/annonces?cat=${c.slug}`])] : ["Boutiques", [["Toutes les boutiques", "/boutiques"], ["Ouvrir ma boutique", "/ma-boutique"], ["Mon panier", "/panier"], ["Mes commandes", "/mon-espace?tab=commandes"]]],
-    ["KOINÉO", [["La vision", "/a-propos"], ["Événements", "/evenements"], ["Entreprises", "/entreprises"], ["KOINÉO Tremplin", "/tremplin"], ["Aide et FAQ", "/aide"], ["Nous contacter", "/contact"], ...(examples ? [["Proposer un service", "/proposer"] as [string, string]] : []), ["Créer la page de mon église", "/inscription"], ["Nous contacter", "/contact"]]],
+    ["KOINÉO", [["La vision", "/a-propos"], ["Événements", "/evenements"], ["Entreprises", "/entreprises"], ["KOINÉO Tremplin", "/tremplin"], ["Aide et FAQ", "/aide"], ["Nous contacter", "/contact"], ...(examples ? [["Proposer un service", "/proposer"] as [string, string]] : []), ["Créer la page de mon église", "/inscription"]]],
     ["Informations", [["Confidentialité et RGPD", "/legal#confidentialite"], ["Conditions d'utilisation", "/legal#cgu"], ["Mentions légales", "/legal#mentions"], ["Charte de la communauté", "/legal#charte"]]],
   ];
   return (

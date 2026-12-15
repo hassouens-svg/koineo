@@ -76,6 +76,7 @@ export default function App() {
           <Route path="categories" element={<Ex pole="Marketplace"><Categories /></Ex>} />
           <Route path="boutiques" element={<Shops />} />
           <Route path="boutiques/:slug" element={<ShopPage />} />
+          <Route path="s/:slug" element={<ShopPage />} />
           <Route path="produits/:id" element={<ProductPage />} />
           <Route path="panier" element={<CartPage />} />
           <Route path="commande/:id" element={<Member><OrderPage /></Member>} />

@@ -79,7 +79,7 @@ export function LaunchHome() {
   const s = useSession()!;
   const tiles: [string, string, string, typeof Store][] = [
     ["/boutiques", "Boutiques", "Acheter chez les membres", ShoppingBag],
-    ["/ma-boutique", "Ma boutique", "Vendre vos produits", Store],
+    ["/ma-boutique", "Ma boutique", "Vendre vos produits ou services", Store],
     ["/tremplin", "Tremplin", "Présenter ou accompagner un projet", Rocket],
     ["/mon-espace", "Mon espace", "Profil et commandes", User],
   ];
@@ -108,18 +108,23 @@ const FAQ: [string, [string, string][]][] = [
   ["Acheter dans les boutiques", [
     ["Comment acheter ?", "Ouvrez « Boutiques », choisissez un article, puis « Ajouter au panier » ou « Acheter maintenant ». Dans le panier, choisissez le retrait ou la livraison pour chaque boutique, puis cliquez sur « Payer »."],
     ["Le paiement est-il sécurisé ?", "Oui. Le paiement se fait sur la page sécurisée de Stripe, un des leaders mondiaux du paiement en ligne. KOINÉO ne voit jamais votre numéro de carte. Vous pouvez payer par carte bancaire, Apple Pay ou Google Pay."],
-    ["Puis-je acheter dans plusieurs boutiques en une fois ?", "Oui. Votre panier peut contenir des articles de plusieurs boutiques : vous payez une seule fois et chaque vendeur reçoit sa part."],
+    ["Puis-je acheter dans plusieurs boutiques en une fois ?", "Oui. Votre panier peut contenir des articles de plusieurs boutiques : vous payez une seule fois, et chaque vendeur est payé une fois votre commande remise."],
     ["Où voir mes commandes ?", "Dans « Mon espace », onglet « Mes commandes ». Vous y voyez l'état de chaque commande (à préparer, prête à retirer, expédiée, remise) et le numéro de suivi s'il y en a un. Un reçu vous est aussi envoyé par e-mail."],
     ["Comment se passe le retrait ?", "Si vous choisissez le retrait, le vendeur indique où et quand récupérer votre commande (affiché sur votre commande). Il la marque « Prête à retirer » quand elle est prête."],
-    ["J'ai un problème avec une commande.", "Contactez d'abord le vendeur. Si cela ne se règle pas, écrivez-nous depuis la page Contact en indiquant le numéro de commande : nous pouvons rembourser via Stripe."],
+    ["J'ai un problème avec une commande.", "Écrivez d'abord au vendeur avec « Écrire au vendeur », sous votre commande. Si cela ne se règle pas, écrivez-nous depuis la page Contact avec le numéro de commande : comme le vendeur n'est payé qu'après la remise, nous pouvons vous rembourser."],
+    ["Comment réserver une prestation ?", "Ouvrez la prestation (coiffure, cours, ménage…), cliquez sur « Réserver et payer ». Après le paiement, vous fixez le rendez-vous avec le prestataire dans la messagerie de la commande."],
+    ["Pourquoi je ne vois pas le numéro du vendeur ?", "Pour votre sécurité, tout se passe sur KOINÉO : paiement, messages, suivi. Les numéros de téléphone, e-mails et liens WhatsApp sont refusés dans les annonces et les messages. Si quelqu'un vous demande de payer en dehors du site, ne le faites pas et prévenez-nous."],
   ]],
   ["Vendre : ma boutique", [
-    ["Comment ouvrir ma boutique ?", "Menu de votre compte → « Ma boutique ». Donnez un nom, une présentation, votre ville, et indiquez si vous proposez le retrait sur place et/ou la livraison (avec vos frais). C'est gratuit."],
-    ["Comment être payé ?", "Dans « Ma boutique », onglet « Paiements », cliquez sur « Activer les paiements ». Vous êtes redirigé vers le formulaire sécurisé de Stripe, où vous indiquez votre identité et votre IBAN. KOINÉO ne voit jamais vos coordonnées bancaires."],
-    ["Quand est-ce que je reçois l'argent ?", "Dès qu'un acheteur a payé, votre part est virée automatiquement sur votre compte Stripe. Stripe la verse ensuite sur votre compte bancaire chaque jour ouvré. Le tout premier virement peut prendre quelques jours de plus."],
-    ["Comment ajouter un produit ?", "« Ma boutique » → « Produits » → « Ajouter un produit » : jusqu'à 6 photos, un nom, une description, un prix et le stock (laissez vide pour un stock illimité)."],
-    ["Que faire quand je reçois une commande ?", "Elle apparaît dans « Ma boutique » → « Commandes », avec l'adresse ou le mode de retrait. Préparez-la, puis cliquez sur « Prête à retirer » ou « Marquer expédiée » (avec le numéro de suivi), et enfin « Remise » ou « Livrée »."],
-    ["Faut-il être une entreprise pour vendre ?", "Stripe vous demandera votre statut (particulier, auto-entrepreneur ou société). Si vous vendez régulièrement pour en tirer un revenu, vous devez déclarer cette activité. En cas de doute, renseignez-vous auprès de l'URSSAF."],
+    ["Comment ouvrir ma boutique ?", "Menu de votre compte → « Ma boutique ». Donnez un nom, une présentation, vos points forts, choisissez une couleur, un logo et une bannière. C'est gratuit. Votre page reste en brouillon jusqu'à ce que vous cliquiez sur « Publier ma page »."],
+    ["Comment partager ma page ?", "Une fois publiée, votre page a son propre lien (koineo…/s/le-nom-de-votre-boutique). Cliquez sur « Partager le lien » dans « Ma boutique » : sur téléphone, vous l'envoyez directement par SMS, WhatsApp ou sur vos réseaux. Sur ordinateur, le lien est copié."],
+    ["Comment être payé ?", "« Ma boutique » → « Argent et virements » → « Enregistrer mon RIB ». Vous indiquez votre identité et votre IBAN sur le formulaire sécurisé de Stripe, notre partenaire de paiement. KOINÉO ne voit jamais votre RIB complet."],
+    ["Quand est-ce que je reçois l'argent ?", "Quand le client a payé, l'argent est gardé par KOINÉO. Dès que vous marquez la commande « remise » ou la prestation « réalisée », il devient disponible : cliquez sur « Demander un virement ». L'équipe valide en général sous 48 h, puis l'argent arrive sur votre compte sous 2 à 5 jours ouvrés."],
+    ["Y a-t-il un plafond ?", "Pour démarrer, vous pouvez encaisser jusqu'à 2 000 € sans justificatif. Au-delà, déposez un justificatif dans « Mon statut » (avis de situation SIRENE ou attestation URSSAF pour une micro-entreprise, Kbis pour une société, statuts pour une association). L'équipe le vérifie et lève le plafond. Un message vous prévient quand vous approchez du plafond."],
+    ["Comment ajouter un produit ou une prestation ?", "« Ma boutique » → « Produits et prestations » → « Ajouter ». Choisissez « Un produit » (photos, prix, stock) ou « Une prestation » (durée, à distance ou sur place, prix, nombre de places)."],
+    ["Que faire quand je reçois une commande ?", "Elle apparaît dans « Ma boutique » → « Commandes ». Écrivez à l'acheteur avec « Écrire à l'acheteur » pour convenir du retrait ou du rendez-vous. Puis marquez-la « remise » ou « réalisée » : c'est ce qui rend l'argent disponible."],
+    ["Faut-il être une entreprise pour vendre ?", "Pour vendre vos affaires personnelles de temps en temps, non. Pour proposer des services ou vendre régulièrement, oui : c'est une activité à déclarer. Le plus simple est la micro-entreprise, gratuite et créée en ligne sur autoentrepreneur.urssaf.fr. Comme toutes les plateformes, KOINÉO déclare chaque année aux impôts les vendeurs qui dépassent 30 ventes ou 2 000 € (règle européenne DAC7)."],
+    ["Pourquoi mon texte est refusé ?", "Il contient sans doute un numéro de téléphone, un e-mail ou un lien WhatsApp. Ce n'est pas autorisé : vos clients vous écrivent dans la messagerie de la commande. C'est ce qui donne confiance et protège acheteurs et vendeurs."],
   ]],
   ["KOINÉO Tremplin", [
     ["À quoi sert Tremplin ?", "À faire avancer des projets : vous présentez ce que vous avez déjà et ce qui vous manque, et des membres proposent de vous aider (rejoindre l'équipe, conseiller, soutenir financièrement, ouvrir leur réseau, prêter un lieu ou du matériel)."],
