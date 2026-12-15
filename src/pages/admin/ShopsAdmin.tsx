@@ -5,7 +5,7 @@ import { toast } from "../../lib/demo";
 import { supabase } from "../../lib/supabase";
 import { ORDER_STATUS, PART_STATUS, api, eur, useQuery, type Order, type Shop } from "../../lib/shop";
 
-type StripeState = { supabase: boolean; stripe: boolean; mode: string | null; connect: boolean; webhooks: number };
+type StripeState = { supabase: boolean; supabase_error?: string | null; stripe: boolean; mode: string | null; connect: boolean; webhooks: number };
 type AdminOrder = Order & { order_shops: (Order["order_shops"] extends (infer U)[] | undefined ? U : never)[] };
 
 const Box = ({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) => (
@@ -47,7 +47,7 @@ function Config() {
     toast(error ? "Enregistrement impossible" : "Réglages enregistrés", error ? "error" : "ok");
   };
   const rows: [string, boolean, string][] = st ? [
-    ["Serveur relié à la base de données", st.supabase, "Variable SUPABASE_SERVICE_ROLE_KEY sur Vercel"],
+    ["Serveur relié à la base de données", st.supabase, st.supabase_error || "Clé SUPABASE_SERVICE_ROLE_KEY valide"],
     ["Clé secrète Stripe", st.stripe, st.mode ? `Mode ${st.mode}` : "Variable STRIPE_SECRET_KEY sur Vercel"],
     ["Stripe Connect activé", st.connect, "Stripe → Connect → Commencer, type « Plateforme / marketplace »"],
     ["Réception des paiements (webhooks)", st.webhooks >= 2, `${st.webhooks} / 2 configurés`],

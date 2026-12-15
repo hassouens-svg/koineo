@@ -1,4 +1,4 @@
-import { SITE, HttpError, admin, body, handler, isStaff, user } from "./_lib.js";
+import { SITE, HttpError, admin, body, handler, isStaff, serviceKeyWorks, user } from "./_lib.js";
 import Stripe from "stripe";
 
 /**
@@ -9,10 +9,11 @@ import Stripe from "stripe";
  */
 export default handler(async (req) => {
   const u = await user(req);
-  if (!(await isStaff(u.id))) throw new HttpError(403, "Réservé à l'administration.");
+  if (!(await isStaff(u))) throw new HttpError(403, "Réservé à l'administration.");
   const { action = "status", order_shop_id } = body<{ action?: string; order_shop_id?: string }>(req);
   const key = process.env.STRIPE_SECRET_KEY;
-  const server = { supabase: !!process.env.SUPABASE_SERVICE_ROLE_KEY, stripe: !!key, mode: key ? (key.startsWith("sk_live") ? "réel" : "test") : null };
+  const sbErr = await serviceKeyWorks();
+  const server = { supabase: !sbErr, supabase_error: sbErr, stripe: !!key, mode: key ? (key.startsWith("sk_live") ? "réel" : "test") : null };
   if (!key) return { ...server, connect: false, webhooks: 0 };
   const st = new Stripe(key, { apiVersion: "2024-12-18.acacia" });
   const url = `${SITE}/api/stripe-webhook`;

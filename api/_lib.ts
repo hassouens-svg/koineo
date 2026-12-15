@@ -30,12 +30,23 @@ export async function user(req: VercelRequest) {
   const sb = createClient(SB_URL, SB_ANON || SB_SERVICE, { auth: { persistSession: false } });
   const { data, error } = await sb.auth.getUser(token);
   if (error || !data.user) throw new HttpError(401, "Session expirée, reconnectez-vous.");
-  return data.user;
+  return Object.assign(data.user, { token });
 }
 
-export async function isStaff(uid: string) {
-  const { data } = await admin().from("profiles").select("role").eq("id", uid).single();
+/** Rôle lu avec la session du membre lui-même (ne dépend pas de la clé service). */
+export async function isStaff(u: { id: string; token: string }) {
+  const sb = createClient(SB_URL, SB_ANON, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${u.token}` } } });
+  const { data } = await sb.from("profiles").select("role").eq("id", u.id).single();
   return !!data && ["moderateur", "gestionnaire_pro", "gestionnaire_communaute", "super_admin"].includes(data.role);
+}
+
+/** Vérifie que la clé service fonctionne réellement. */
+export async function serviceKeyWorks(): Promise<string | null> {
+  if (!SB_SERVICE) return "Variable SUPABASE_SERVICE_ROLE_KEY absente";
+  try {
+    const { error } = await admin().from("orders").select("id").limit(1);
+    return error ? `Clé refusée par Supabase : ${error.message}` : null;
+  } catch (e) { return (e as Error).message; }
 }
 
 export function handler(fn: (req: VercelRequest, res: VercelResponse) => Promise<unknown>) {
