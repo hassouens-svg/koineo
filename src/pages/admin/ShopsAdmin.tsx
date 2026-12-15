@@ -58,7 +58,7 @@ function Config() {
         <div className="p-5">
           {err && <p className="mb-3 bg-bordeaux-50 px-3 py-2 text-[13px] text-bordeaux">{err}</p>}
           {!st && !err && <Loader2 className="h-5 w-5 animate-spin text-nuit-300" />}
-          {rows.map(([l, ok, d]) => <div key={l} className="flex items-center gap-3 border-b border-ligne py-3 last:border-0"><Dot ok={ok} /><div className="flex-1"><div className="text-[13px] font-medium">{l}</div><div className="text-[12px] text-nuit-400">{d}</div></div></div>)}
+          {rows.map(([l, ok, d]) => <div key={l} className="flex items-center gap-3 border-b border-ligne py-3 last:border-0"><Dot ok={ok} /><div className="flex-1"><div className="text-[13px] font-medium">{l}</div><div className="text-[12px] text-nuit-400">{d}</div></div><button onClick={() => load()} disabled={!!busy} title="Revérifier" aria-label={`Revérifier : ${l}`} className="grid h-8 w-8 shrink-0 place-items-center border border-ligne text-nuit-400 hover:border-nuit hover:text-nuit disabled:opacity-50">{busy === "status" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}</button></div>)}
           {st?.stripe && st.connect && st.webhooks < 2 && <button onClick={() => load("setup")} disabled={!!busy} className="btn-primary btn-sm mt-4">{busy === "setup" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}Configurer la réception des paiements</button>}
           {st?.stripe && st.connect && st.webhooks >= 2 && <p className="mt-4 bg-ciel-50 px-3 py-2 text-[13px] text-ciel-700">Tout est prêt : les vendeurs peuvent activer leurs paiements.</p>}
         </div>
