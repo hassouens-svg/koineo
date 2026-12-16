@@ -23,5 +23,18 @@
       "path": "/api/ping",
       "schedule": "17 6 * * *"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/:path((?!api/).*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "koineo.vercel.app"
+        }
+      ],
+      "destination": "https://www.koineo-connect.com/:path",
+      "permanent": false
+    }
   ]
 }
