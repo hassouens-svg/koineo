@@ -1,5 +1,6 @@
 import type Stripe from "stripe";
 import { admin, body, handler, stripe } from "./_lib.js";
+import { mailOrderPaid } from "./_mail.js";
 
 /**
  * Événements Stripe. Pour ne jamais faire confiance au contenu reçu, on relit
@@ -80,4 +81,5 @@ async function markPaid(st: Stripe, db: ReturnType<typeof admin>, s: Stripe.Chec
       }
     }
   } catch (e) { console.error("frais Stripe", (e as Error).message); }
+  await mailOrderPaid(db, id);
 }

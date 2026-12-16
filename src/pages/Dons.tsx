@@ -1,4 +1,5 @@
 // Solidarité : donner un objet, collectes, demandes d'aide, bénévolat, et les échanges entre membres.
+import { ReportButton } from "../components/Report";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Calendar, Check, Gift, HandHeart, HeartHandshake, ImagePlus, Info, Loader2, MapPin, MessageSquare, Package, Plus, Send, ShieldCheck, Sparkles, Users, X } from "lucide-react";
@@ -7,7 +8,7 @@ import { toast } from "../lib/demo";
 import { useSession } from "../lib/session";
 import { supabase } from "../lib/supabase";
 import { showVitrine, useVitrine } from "../lib/site";
-import { CONTACT_RULE, dbError, hasContact, uploadPhoto, useQuery } from "../lib/shop";
+import { CONTACT_RULE, dbError, hasContact, notify, uploadPhoto, useQuery } from "../lib/shop";
 import { CITIES, VDRIVES, VGIFTS, VMISSIONS } from "../data/vitrine";
 import { ExampleTag } from "./Market";
 
@@ -316,10 +317,15 @@ const Layout = ({ photo, ex, children, aside }: { photo?: string | null; ex?: bo
     <Back />
     <div className="mt-4 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
       <div>{photo ? <div className="relative aspect-[4/3] overflow-hidden bg-nuit-50"><img src={photo} alt="" className="img-cover" />{ex && <ExampleTag className="absolute left-3 top-3" />}</div> : <div className="grid aspect-[4/3] place-items-center bg-bordeaux-50 text-bordeaux"><HeartHandshake className="h-16 w-16" /></div>}</div>
-      <div>{children}<div className="mt-6 grid gap-3">{aside}</div></div>
+      <div>{children}<div className="mt-6 grid gap-3">{aside}</div>{!ex && <ReportHere />}</div>
     </div>
   </div>
 );
+/** Lien « Signaler », sur toutes les annonces réelles de Solidarité. */
+function ReportHere() {
+  const { kind, id } = useParams();
+  return kind && id ? <div className="mt-5 text-right"><ReportButton kind={kind} refId={id} label="Signaler cette annonce" /></div> : null;
+}
 const Owner = ({ children }: { children: React.ReactNode }) => <div className="border border-ligne bg-ivoire p-4"><div className="text-[13px] font-semibold">C'est votre annonce</div><div className="mt-3 flex flex-wrap gap-2">{children}</div></div>;
 
 export function SolidariteDetail() {
@@ -514,6 +520,7 @@ export function ThreadPage() {
     setBusy(false);
     if (error) { toast(dbError(error.message), "error"); return; }
     setBody(""); setMsgs((m) => [...m, data as Msg]);
+    notify("thread_message", (data as Msg).id);
   };
   if (thread === null) return <div className="wrap py-16"><Empty title="Échange introuvable"><Link to="/echanges" className="text-ciel-600">Mes échanges</Link></Empty></div>;
   const path = thread ? `/solidarite/${thread.kind}/${thread.ref_id}` : "/solidarite";

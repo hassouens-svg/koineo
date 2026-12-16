@@ -6,7 +6,7 @@ import { LogoMark } from "../components/Logo";
 import { toast } from "../lib/demo";
 import { refreshProfile, useSession } from "../lib/session";
 import { supabase } from "../lib/supabase";
-import { CONTACT_RULE, dbError, hasContact } from "../lib/shop";
+import { CONTACT_RULE, dbError, hasContact, notify } from "../lib/shop";
 import { CITIES } from "../data/vitrine";
 
 const TYPES = [["particulier", "Particulier", "Je suis membre de la communauté", User], ["pro", "Indépendant", "Micro-entrepreneur, artisan, freelance…", Briefcase], ["entreprise", "Entreprise", "Société, commerce", Building2], ["eglise", "Église ou association", "Je représente une structure", Church]] as const;
@@ -30,6 +30,7 @@ export default function Welcome() {
     const { error } = await supabase!.from("profiles").update({ public_name: f.public_name.trim(), city: f.city.trim(), account_type: f.account_type, goals: f.goals, activity: f.activity.trim() || null, revenue_estimate: f.revenue_estimate || null, heard_from: f.heard_from || null, onboarded_at: new Date().toISOString() }).eq("id", s!.id!);
     if (error) { setBusy(false); toast("Enregistrement impossible : " + dbError(error.message), "error"); return; }
     await refreshProfile();
+    notify("welcome");
     setBusy(false);
     toast(`Bienvenue sur KOINÉO, ${f.public_name.split(" ")[0]} !`);
     nav(sells ? "/ma-boutique" : f.goals.includes("donner") ? "/solidarite" : f.goals.includes("projet") ? "/tremplin" : "/marketplace", { replace: true });

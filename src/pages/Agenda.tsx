@@ -6,7 +6,7 @@ import { Empty } from "../components/ui";
 import { toast } from "../lib/demo";
 import { useSession } from "../lib/session";
 import { supabase } from "../lib/supabase";
-import { BOOKING_STATUS, CONTACT_RULE, DAYS, addToCart, daySlots, dbError, eur, fmtSlot, getProduct, hasContact, shopOrders, takenSlots, useQuery, type Booking, type Product, type ProductOption, type Shop } from "../lib/shop";
+import { BOOKING_STATUS, CONTACT_RULE, DAYS, addToCart, daySlots, dbError, eur, fmtSlot, getProduct, hasContact, notify, shopOrders, takenSlots, useQuery, type Booking, type Product, type ProductOption, type Shop } from "../lib/shop";
 
 const SQL = "Il manque la mise à jour de la base : lancez le fichier 0011_pro.sql dans Supabase → SQL Editor.";
 const Spinner = () => <div className="grid place-items-center py-12 text-nuit-300"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -36,6 +36,7 @@ export function SlotPicker({ p, shop, btn }: { p: Product; shop: Shop; btn: stri
     setBusy(false);
     if (error) { toast(/duplicate|unique/.test(error.message) ? "Ce créneau vient d'être pris. Choisissez-en un autre." : dbError(error.message), "error"); takenSlots(shop.id).then(setTaken); setSlot(null); return; }
     const b = data as Booking;
+    notify("booking", b.id);
     if (b.status === "acceptee") { addToCart(p, 1, { booking: b.id, when: `Rendez-vous : ${fmtSlot(b.starts_at)}` }); toast("Créneau réservé : il reste à payer"); nav("/panier"); }
     else { toast("Demande envoyée. Vous serez prévenu dès que le vendeur répond."); nav("/mon-espace?tab=rendez-vous"); }
   };
@@ -67,7 +68,7 @@ export function MyBookings() {
   const cancel = async (b: Booking) => {
     if (!confirm("Annuler ce rendez-vous ?")) return;
     const { error } = await supabase!.from("bookings").update({ status: "annulee" }).eq("id", b.id);
-    if (error) toast(dbError(error.message), "error"); else { toast("Rendez-vous annulé"); reload(); }
+    if (error) toast(dbError(error.message), "error"); else { toast("Rendez-vous annulé"); notify("booking", b.id); reload(); }
   };
   const pay = async (b: Booking) => {
     const p = b.product_id && (await getProduct(b.product_id));
@@ -111,7 +112,7 @@ export function AgendaTab({ shop, reload }: { shop: Shop; reload: () => void }) 
     let seller_note: string | undefined;
     if (ask) { const v = prompt(ask) ?? undefined; if (v === undefined) return; seller_note = v; if (hasContact(v)) { toast(CONTACT_RULE, "error"); return; } }
     const { error } = await supabase!.from("bookings").update({ status, ...(seller_note ? { seller_note } : {}) }).eq("id", b.id);
-    if (error) toast(dbError(error.message), "error"); else { toast("C'est noté, le client voit la réponse dans son espace"); reloadList(); }
+    if (error) toast(dbError(error.message), "error"); else { toast("C'est noté, le client est prévenu par e-mail et dans son espace"); notify("booking", b.id); reloadList(); }
   };
   const Row = ({ b }: { b: Booking }) => (
     <div className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center">

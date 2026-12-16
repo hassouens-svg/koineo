@@ -1,4 +1,5 @@
 import { HttpError, admin, body, handler, isStaff, stripe, user } from "./_lib.js";
+import { mailPayout } from "./_mail.js";
 
 /**
  * Virements des vendeurs.
@@ -51,6 +52,7 @@ export default handler(async (req) => {
     if (!pr || !["demandee", "erreur"].includes(pr.status)) throw new HttpError(409, "Cette demande a déjà été traitée.");
     if (action === "refuse") {
       await db.from("payout_requests").update({ status: "refusee", note: (note || "Demande refusée par l'équipe KOINÉO.").slice(0, 500), decided_at: new Date().toISOString() }).eq("id", pr.id);
+      await mailPayout(db, pr.id, "refusee");
       return { ok: true };
     }
     const { data: shop } = await db.from("shops").select("stripe_account_id,charges_enabled").eq("id", pr.shop_id).single();
@@ -81,6 +83,7 @@ export default handler(async (req) => {
       ? { status: "erreur", note: `Virement interrompu : ${error}` }
       : { status: "payee", note: (note || `Virement de ${euros(pr.amount_cents)} envoyé. Il arrive sur votre compte bancaire sous 2 à 5 jours ouvrés.`).slice(0, 500), decided_at: new Date().toISOString() }).eq("id", pr.id);
     if (error) throw new HttpError(502, `Virement interrompu : ${error}`);
+    await mailPayout(db, pr.id, "payee");
     return { ok: true };
   }
 
@@ -101,8 +104,9 @@ export default handler(async (req) => {
     const maxPart = Math.max(...take.map((p) => p.payout_cents));
     const fee = s.payoutFee > 0 && maxPart > s.payoutFee ? s.payoutFee : 0;
     const amount = gross - fee;
-    const { error } = await db.from("payout_requests").insert({ shop_id: shop.id, amount_cents: amount, parts: take.map((p) => p.id), ...(fee ? { fee_cents: fee } : {}) });
+    const { data: created, error } = await db.from("payout_requests").insert({ shop_id: shop.id, amount_cents: amount, parts: take.map((p) => p.id), ...(fee ? { fee_cents: fee } : {}) }).select("id").single();
     if (error) throw new Error(error.message);
+    if (created) await mailPayout(db, created.id, "demandee");
     const left = s.available.length - take.length;
     return { ok: true, amount_cents: amount, message: left ? `Demande de ${euros(amount)} envoyée${fee ? ` (${euros(fee)} de frais de virement déduits)` : ""}. Le reste dépasse votre plafond sans justificatif.` : `Demande de ${euros(amount)} envoyée${fee ? ` (${euros(fee)} de frais de virement déduits)` : ""}. L'équipe la valide en général sous 48 h.` };
   }

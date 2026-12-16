@@ -18,6 +18,7 @@ import * as A from "./pages/admin/Admin";
 import PopupsAdmin from "./pages/admin/Popups";
 import ShopsAdmin from "./pages/admin/ShopsAdmin";
 import SolidariteAdmin from "./pages/admin/SolidariteAdmin";
+import ReportsAdmin from "./pages/admin/ReportsAdmin";
 import Marketplace, { ExampleOffer, ExampleShop } from "./pages/Market";
 import Solidarite, { SolidariteDetail, SolidariteExample, ThreadPage, Threads } from "./pages/Dons";
 import { CartPage, MyShop, OrderPage, ProductPage, ShopPage } from "./pages/Shop";
@@ -34,7 +35,7 @@ import { Companies, CompanyPage, EventPage, Events, SearchPage, TenderPage } fro
 
 function shouldSplash() {
   try {
-    if (new URLSearchParams(location.search).has("nosplash")) return false;
+    if (/[?&](nosplash|apercu)/.test(location.search)) return false;
     return !sessionStorage.getItem("koineo-splash");
   } catch { return true; }
 }
@@ -143,7 +144,7 @@ export default function App() {
           <Route path="annonces" element={<A.ListingsPage />} />
           <Route path="publications" element={<A.PostsPage />} />
           <Route path="tremplin" element={<A.TremplinAdmin />} />
-          <Route path="signalements" element={<A.ReportsPage />} />
+          <Route path="signalements" element={<ReportsAdmin />} />
           <Route path="editorial" element={<A.Editorial />} />
           <Route path="popups" element={<PopupsAdmin />} />
           <Route path="boutiques" element={<ShopsAdmin />} />

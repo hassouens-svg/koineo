@@ -61,11 +61,14 @@ export function Footer() {
 }
 
 export default function SiteLayout({ footer = true }: { footer?: boolean }) {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, search } = useLocation();
+  const apercu = new URLSearchParams(search).has("apercu");
   useEffect(() => {
     if (hash) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" }), 50);
     else window.scrollTo(0, 0);
   }, [pathname, hash]);
+  // Aperçu du site d'un vendeur (dans l'éditeur « Mon site ») : la page seule, sans le cadre KOINÉO.
+  if (apercu) return <main className="min-h-screen bg-white"><Outlet /></main>;
   return (
     <div className="flex min-h-screen flex-col pb-[60px] md:pb-0">
       <Header />

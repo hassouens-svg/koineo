@@ -12,7 +12,30 @@ export type Shop = {
   legal_status: LegalStatus; siret: string | null; verification: "aucune" | "en_attente" | "validee" | "refusee"; verification_note: string | null;
   documents: { path: string; name: string; at: string }[];
   fees_payer?: "client" | "vendeur"; availability?: Record<string, string[]>; slot_minutes?: number; booking_mode?: "demande" | "direct"; booking_notice_hours?: number;
+  site?: SiteConfig | null;
 };
+
+/* ─── Site premium du vendeur ─── */
+export type SiteTemplate = "simple" | "elegance" | "atelier" | "gourmand" | "studio" | "boutique";
+export type SiteSections = { services: boolean; products: boolean; gallery: boolean; about: boolean; reviews: boolean; faq: boolean; steps: boolean; trust: boolean };
+export type SiteConfig = {
+  template: SiteTemplate; accent?: string; font?: "moderne" | "elegante" | "studio";
+  hero?: { title?: string; subtitle?: string; image?: string | null; cta?: string };
+  about?: string; about_image?: string | null; hours?: string; gallery?: string[]; faq?: { q: string; a: string }[];
+  sections?: Partial<SiteSections>;
+};
+
+/* ─── Avis clients ─── */
+export type Review = { id: string; order_shop_id: string; shop_id: string; author_id: string; author_name: string | null; rating: number; comment: string | null; reply: string | null; replied_at: string | null; hidden: boolean; created_at: string };
+export async function shopReviews(shopId: string): Promise<Review[]> {
+  if (!supabase) return [];
+  const { data } = await supabase.from("shop_reviews").select("*").eq("shop_id", shopId).order("created_at", { ascending: false }).limit(100);
+  return (data ?? []) as Review[];
+}
+export const avgRating = (l: Review[]) => { const v = l.filter((r) => !r.hidden); return v.length ? v.reduce((n, r) => n + r.rating, 0) / v.length : 0; };
+
+/** Prévient le serveur pour qu'il envoie l'e-mail correspondant (sans jamais bloquer). */
+export function notify(type: string, id?: string) { api("notify", { type, id }).catch(() => undefined); }
 export type Theme = "nuit" | "bordeaux" | "or" | "ciel";
 export type LegalStatus = "particulier" | "micro" | "societe" | "association";
 export const LEGAL: Record<LegalStatus, string> = { particulier: "Particulier", micro: "Micro-entrepreneur", societe: "Société (SAS, SARL…)", association: "Association ou église" };

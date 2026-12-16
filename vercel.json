@@ -2,6 +2,18 @@
   "framework": "vite",
   "rewrites": [
     {
+      "source": "/s/:slug",
+      "destination": "/api/page?k=s&id=:slug"
+    },
+    {
+      "source": "/boutiques/:slug",
+      "destination": "/api/page?k=s&id=:slug"
+    },
+    {
+      "source": "/produits/:id",
+      "destination": "/api/page?k=p&id=:id"
+    },
+    {
       "source": "/((?!assets/|api/|.*\\..*).*)",
       "destination": "/index.html"
     }

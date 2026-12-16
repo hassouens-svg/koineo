@@ -4,12 +4,14 @@ import { CalendarDays, TrendingUp, AlertTriangle, ArrowRight, BadgeCheck, Bankno
 import { Drawer, Empty, Toggle } from "../components/ui";
 import { CATS } from "../data/vitrine";
 import { AgendaTab, Dashboard, OptionsEditor, OptionsPicker, SlotPicker } from "./Agenda";
+import { PremiumSite, ReviewForm, ReviewsBlock, SiteEditor, useSiteDraft } from "./SiteTemplates";
+import { ReportButton } from "../components/Report";
 import { toast } from "../lib/demo";
 import { useSession } from "../lib/session";
 import { supabase } from "../lib/supabase";
 import {
   CONTACT_RULE, LEGAL, ORDER_STATUS, PAYOUT_STATUS, PLACE, THEMES, addToCart, api, cartCount, clearCart, dbError, eur, getOrder, getProduct, getShop, hasContact, listProducts, listShops, myOrders, myProducts, myShop,
-  orderMessages, lineKey, serviceFee, feeSettings, hasAgenda, type ProductOption, partStatus, setQty, share, shopLink, shopOrders, slugify, toCents, uploadPhoto, useCart, useQuery, type LegalStatus, type Order, type OrderMessage, type OrderShop, type PayoutSummary, type Product, type Shop, type Theme,
+  orderMessages, lineKey, shopReviews, notify, avgRating, serviceFee, feeSettings, hasAgenda, type ProductOption, partStatus, setQty, share, shopLink, shopOrders, slugify, toCents, uploadPhoto, useCart, useQuery, type LegalStatus, type Order, type OrderMessage, type OrderShop, type PayoutSummary, type Product, type Shop, type Theme,
 } from "../lib/shop";
 
 const Spinner = () => <div className="grid place-items-center py-20 text-nuit-300"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -100,6 +102,9 @@ export function ShopPage() {
   const cart = useCart();
   const [shop, , l1] = useQuery(() => getShop(slug), [slug]);
   const [products] = useQuery(() => (shop ? (shop.owner_id === me?.id ? myProducts(shop.id).then((l) => l.filter((p) => p.active)) : listProducts({ shop: shop.id, limit: 200 })) : Promise.resolve([])), [shop?.id, me?.id]);
+  const [reviews, reloadReviews] = useQuery(() => (shop ? shopReviews(shop.id) : Promise.resolve([])), [shop?.id]);
+  const draft = useSiteDraft();
+  const apercu = /[?&]apercu/.test(location.search);
   if (!supabase) return <NotLive />;
   if (l1) return <Spinner />;
   if (!shop) return <div className="wrap py-16"><Empty title="Page introuvable">Cette page n'existe pas ou n'est pas encore publiée. <Link to="/marketplace" className="text-ciel-600">Voir la Marketplace</Link></Empty></div>;
@@ -108,10 +113,19 @@ export function ShopPage() {
   const goods = (products ?? []).filter((p) => p.kind !== "prestation");
   const own = me?.id === shop.owner_id;
   const doShare = async () => { const r = await share(shop.name, shopLink(shop.slug)); if (r === "copie") toast("Lien copié : collez-le où vous voulez"); };
-  const sections = [services.length && ["prestations", "Prestations"], goods.length && ["produits", "Produits"], ["apropos", "À propos"]].filter(Boolean) as [string, string][];
+  const sections = [services.length && ["prestations", "Prestations"], goods.length && ["produits", "Produits"], ["apropos", "À propos"], ["avis", "Avis"]].filter(Boolean) as [string, string][];
+  const ownBar = own && !apercu && (
+    <div className={`${shop.published ? "bg-ciel-50 text-ciel-700" : "bg-or-50 text-or-700"} px-4 py-2.5 text-center text-[13px]`}>
+      {shop.published ? "C'est votre site public, tel que les visiteurs le voient." : "Brouillon : vous seul voyez cette page. Publiez-la depuis Ma boutique → Ma page."}{" "}
+      <Link to="/ma-boutique?tab=site" className="font-medium underline">Modifier mon site</Link>
+    </div>
+  );
+  const template = (draft ?? shop.site)?.template;
+  if (template && template !== "simple") return <div>{ownBar}<PremiumSite shop={shop} products={products ?? []} reviews={reviews ?? []} reloadReviews={reloadReviews} own={own} draft={draft} /></div>;
+  const avg = avgRating(reviews ?? []);
   return (
     <div>
-      {own && (
+      {own && !apercu && (
         <div className={`${shop.published ? "bg-ciel-50 text-ciel-700" : "bg-or-50 text-or-700"} px-4 py-2.5 text-center text-[13px]`}>
           {shop.published ? "C'est votre page publique, telle que les visiteurs la voient." : "Brouillon : vous seul voyez cette page. Publiez-la depuis Ma boutique → Ma page."}{" "}
           <Link to="/ma-boutique" className="font-medium underline">Modifier ma page</Link>
@@ -128,6 +142,7 @@ export function ShopPage() {
             <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-nuit-400">
               {shop.city && <span className="flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{shop.city}</span>}
               {shop.verification === "validee" && <span className="flex items-center gap-1 text-ciel-700"><BadgeCheck className="h-4 w-4" />Vendeur vérifié</span>}
+              {avg > 0 && <a href="#avis" className="flex items-center gap-1 text-nuit-500">★ {avg.toFixed(1).replace(".", ",")} ({(reviews ?? []).filter((r) => !r.hidden).length} avis)</a>}
               <span className="flex items-center gap-1"><ShieldCheck className="h-3.5 w-3.5" />Paiement protégé par KOINÉO</span>
             </div>
           </div>
@@ -167,6 +182,8 @@ export function ShopPage() {
           </div>
           <TrustBox />
         </section>
+        <section className="border-t border-ligne py-10"><ReviewsBlock shop={shop} reviews={reviews ?? []} reload={reloadReviews} own={own} /></section>
+        {!own && <div className="pb-10 text-center"><ReportButton kind="boutique" refId={shop.id} label="Signaler cette page" /></div>}
       </div>
     </div>
   );
@@ -256,6 +273,7 @@ export function ProductPage() {
               <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-ciel" />Paiement protégé : le vendeur est payé après la remise</li>
               <li className="flex items-center gap-2"><MessageSquare className="h-4 w-4 text-ciel" />{svc ? (agenda ? "Vous choisissez votre créneau dans l'agenda du vendeur" : "Vous fixez le rendez-vous dans la messagerie de la commande") : "Retrait ou livraison au choix dans le panier"}</li>
             </ul>
+            {!own && <div className="mt-4 text-right"><ReportButton kind="produit" refId={p.id} label="Signaler cette offre" /></div>}
           </div>
         </aside>
       </div>
@@ -383,6 +401,7 @@ export function OrderCard({ o }: { o: Order }) {
           <div className="flex flex-wrap items-center justify-between gap-2"><Link to={`/boutiques/${part.shops?.slug}`} className="flex items-center gap-2 text-[14px] font-medium"><Store className="h-4 w-4 text-nuit-300" />{part.shops?.name}</Link>{o.status === "payee" && <Badge s={part.status} d={part.delivery} />}</div>
           {part.order_items?.map((it) => <div key={it.id} className="mt-2 flex items-center gap-3 text-[14px]"><div className="h-10 w-10 shrink-0 overflow-hidden rounded bg-nuit-50">{it.photo && <img src={it.photo} alt="" className="img-cover" />}</div><span className="flex-1">{it.qty} × {it.title}{it.variant && <span className="block text-[12px] text-nuit-400">{it.variant}</span>}</span><span className="text-nuit-500">{eur(it.unit_cents * it.qty)}</span></div>)}
           <div className="mt-2 text-[13px] text-nuit-400">{part.delivery === "prestation" ? "Prestation : fixez le rendez-vous dans la messagerie" : part.delivery === "retrait" ? `Retrait${part.shops?.city ? ` à ${part.shops.city}` : ""}${part.shops?.pickup_info ? ` · ${part.shops.pickup_info}` : ""}` : `Livraison ${part.shipping_cents ? eur(part.shipping_cents) : "offerte"}`}{part.tracking ? ` · Suivi : ${part.tracking}` : ""}</div>
+          {o.status === "payee" && part.status === "livree" && <ReviewForm partId={part.id} shopName={part.shops?.name ?? "ce vendeur"} />}
           {o.status === "payee" && <OrderChat partId={part.id} who="acheteur" />}
         </div>
       ))}
@@ -405,9 +424,10 @@ export function OrderChat({ partId, who }: { partId: string; who: "acheteur" | "
     if (!body || !supabase) return;
     if (hasContact(body)) { toast(CONTACT_RULE, "error"); return; }
     setBusy(true);
-    const { error } = await supabase.from("order_messages").insert({ order_shop_id: partId, body });
+    const { data: sent, error } = await supabase.from("order_messages").insert({ order_shop_id: partId, body }).select("id").single();
     setBusy(false);
     if (error) { toast(dbError(error.message), "error"); return; }
+    if (sent) notify("order_message", sent.id);
     setText(""); void load();
   };
   return (
@@ -439,7 +459,7 @@ export function MyOrdersTab() {
 }
 
 /* ───────────── Espace vendeur : Ma boutique ───────────── */
-const SHOP_TABS = [["tableau", "Tableau de bord", TrendingUp], ["boutique", "Ma page", Palette], ["produits", "Produits et prestations", Package], ["commandes", "Commandes", ShoppingBag], ["agenda", "Agenda et rendez-vous", CalendarDays], ["paiements", "Argent et virements", Banknote], ["statut", "Mon statut", FileText]] as const;
+const SHOP_TABS = [["tableau", "Tableau de bord", TrendingUp], ["boutique", "Ma page", Palette], ["site", "Mon site premium", Sparkles], ["produits", "Produits et prestations", Package], ["commandes", "Commandes", ShoppingBag], ["agenda", "Agenda et rendez-vous", CalendarDays], ["paiements", "Argent et virements", Banknote], ["statut", "Mon statut", FileText]] as const;
 
 export function MyShop() {
   const s = useSession();
@@ -478,6 +498,7 @@ export function MyShop() {
           {tab === "tableau" && <Dashboard shop={shop} go={(t) => setParams({ tab: t })} />}
           {tab === "agenda" && <AgendaTab shop={shop} reload={reload} />}
           {tab === "boutique" && <ShopForm shop={shop} onSaved={reload} />}
+          {tab === "site" && <SiteEditor shop={shop} reload={reload} />}
           {tab === "produits" && <ProductsTab shop={shop} />}
           {tab === "commandes" && <SellerOrders shop={shop} />}
           {tab === "paiements" && <Payments shop={shop} reload={reload} goStatus={() => setParams({ tab: "statut" })} />}
@@ -857,7 +878,7 @@ function SellerOrders({ shop }: { shop: Shop }) {
   const [track, setTrack] = useState<Record<string, string>>({});
   const update = async (o: OrderShop, status: string) => {
     const { error } = await supabase!.from("order_shops").update({ status, tracking: track[o.id] ?? o.tracking }).eq("id", o.id);
-    if (error) toast("Mise à jour impossible", "error"); else { toast("Commande mise à jour"); reload(); }
+    if (error) toast("Mise à jour impossible", "error"); else { toast("Commande mise à jour"); notify("order_status", o.id); reload(); }
   };
   const paid = (list ?? []).filter((o) => o.orders?.status === "payee");
   const revenue = paid.reduce((n, o) => n + o.payout_cents, 0);
