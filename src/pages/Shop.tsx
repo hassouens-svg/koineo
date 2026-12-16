@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { AlertTriangle, ArrowRight, BadgeCheck, Banknote, Check, Clock, Copy, CreditCard, ExternalLink, Eye, FileText, ImagePlus, Loader2, MapPin, MessageSquare, Minus, Package, Palette, Pencil, Plus, Search, Send, Share2, ShieldCheck, ShoppingBag, Sparkles, Store, Trash2, Truck, Upload, X } from "lucide-react";
+import { CalendarDays, TrendingUp, AlertTriangle, ArrowRight, BadgeCheck, Banknote, Check, Clock, Copy, CreditCard, ExternalLink, Eye, FileText, ImagePlus, Loader2, MapPin, MessageSquare, Minus, Package, Palette, Pencil, Plus, Search, Send, Share2, ShieldCheck, ShoppingBag, Sparkles, Store, Trash2, Truck, Upload, X } from "lucide-react";
 import { Drawer, Empty, Toggle } from "../components/ui";
 import { CATS } from "../data/vitrine";
+import { AgendaTab, Dashboard, OptionsEditor, OptionsPicker, SlotPicker } from "./Agenda";
 import { toast } from "../lib/demo";
 import { useSession } from "../lib/session";
 import { supabase } from "../lib/supabase";
 import {
   CONTACT_RULE, LEGAL, ORDER_STATUS, PAYOUT_STATUS, PLACE, THEMES, addToCart, api, cartCount, clearCart, dbError, eur, getOrder, getProduct, getShop, hasContact, listProducts, listShops, myOrders, myProducts, myShop,
-  orderMessages, partStatus, setQty, share, shopLink, shopOrders, slugify, toCents, uploadPhoto, useCart, useQuery, type LegalStatus, type Order, type OrderMessage, type OrderShop, type PayoutSummary, type Product, type Shop, type Theme,
+  orderMessages, lineKey, hasAgenda, type ProductOption, partStatus, setQty, share, shopLink, shopOrders, slugify, toCents, uploadPhoto, useCart, useQuery, type LegalStatus, type Order, type OrderMessage, type OrderShop, type PayoutSummary, type Product, type Shop, type Theme,
 } from "../lib/shop";
 
 const Spinner = () => <div className="grid place-items-center py-20 text-nuit-300"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -207,13 +208,18 @@ export function ProductPage() {
   const [p, , loading] = useQuery(() => getProduct(id), [id]);
   const [img, setImg] = useState(0);
   const [qty, setQ] = useState(1);
+  const [choice, setChoice] = useState<Record<string, string>>({});
+  const [shopFull] = useQuery(async () => (p?.shop_id && supabase ? ((await supabase.from("shops").select("*").eq("id", p.shop_id).maybeSingle()).data as Shop | null) : null), [p?.shop_id]);
   if (!supabase) return <NotLive />;
   if (loading) return <Spinner />;
   if (!p) return <div className="wrap py-16"><Empty title="Produit introuvable"><Link to="/marketplace" className="text-ciel-600">Voir la Marketplace</Link></Empty></div>;
   const own = !!s?.id && (p.shops as { owner_id?: string } | undefined)?.owner_id === s.id;
   const svc = p.kind === "prestation";
   const buyable = (p.shops as { published?: boolean } | undefined)?.published !== false && p.stock !== 0 && p.active;
-  const add = (go: boolean) => { addToCart(p, qty); toast("Ajouté au panier"); if (go) nav("/panier"); };
+  const options = (p.options ?? []).filter((o: ProductOption) => o.name && o.values?.length);
+  const missing = options.find((o) => !choice[o.name]);
+  const agenda = svc && hasAgenda(shopFull);
+  const add = (go: boolean) => { if (missing) { toast(`Choisissez « ${missing.name} »`, "error"); return; } addToCart(p, qty, { choice: options.length ? choice : undefined }); toast("Ajouté au panier"); if (go) nav("/panier"); };
   return (
     <div className="wrap py-8">
       <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-[12px] text-nuit-300"><Link to="/marketplace">Marketplace</Link> / <Link to={`/boutiques/${p.shops?.slug}`}>{p.shops?.name}</Link> / <span className="text-nuit-500">{p.title}</span></nav>
@@ -231,8 +237,9 @@ export function ProductPage() {
             {svc ? (
               <div className="mt-2 grid gap-1 text-[13px] text-nuit-500">{p.duration && <span className="flex items-center gap-1.5"><Clock className="h-4 w-4 text-nuit-300" />{p.duration}</span>}{p.place && <span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-nuit-300" />{PLACE[p.place]}</span>}{p.stock !== null && <span>{p.stock === 0 ? "Complet" : `${p.stock} place${p.stock > 1 ? "s" : ""} disponible${p.stock > 1 ? "s" : ""}`}</span>}</div>
             ) : <div className="mt-1 text-[13px] text-nuit-400">{p.stock === null ? "En stock" : p.stock === 0 ? "Épuisé" : `${p.stock} disponible${p.stock > 1 ? "s" : ""}`}</div>}
-            {buyable && !own ? (
+            {buyable && !own && agenda && shopFull ? <SlotPicker p={p} shop={shopFull} btn="btn-accent" /> : buyable && !own ? (
               <>
+                {!!options.length && <OptionsPicker options={options} value={choice} onChange={setChoice} />}
                 <div className="mt-5 flex items-center gap-3">
                   <span className="text-[13px] text-nuit-400">Quantité</span>
                   <div className="flex items-center border border-ligne"><button onClick={() => setQ(Math.max(1, qty - 1))} className="grid h-10 w-10 place-items-center" aria-label="Moins"><Minus className="h-4 w-4" /></button><span className="w-8 text-center text-[15px] font-medium">{qty}</span><button onClick={() => setQ(Math.min(p.stock ?? 99, qty + 1))} className="grid h-10 w-10 place-items-center" aria-label="Plus"><Plus className="h-4 w-4" /></button></div>
@@ -247,7 +254,7 @@ export function ProductPage() {
             )}
             <ul className="mt-6 grid gap-2 border-t border-ligne pt-5 text-[13px] text-nuit-400">
               <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-ciel" />Paiement protégé : le vendeur est payé après la remise</li>
-              <li className="flex items-center gap-2"><MessageSquare className="h-4 w-4 text-ciel" />{svc ? "Vous fixez le rendez-vous dans la messagerie de la commande" : "Retrait ou livraison au choix dans le panier"}</li>
+              <li className="flex items-center gap-2"><MessageSquare className="h-4 w-4 text-ciel" />{svc ? (agenda ? "Vous choisissez votre créneau dans l'agenda du vendeur" : "Vous fixez le rendez-vous dans la messagerie de la commande") : "Retrait ou livraison au choix dans le panier"}</li>
             </ul>
           </div>
         </aside>
@@ -287,7 +294,7 @@ export function CartPage() {
     if (!s) { nav("/connexion?next=/panier"); return; }
     setBusy(true);
     try {
-      const r = await api<{ url: string }>("checkout", { items: cart.map((l) => ({ id: l.id, qty: l.qty })), delivery: Object.fromEntries(groups.map((g) => [g.id, g.mode])) });
+      const r = await api<{ url: string }>("checkout", { items: cart.map((l) => ({ id: l.id, qty: l.qty, choice: l.choice, booking: l.booking })), delivery: Object.fromEntries(groups.map((g) => [g.id, g.mode])) });
       location.href = r.url;
     } catch (e) { toast((e as Error).message, "error"); setBusy(false); }
   };
@@ -302,14 +309,14 @@ export function CartPage() {
             <section key={g.id} className="card">
               <div className="flex items-center justify-between border-b border-ligne px-5 py-3"><Link to={`/boutiques/${g.shop?.slug ?? ""}`} className="flex items-center gap-2 text-[14px] font-semibold"><Store className="h-4 w-4 text-nuit-300" />{g.lines[0].shop_name}</Link><span className="text-[13px] text-nuit-400">{eur(g.subtotal)}</span></div>
               {g.lines.map((l) => (
-                <div key={l.id} className="flex items-center gap-3 border-b border-ligne px-5 py-3 last:border-0">
+                <div key={lineKey(l)} className="flex items-center gap-3 border-b border-ligne px-5 py-3 last:border-0">
                   <Link to={`/produits/${l.id}`} className="h-16 w-16 shrink-0 overflow-hidden rounded bg-nuit-50">{l.photo ? <img src={l.photo} alt="" className="img-cover" /> : <Package className="m-5 h-6 w-6 text-nuit-200" />}</Link>
-                  <div className="min-w-0 flex-1"><Link to={`/produits/${l.id}`} className="line-clamp-2 text-[14px] font-medium">{l.title}</Link><div className="text-[13px] text-nuit-400">{eur(l.price_cents)}</div></div>
-                  <div className="flex items-center border border-ligne"><button onClick={() => setQty(l.id, l.qty - 1)} className="grid h-9 w-9 place-items-center" aria-label="Moins"><Minus className="h-3.5 w-3.5" /></button><span className="w-7 text-center text-[14px]">{l.qty}</span><button onClick={() => setQty(l.id, l.qty + 1)} className="grid h-9 w-9 place-items-center" aria-label="Plus"><Plus className="h-3.5 w-3.5" /></button></div>
-                  <button onClick={() => setQty(l.id, 0)} className="grid h-9 w-9 place-items-center text-nuit-300 hover:text-bordeaux" aria-label="Retirer"><Trash2 className="h-4 w-4" /></button>
+                  <div className="min-w-0 flex-1"><Link to={`/produits/${l.id}`} className="line-clamp-2 text-[14px] font-medium">{l.title}</Link>{l.variant && <div className="text-[12px] text-nuit-500">{l.variant}</div>}<div className="text-[13px] text-nuit-400">{eur(l.price_cents)}</div></div>
+                  <div className="flex items-center border border-ligne"><button onClick={() => setQty(lineKey(l), l.qty - 1)} className="grid h-9 w-9 place-items-center" aria-label="Moins"><Minus className="h-3.5 w-3.5" /></button><span className="w-7 text-center text-[14px]">{l.qty}</span><button onClick={() => setQty(lineKey(l), l.qty + 1)} className="grid h-9 w-9 place-items-center" aria-label="Plus"><Plus className="h-3.5 w-3.5" /></button></div>
+                  <button onClick={() => setQty(lineKey(l), 0)} className="grid h-9 w-9 place-items-center text-nuit-300 hover:text-bordeaux" aria-label="Retirer"><Trash2 className="h-4 w-4" /></button>
                 </div>
               ))}
-              {g.shop && g.svcOnly && <div className="bg-nuit-50/60 px-5 py-3 text-[13px] text-nuit-500">Prestation : après le paiement, vous fixez le rendez-vous avec le vendeur dans la messagerie de la commande.</div>}
+              {g.shop && g.svcOnly && <div className="bg-nuit-50/60 px-5 py-3 text-[13px] text-nuit-500">{g.lines.some((l) => l.booking) ? "Prestation : votre rendez-vous est réservé, il sera confirmé dès le paiement." : "Prestation : après le paiement, vous fixez le rendez-vous avec le vendeur dans la messagerie de la commande."}</div>}
               {g.shop && !g.svcOnly && (
                 <div className="grid gap-2 bg-nuit-50/60 px-5 py-3 sm:grid-cols-2">
                   {g.shop.pickup && <label className={`chip cursor-pointer ${g.mode === "retrait" ? "chip-on" : "chip-off"}`}><input type="radio" className="sr-only" checked={g.mode === "retrait"} onChange={() => setDelivery((d) => ({ ...d, [g.id]: "retrait" }))} /><MapPin className="h-3.5 w-3.5" />Retrait {g.shop.city ? `à ${g.shop.city}` : "sur place"} · gratuit</label>}
@@ -369,7 +376,7 @@ export function OrderCard({ o }: { o: Order }) {
       {o.order_shops?.map((part) => (
         <div key={part.id} className="border-b border-ligne px-5 py-4 last:border-0">
           <div className="flex flex-wrap items-center justify-between gap-2"><Link to={`/boutiques/${part.shops?.slug}`} className="flex items-center gap-2 text-[14px] font-medium"><Store className="h-4 w-4 text-nuit-300" />{part.shops?.name}</Link>{o.status === "payee" && <Badge s={part.status} d={part.delivery} />}</div>
-          {part.order_items?.map((it) => <div key={it.id} className="mt-2 flex items-center gap-3 text-[14px]"><div className="h-10 w-10 shrink-0 overflow-hidden rounded bg-nuit-50">{it.photo && <img src={it.photo} alt="" className="img-cover" />}</div><span className="flex-1">{it.qty} × {it.title}</span><span className="text-nuit-500">{eur(it.unit_cents * it.qty)}</span></div>)}
+          {part.order_items?.map((it) => <div key={it.id} className="mt-2 flex items-center gap-3 text-[14px]"><div className="h-10 w-10 shrink-0 overflow-hidden rounded bg-nuit-50">{it.photo && <img src={it.photo} alt="" className="img-cover" />}</div><span className="flex-1">{it.qty} × {it.title}{it.variant && <span className="block text-[12px] text-nuit-400">{it.variant}</span>}</span><span className="text-nuit-500">{eur(it.unit_cents * it.qty)}</span></div>)}
           <div className="mt-2 text-[13px] text-nuit-400">{part.delivery === "prestation" ? "Prestation : fixez le rendez-vous dans la messagerie" : part.delivery === "retrait" ? `Retrait${part.shops?.city ? ` à ${part.shops.city}` : ""}${part.shops?.pickup_info ? ` · ${part.shops.pickup_info}` : ""}` : `Livraison ${part.shipping_cents ? eur(part.shipping_cents) : "offerte"}`}{part.tracking ? ` · Suivi : ${part.tracking}` : ""}</div>
           {o.status === "payee" && <OrderChat partId={part.id} who="acheteur" />}
         </div>
@@ -427,13 +434,13 @@ export function MyOrdersTab() {
 }
 
 /* ───────────── Espace vendeur : Ma boutique ───────────── */
-const SHOP_TABS = [["boutique", "Ma page", Palette], ["produits", "Produits et prestations", Package], ["commandes", "Commandes", ShoppingBag], ["paiements", "Argent et virements", Banknote], ["statut", "Mon statut", FileText]] as const;
+const SHOP_TABS = [["tableau", "Tableau de bord", TrendingUp], ["boutique", "Ma page", Palette], ["produits", "Produits et prestations", Package], ["commandes", "Commandes", ShoppingBag], ["agenda", "Agenda et rendez-vous", CalendarDays], ["paiements", "Argent et virements", Banknote], ["statut", "Mon statut", FileText]] as const;
 
 export function MyShop() {
   const s = useSession();
   const [params, setParams] = useSearchParams();
   const [shop, reload, loading] = useQuery(() => (s?.id ? myShop(s.id) : Promise.resolve(null)), [s?.id]);
-  const tab = params.get("tab") ?? "boutique";
+  const tab = params.get("tab") ?? "tableau";
   // Retour du formulaire Stripe : on met à jour l'état des paiements.
   useEffect(() => {
     const st = params.get("stripe");
@@ -463,6 +470,8 @@ export function MyShop() {
           {SHOP_TABS.map(([k, l, I]) => <button key={k} onClick={() => setParams({ tab: k })} className={`flex shrink-0 items-center gap-3 rounded px-3 py-2.5 text-left text-[14px] ${tab === k ? "bg-nuit-50 font-medium text-nuit" : "text-nuit-400 hover:text-nuit"}`}><I className="h-4 w-4" strokeWidth={1.7} />{l}</button>)}
         </nav>
         <div className="min-w-0">
+          {tab === "tableau" && <Dashboard shop={shop} go={(t) => setParams({ tab: t })} />}
+          {tab === "agenda" && <AgendaTab shop={shop} reload={reload} />}
           {tab === "boutique" && <ShopForm shop={shop} onSaved={reload} />}
           {tab === "produits" && <ProductsTab shop={shop} />}
           {tab === "commandes" && <SellerOrders shop={shop} />}
@@ -737,14 +746,14 @@ function StatusTab({ shop, reload }: { shop: Shop; reload: () => void }) {
   );
 }
 
-const EMPTY_P = { title: "", description: "", price: "", stock: "", photos: [] as string[], active: true, kind: "produit" as "produit" | "prestation", duration: "", place: "sur_place", category: "" };
+const EMPTY_P = { title: "", description: "", price: "", stock: "", photos: [] as string[], active: true, kind: "produit" as "produit" | "prestation", duration: "", place: "sur_place", category: "", options: [] as ProductOption[] };
 function ProductsTab({ shop }: { shop: Shop }) {
   const s = useSession();
   const [list, reload, loading] = useQuery(() => myProducts(shop.id), [shop.id]);
   const [edit, setEdit] = useState<Product | "new" | null>(null);
   const [f, setF] = useState(EMPTY_P);
   const [busy, setBusy] = useState(false);
-  const open = (p: Product | "new") => { setEdit(p); setF(p === "new" ? EMPTY_P : { title: p.title, description: p.description ?? "", price: (p.price_cents / 100).toString().replace(".", ","), stock: p.stock === null ? "" : String(p.stock), photos: p.photos, active: p.active, kind: p.kind ?? "produit", duration: p.duration ?? "", place: p.place ?? "sur_place", category: p.category ?? "" }); };
+  const open = (p: Product | "new") => { setEdit(p); setF(p === "new" ? EMPTY_P : { title: p.title, description: p.description ?? "", price: (p.price_cents / 100).toString().replace(".", ","), stock: p.stock === null ? "" : String(p.stock), photos: p.photos, active: p.active, kind: p.kind ?? "produit", duration: p.duration ?? "", place: p.place ?? "sur_place", category: p.category ?? "", options: p.options ?? [] }); };
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const price_cents = toCents(f.price);
@@ -752,7 +761,7 @@ function ProductsTab({ shop }: { shop: Shop }) {
     if (hasContact(f.title, f.description, f.duration)) { toast(CONTACT_RULE, "error"); return; }
     setBusy(true);
     const svc = f.kind === "prestation";
-    const row = { shop_id: shop.id, title: f.title.trim(), description: f.description || null, price_cents, stock: f.stock === "" ? null : Math.max(0, parseInt(f.stock) || 0), photos: f.photos, active: f.active, kind: f.kind, duration: svc ? f.duration.trim() || null : null, place: svc ? f.place : null, category: f.category || null };
+    const row = { shop_id: shop.id, title: f.title.trim(), description: f.description || null, price_cents, stock: f.stock === "" ? null : Math.max(0, parseInt(f.stock) || 0), photos: f.photos, active: f.active, kind: f.kind, duration: svc ? f.duration.trim() || null : null, place: svc ? f.place : null, category: f.category || null, ...(f.options.length || (edit !== "new" && (edit as Product).options?.length) ? { options: f.options.map((o) => ({ name: o.name.trim(), values: o.values.map((v) => v.trim()).filter(Boolean) })).filter((o) => o.name && o.values.length) } : {}) };
     const { error } = edit === "new" ? await supabase!.from("products").insert(row) : await supabase!.from("products").update(row).eq("id", (edit as Product).id);
     setBusy(false);
     if (error) { toast("Enregistrement impossible : " + dbError(error.message), "error"); return; }
@@ -795,13 +804,14 @@ function ProductsTab({ shop }: { shop: Shop }) {
           <TrustRule />
           <div><span className="label">Photos (6 maximum)</span>
             <div className="flex flex-wrap gap-2">
-              {f.photos.map((u) => <div key={u} className="relative h-20 w-20 overflow-hidden rounded"><img src={u} alt="" className="img-cover" /><button type="button" onClick={() => setF((x) => ({ ...x, photos: x.photos.filter((y) => y !== u) }))} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-white/90" aria-label="Retirer"><X className="h-3.5 w-3.5" /></button></div>)}
+              {f.photos.map((u, i) => <div key={u} className={`relative h-20 w-20 overflow-hidden rounded ${i === 0 ? "ring-2 ring-bordeaux" : ""}`}><img src={u} alt="" className="img-cover" /><button type="button" onClick={() => setF((x) => ({ ...x, photos: x.photos.filter((y) => y !== u) }))} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-white/90" aria-label="Retirer"><X className="h-3.5 w-3.5" /></button>{i === 0 ? <span className="absolute inset-x-0 bottom-0 bg-bordeaux py-0.5 text-center text-[10px] text-white">Principale</span> : <button type="button" onClick={() => setF((x) => ({ ...x, photos: [u, ...x.photos.filter((y) => y !== u)] }))} className="absolute inset-x-0 bottom-0 bg-nuit/80 py-0.5 text-center text-[10px] text-white">Mettre en 1er</button>}</div>)}
               {f.photos.length < 6 && <label className="grid h-20 w-20 cursor-pointer place-items-center rounded border border-dashed border-nuit-200 bg-nuit-50 text-nuit-300 hover:border-nuit">{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}<input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => addPhotos(e.target.files)} /></label>}
             </div>
           </div>
           <div><label className="label">{f.kind === "prestation" ? "Nom de la prestation *" : "Nom du produit *"}</label><input required minLength={2} maxLength={100} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className="input" placeholder={f.kind === "prestation" ? "Ex. Tresses africaines, cours de piano (1 h)" : ""} /></div>
           <div><label className="label">Description</label><textarea rows={4} maxLength={3000} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className="input resize-none" placeholder={f.kind === "prestation" ? "Ce qui est compris, comment ça se passe, ce qu'il faut prévoir…" : "Taille, matière, état, conditions…"} /></div>
           <div><label className="label">Catégorie</label><select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} className="input"><option value="">Choisir…</option>{CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><p className="mt-1 text-[12px] text-nuit-400">Elle aide les membres à vous trouver dans la Marketplace.</p></div>
+          {f.kind === "produit" && <OptionsEditor value={f.options} onChange={(options) => setF({ ...f, options })} />}
           {f.kind === "prestation" && <div className="grid grid-cols-2 gap-3"><div><label className="label">Durée</label><input maxLength={60} value={f.duration} onChange={(e) => setF({ ...f, duration: e.target.value })} className="input" placeholder="Ex. 1 h 30" /></div><div><label className="label">Où ?</label><select value={f.place} onChange={(e) => setF({ ...f, place: e.target.value })} className="input">{Object.entries(PLACE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></div>}
           <div className="grid grid-cols-2 gap-3"><div><label className="label">Prix (€) *</label><input required inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} className="input" placeholder="12,50" /></div><div><label className="label">{f.kind === "prestation" ? "Places" : "Stock"}</label><input inputMode="numeric" value={f.stock} onChange={(e) => setF({ ...f, stock: e.target.value.replace(/\D/g, "") })} className="input" placeholder="Illimité" /></div></div>
           <div className="flex items-center justify-between"><span className="text-[14px]">En vente</span><Toggle on={f.active} onChange={(v) => setF({ ...f, active: v })} /></div>
@@ -831,7 +841,7 @@ function SellerOrders({ shop }: { shop: Shop }) {
             return (
               <div key={o.id} className="card p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2"><div className="text-[14px] font-semibold">Commande n° {o.orders?.number} <span className="font-normal text-nuit-300">· {date(o.orders?.paid_at || o.created_at)}</span></div><Badge s={o.orders?.status === "payee" ? o.status : o.orders?.status ?? o.status} d={o.orders?.status === "payee" ? o.delivery : undefined} /></div>
-                {o.order_items?.map((it) => <div key={it.id} className="mt-2 text-[14px]">{it.qty} × {it.title} <span className="text-nuit-400">· {eur(it.unit_cents * it.qty)}</span></div>)}
+                {o.order_items?.map((it) => <div key={it.id} className="mt-2 text-[14px]">{it.qty} × {it.title} <span className="text-nuit-400">· {eur(it.unit_cents * it.qty)}</span>{it.variant && <div className="text-[13px] font-medium text-bordeaux">{it.variant}</div>}</div>)}
                 <div className="mt-3 grid gap-1 text-[13px] text-nuit-500">
                   {o.orders?.shipping_address?.name && <div>Acheteur : {o.orders.shipping_address.name}</div>}
                   <div>{o.delivery === "prestation" ? "Prestation : fixez le rendez-vous avec l'acheteur dans la messagerie" : o.delivery === "retrait" ? "Retrait sur place" : `Livraison : ${a ? [a.line1, a.line2, a.postal_code, a.city, a.country].filter(Boolean).join(", ") : "adresse en attente"}`}</div>

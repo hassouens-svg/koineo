@@ -27,7 +27,8 @@ import { ComingSoon, Help, LaunchHome } from "./pages/Launch";
 import { NewPassword } from "./pages/Auth";
 import LaunchAdmin from "./pages/admin/LaunchAdmin";
 import { supabase } from "./lib/supabase";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import Welcome from "./pages/Welcome";
 import { Toaster } from "./lib/demo";
 import { Companies, CompanyPage, EventPage, Events, SearchPage, TenderPage } from "./pages/More";
 
@@ -59,6 +60,11 @@ export default function App() {
     const { data } = supabase.auth.onAuthStateChange((e) => { if (e === "PASSWORD_RECOVERY") nav("/nouveau-mot-de-passe"); });
     return () => data.subscription.unsubscribe();
   }, [nav]);
+  // Nouveau compte (e-mail ou Google) : on passe d'abord par le paramétrage du compte.
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (s?.needsWelcome && !/^\/(bienvenue|connexion|inscription|nouveau-mot-de-passe|legal|aide)/.test(pathname)) nav("/bienvenue", { replace: true });
+  }, [s?.needsWelcome, pathname, nav]);
   useEffect(() => {
     if (!splash) return;
     const t = setTimeout(() => { setSplash(false); try { sessionStorage.setItem("koineo-splash", "1"); } catch { /* ignore */ } }, 2700);
@@ -120,6 +126,7 @@ export default function App() {
           <Route path="proposer" element={<Member><Ex pole="Marketplace"><Publish /></Ex></Member>} />
         </Route>
         <Route element={<SiteLayout footer={false} />}><Route path="carte" element={<Ex pole="KOINÉO Map"><Suspense fallback={<div className="h-[calc(100dvh-120px)] bg-nuit-50" />}><MapPage /></Suspense></Ex>} /></Route>
+        <Route path="bienvenue" element={<Member><Welcome /></Member>} />
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Register />} />
         <Route path="mot-de-passe" element={<ForgotPassword />} />

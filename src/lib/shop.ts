@@ -11,6 +11,7 @@ export type Shop = {
   theme: Theme; highlights: string[]; published: boolean;
   legal_status: LegalStatus; siret: string | null; verification: "aucune" | "en_attente" | "validee" | "refusee"; verification_note: string | null;
   documents: { path: string; name: string; at: string }[];
+  availability?: Record<string, string[]>; slot_minutes?: number; booking_mode?: "demande" | "direct"; booking_notice_hours?: number;
 };
 export type Theme = "nuit" | "bordeaux" | "or" | "ciel";
 export type LegalStatus = "particulier" | "micro" | "societe" | "association";
@@ -38,9 +39,11 @@ export const dbError = (m: string) => (/téléphone|messagerie/.test(m) ? CONTAC
 export type Product = {
   id: string; shop_id: string; title: string; description: string | null; price_cents: number; stock: number | null;
   photos: string[]; category: string | null; active: boolean; created_at: string; kind: "produit" | "prestation"; duration: string | null; place: string | null;
+  options?: ProductOption[];
   shops?: Pick<Shop, "name" | "slug" | "city" | "charges_enabled" | "logo_url">;
 };
-export type OrderItem = { id: string; product_id: string | null; title: string; photo: string | null; unit_cents: number; qty: number; order_shop_id: string };
+export type ProductOption = { name: string; values: string[] };
+export type OrderItem = { id: string; product_id: string | null; title: string; photo: string | null; unit_cents: number; qty: number; order_shop_id: string; variant?: string | null };
 export type OrderShop = {
   id: string; order_id: string; shop_id: string; subtotal_cents: number; shipping_cents: number; fee_cents: number; payout_cents: number;
   delivery: "retrait" | "livraison" | "prestation"; status: string; tracking: string | null; transfer_id: string | null; transfer_error: string | null; created_at: string;
@@ -63,7 +66,8 @@ export const partStatus = (s: string, delivery?: string) => (delivery === "prest
 export const PAYOUT_STATUS: Record<string, string> = { demandee: "En attente de validation", payee: "Virement envoyé", refusee: "Refusée", erreur: "À reprendre par l'équipe" };
 
 /* ─── Panier (dans le navigateur) ─── */
-export type CartLine = { id: string; qty: number; title: string; price_cents: number; photo?: string; shop_id: string; shop_name: string; stock: number | null; kind?: "produit" | "prestation" };
+export type CartLine = { id: string; key?: string; qty: number; title: string; price_cents: number; photo?: string; shop_id: string; shop_name: string; stock: number | null; kind?: "produit" | "prestation"; choice?: Record<string, string>; variant?: string; booking?: string };
+export const lineKey = (l: CartLine) => l.key ?? l.id;
 const CKEY = "koineo-cart";
 const subs = new Set<() => void>();
 let cart: CartLine[] = load();
@@ -75,15 +79,17 @@ export function useCart() {
   return useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => cart);
 }
 export const cartCount = (c: CartLine[]) => c.reduce((n, l) => n + l.qty, 0);
-export function addToCart(p: Product, qty = 1) {
-  const max = p.stock ?? 99;
-  const cur = cart.find((l) => l.id === p.id);
+export function addToCart(p: Product, qty = 1, extra: { choice?: Record<string, string>; booking?: string; when?: string } = {}) {
+  const max = extra.booking ? 1 : p.stock ?? 99;
+  const variant = [Object.entries(extra.choice ?? {}).map(([k, v]) => `${k} : ${v}`).join(" · "), extra.when].filter(Boolean).join(" · ") || undefined;
+  const key = [p.id, variant ?? "", extra.booking ?? ""].join("|");
+  const cur = cart.find((l) => lineKey(l) === key);
   const next = cur
-    ? cart.map((l) => (l.id === p.id ? { ...l, qty: Math.min(l.qty + qty, max) } : l))
-    : [...cart, { id: p.id, qty: Math.min(qty, max), title: p.title, price_cents: p.price_cents, photo: p.photos[0], shop_id: p.shop_id, shop_name: p.shops?.name ?? "Boutique", stock: p.stock, kind: p.kind }];
+    ? cart.map((l) => (lineKey(l) === key ? { ...l, qty: Math.min(l.qty + qty, max) } : l))
+    : [...cart, { id: p.id, key, qty: Math.min(qty, max), title: p.title, price_cents: p.price_cents, photo: p.photos[0], shop_id: p.shop_id, shop_name: p.shops?.name ?? "Boutique", stock: extra.booking ? 1 : p.stock, kind: p.kind, choice: extra.choice, variant, booking: extra.booking }];
   save(next);
 }
-export const setQty = (id: string, qty: number) => save(qty <= 0 ? cart.filter((l) => l.id !== id) : cart.map((l) => (l.id === id ? { ...l, qty: Math.min(qty, l.stock ?? 99) } : l)));
+export const setQty = (key: string, qty: number) => save(qty <= 0 ? cart.filter((l) => lineKey(l) !== key) : cart.map((l) => (lineKey(l) === key ? { ...l, qty: Math.min(qty, l.stock ?? 99) } : l)));
 export const clearCart = () => save([]);
 
 /* ─── Appels serveur (paiement, Stripe) ─── */
@@ -190,3 +196,33 @@ export async function share(title: string, url: string) {
   } catch { return "annule"; }
   try { await navigator.clipboard.writeText(url); return "copie"; } catch { return "echec"; }
 }
+
+/* ─── Rendez-vous ─── */
+export type Booking = { id: string; shop_id: string; product_id: string | null; buyer_id: string; title: string; starts_at: string; note: string | null; seller_note: string | null; status: "demandee" | "acceptee" | "refusee" | "annulee" | "payee" | "terminee"; created_at: string; shops?: Pick<Shop, "name" | "slug">; products?: Pick<Product, "price_cents" | "photos" | "id"> | null };
+export const BOOKING_STATUS: Record<string, string> = { demandee: "En attente du vendeur", acceptee: "Accepté · à payer", refusee: "Refusé", annulee: "Annulé", payee: "Confirmé et payé", terminee: "Réalisé" };
+export const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+export const hasAgenda = (s?: Partial<Shop> | null) => !!s?.availability && Object.values(s.availability).some((r) => r?.length);
+/** Créneaux libres d'un jour, d'après les horaires du vendeur. */
+export function daySlots(shop: Partial<Shop>, day: Date, taken: Set<number>): Date[] {
+  const wd = ((day.getDay() + 6) % 7) + 1; // 1 = lundi
+  const ranges = shop.availability?.[String(wd)] ?? [];
+  const step = shop.slot_minutes ?? 60;
+  const min = Date.now() + (shop.booking_notice_hours ?? 24) * 3600e3;
+  const out: Date[] = [];
+  for (const r of ranges) {
+    const m = /^(\d{2}):(\d{2})-(\d{2}):(\d{2})$/.exec(r);
+    if (!m) continue;
+    const start = +m[1] * 60 + +m[2], end = +m[3] * 60 + +m[4];
+    for (let t = start; t + step <= end; t += step) {
+      const d = new Date(day); d.setHours(Math.floor(t / 60), t % 60, 0, 0);
+      if (d.getTime() >= min && !taken.has(d.getTime())) out.push(d);
+    }
+  }
+  return out;
+}
+export async function takenSlots(shopId: string): Promise<Set<number>> {
+  if (!supabase) return new Set();
+  const { data } = await supabase.rpc("taken_slots", { shop: shopId });
+  return new Set(((data ?? []) as string[]).map((x) => new Date(x).getTime()));
+}
+export const fmtSlot = (d: string | Date) => new Date(d).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });

@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion";
+import { MyBookings } from "./Agenda";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowRight, Bookmark, Briefcase, Calendar, Camera, Check, Download, Eye, FileText, Heart, ImagePlus, MapPin, MessageSquare, Package, Sparkles, Star, Trash2, TrendingUp, Users, } from "lucide-react";
@@ -13,7 +14,7 @@ import { MyOrdersTab } from "./Shop";
 
 const TABS = [
   ["profil", "Mon profil", Users], ["annonces", "Mes annonces", Package], ["services", "Mes services", Briefcase], ["commandes", "Mes commandes", FileText],
-  ["reservations", "Mes réservations", Calendar], ["candidatures", "Mes candidatures", Bookmark], ["favoris", "Mes favoris", Heart], ["connexions", "Mes connexions", Users],
+  ["reservations", "Mes réservations", Calendar], ["rendez-vous", "Mes rendez-vous", Calendar], ["candidatures", "Mes candidatures", Bookmark], ["favoris", "Mes favoris", Heart], ["connexions", "Mes connexions", Users],
   ["avis", "Mes avis", Star], ["confidentialite", "Confidentialité", Eye], ["geo", "Préférences géographiques", MapPin],
 ] as const;
 
@@ -38,7 +39,7 @@ export function MySpace() {
   const del = useDrawer<boolean>();
   const examples = useExamples();
   const real = !!s.id && !!supabase;
-  const tabs = examples ? TABS : TABS.filter(([k]) => ["profil", "commandes", "confidentialite"].includes(k));
+  const tabs = examples ? TABS : TABS.filter(([k]) => ["profil", "commandes", "rendez-vous", "confidentialite"].includes(k));
   const [delOpen, setDelOpen] = useState(false);
   const nav = useNavigate();
   const exportData = () => {
@@ -92,6 +93,7 @@ export function MySpace() {
             )}
             {tab === "services" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes services</h2>{["Accompagnement marketing", "Audit de communication"].map((t, i) => <Row key={t} cols="grid-cols-[1fr_auto_auto]"><div className="font-medium">{t}</div><span className="text-nuit-400">{["12 demandes", "4 demandes"][i]}</span><Status s="En ligne" /></Row>)}</>)}
             {tab === "commandes" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes achats</h2><MyOrdersTab /></>)}
+            {tab === "rendez-vous" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes rendez-vous</h2><MyBookings /></>)}
             {tab === "reservations" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes réservations</h2><Row cols="grid-cols-[1fr_auto_auto]"><div><div className="font-medium">Tresses & soins naturels</div><div className="text-[12px] text-nuit-300">Grâce Beauté · sam. 20 déc. · 10 h</div></div><Status s={cancelled ? "Annulée" : "Confirmée"} />{cancelled ? <span className="text-[13px] text-nuit-300">—</span> : <button onClick={() => { setCancelled(true); toast("Réservation annulée. Le prestataire est prévenu.", "info"); }} className="text-[13px] text-bordeaux">Annuler</button>}</Row></>)}
             {tab === "candidatures" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes candidatures</h2>{JOBS.slice(0, 3).map((j, i) => <Row key={j.id} cols="grid-cols-[1fr_auto]"><div><div className="font-medium">{j.title}</div><div className="text-[12px] text-nuit-300">{j.company} · envoyée {j.posted}</div></div><Status s={["Envoyée", "Entretien proposé", "Refusée"][i]} /></Row>)}</>)}
             {tab === "favoris" && (<><h2 className="mb-4 text-[20px] font-semibold">Mes favoris</h2>{LISTINGS.slice(0, 4).map((l) => <Row key={l.id} cols="grid-cols-[64px_1fr_auto]"><img src={l.photo} alt="" className="h-12 w-16 rounded object-cover" /><Link to={`/annonces/${l.id}`} className="font-medium hover:text-ciel-600">{l.title}</Link><span>{l.price}</span></Row>)}</>)}

@@ -55,8 +55,10 @@ async function markPaid(st: Stripe, db: ReturnType<typeof admin>, s: Stripe.Chec
     .eq("id", id).eq("status", "en_attente").select().single();
   if (!order) return;
 
-  const { data: items } = await db.from("order_items").select("product_id,qty").eq("order_id", id);
+  const { data: items } = await db.from("order_items").select("product_id,qty,booking_id").eq("order_id", id);
   for (const it of items ?? []) if (it.product_id) await db.rpc("take_stock", { p: it.product_id, n: it.qty });
+  const bookings = (items ?? []).map((it) => it.booking_id).filter(Boolean);
+  if (bookings.length) await db.from("bookings").update({ status: "payee" }).in("id", bookings).eq("status", "acceptee");
 
   // La part de chaque vendeur reste sur le compte KOINÉO : il demande son virement,
   // l'équipe le valide (voir api/payout.ts).
