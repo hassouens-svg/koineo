@@ -1,0 +1,21 @@
+KOINÉO — Lignes à ajouter chez OVH pour les e-mails (Resend)
+Zone DNS de koineo-connect.com → « Ajouter une entrée ». Une ligne à la fois.
+Ne supprimez rien de ce qui existe déjà.
+
+1) Type TXT
+   Sous-domaine : resend._domainkey
+   Valeur (tout copier, d'un seul bloc) :
+p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQC/15pqn3o2d2VJJZAy9ysMMY+Sr4w/EKiJHc5X/CxAL29igxQEismxUJH5dqlRnhax3pcizDslvHWhY8gxvXAlfozMqsCimo+14fgnC0G8Zwq/tNgveEQAkdPa4Q2ULtdHjkcS7GE/sNCZ32l2niswpyzMHKB7vhnUV4qwEVWpHwIDAQAB
+
+2) Type MX
+   Sous-domaine : send
+   Priorité : 10
+   Cible : feedback-smtp.eu-west-1.amazonses.com.
+
+3) Type TXT
+   Sous-domaine : send
+   Valeur : v=spf1 include:amazonses.com ~all
+
+4) Type CNAME
+   Sous-domaine : rsend
+   Cible : send.forge.rmta.net.
