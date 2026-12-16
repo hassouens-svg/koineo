@@ -39,12 +39,15 @@ function Config() {
   };
   useEffect(() => {
     void load();
-    supabase!.from("marketplace_settings").select("*").eq("id", 1).single().then(({ data }) => { if (data) { setFee(String(data.fee_percent).replace(".", ",")); setEnabled(data.enabled); if (data.payout_limit_cents != null) setLimit(String(data.payout_limit_cents / 100)); } });
+    supabase!.from("marketplace_settings").select("*").eq("id", 1).single().then(({ data }) => { if (data) { setFee(String(data.fee_percent).replace(".", ",")); setEnabled(data.enabled); if (data.payout_limit_cents != null) setLimit(String(data.payout_limit_cents / 100)); if (data.payout_fee_cents != null) { setPFee(String(data.payout_fee_cents / 100).replace(".", ",")); setPass(!!data.pass_stripe_fees); setHasFees(true); } } });
   }, []);
+  const [pfee, setPFee] = useState("1");
+  const [pass, setPass] = useState(true);
+  const [hasFees, setHasFees] = useState(false);
   const saveSettings = async () => {
     const v = parseFloat(fee.replace(",", "."));
     if (!(v >= 0 && v <= 50)) { toast("Commission entre 0 et 50 %", "error"); return; }
-    const { error } = await supabase!.from("marketplace_settings").update({ fee_percent: v, enabled, payout_limit_cents: toCents(limit), updated_at: new Date().toISOString() }).eq("id", 1);
+    const { error } = await supabase!.from("marketplace_settings").update({ fee_percent: v, enabled, payout_limit_cents: toCents(limit), ...(hasFees ? { pass_stripe_fees: pass, payout_fee_cents: pfee.trim() ? toCents(pfee) : 0 } : {}), updated_at: new Date().toISOString() }).eq("id", 1);
     toast(error ? "Enregistrement impossible" : "Réglages enregistrés", error ? "error" : "ok");
   };
   const rows: [string, boolean, string][] = st ? [
@@ -67,7 +70,11 @@ function Config() {
       <Box title="Réglages des ventes" action={<button onClick={saveSettings} className="btn-primary btn-sm"><Save className="h-4 w-4" />Enregistrer</button>}>
         <div className="grid gap-4 p-5">
           <label className="flex items-center justify-between text-[13px] font-medium">Achats ouverts<input type="checkbox" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} className="h-4 w-4" /></label>
-          <div><label className="label">Commission KOINÉO sur chaque vente (%)</label><input value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" className="input" /><p className="mt-1.5 text-[12px] text-nuit-400">Retenue sur la part du vendeur. Les frais Stripe (environ 1,5 % + 0,25 € par carte européenne) sont prélevés sur le compte KOINÉO : une commission d'au moins 3 % les couvre.</p></div>
+          <div><label className="label">Commission KOINÉO sur chaque vente (%)</label><input value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" className="input" /><p className="mt-1.5 text-[12px] text-nuit-400">Votre part, retenue sur chaque vente du vendeur.</p></div>
+          {hasFees ? <>
+            <label className="flex items-start justify-between gap-3 text-[13px]"><span><span className="block font-medium">Frais Stripe payés par le vendeur</span><span className="block text-[12px] text-nuit-400">Les frais de carte réels de chaque paiement (environ 1,5 % + 0,25 €) sont déduits de la part du vendeur, au centime près. Votre commission reste entière.</span></span><input type="checkbox" checked={pass} onChange={(e) => setPass(e.target.checked)} className="mt-1 h-4 w-4 shrink-0" /></label>
+            <div><label className="label">Frais par virement (€)</label><input value={pfee} onChange={(e) => setPFee(e.target.value)} inputMode="decimal" className="input" /><p className="mt-1.5 text-[12px] text-nuit-400">Retenus à chaque virement demandé par le vendeur. Couvre les frais Stripe Connect (compte vendeur actif et virement).</p></div>
+          </> : <p className="bg-or-50 px-3 py-2 text-[12px] text-or-700">Pour faire payer les frais Stripe et de virement au vendeur, lancez le fichier 0012_frais.sql dans Supabase.</p>}
           <div><label className="label">Plafond de virements sans justificatif (€, par vendeur)</label><input value={limit} onChange={(e) => setLimit(e.target.value)} inputMode="decimal" className="input" /><p className="mt-1.5 text-[12px] text-nuit-400">Au-delà, le vendeur doit déposer un justificatif (SIRENE, Kbis, statuts) que vous validez dans « Justificatifs ». 2 000 € correspond au seuil de déclaration DAC7.</p></div>
         </div>
       </Box>

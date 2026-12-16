@@ -650,6 +650,7 @@ function Payments({ shop, reload, goStatus }: { shop: Shop; reload: () => void; 
               <div className="mt-4"><div className="flex justify-between text-[12px] text-nuit-400"><span>Plafond sans justificatif</span><span>{eur(sum.used_cents)} / {eur(limit)}</span></div><div className="mt-1 h-2 bg-nuit-50"><div className={`h-2 ${pct >= 100 ? "bg-bordeaux" : pct >= 80 ? "bg-or" : "bg-ciel"}`} style={{ width: `${pct}%` }} /></div></div>
             ) : <p className="mt-4 flex items-center gap-1.5 text-[13px] text-ciel-700"><BadgeCheck className="h-4 w-4" />Statut vérifié : pas de plafond KOINÉO sur vos virements.</p>}
             <button onClick={ask} disabled={!!busy || !sum.available_cents || !rib} className="btn-accent mt-5 disabled:opacity-50">{busy === "request" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Banknote className="h-4 w-4" />}Demander un virement{sum.available_cents ? ` de ${eur(sum.available_cents)}` : ""}</button>
+            {!!sum.payout_fee_cents && !!sum.available_cents && <p className="mt-2 text-[12px] text-nuit-400">{eur(sum.payout_fee_cents)} de frais de virement sont déduits à chaque demande : regroupez vos ventes pour en payer moins.</p>}
             {!rib && <p className="mt-2 text-[12px] text-nuit-400">Enregistrez d'abord votre RIB (étape 1).</p>}
           </>
         )}
@@ -845,7 +846,7 @@ function SellerOrders({ shop }: { shop: Shop }) {
                 <div className="mt-3 grid gap-1 text-[13px] text-nuit-500">
                   {o.orders?.shipping_address?.name && <div>Acheteur : {o.orders.shipping_address.name}</div>}
                   <div>{o.delivery === "prestation" ? "Prestation : fixez le rendez-vous avec l'acheteur dans la messagerie" : o.delivery === "retrait" ? "Retrait sur place" : `Livraison : ${a ? [a.line1, a.line2, a.postal_code, a.city, a.country].filter(Boolean).join(", ") : "adresse en attente"}`}</div>
-                  <div>Vous recevez <b>{eur(o.payout_cents)}</b>{o.fee_cents ? ` (commission KOINÉO ${eur(o.fee_cents)})` : ""}{o.transfer_id ? " · virement envoyé" : o.status === "livree" ? " · disponible : demandez votre virement" : " · disponible une fois la commande remise"}</div>
+                  <div>Vous recevez <b>{eur(o.payout_cents)}</b>{o.fee_cents || o.stripe_fee_cents ? ` (commission KOINÉO ${eur(o.fee_cents)}${o.stripe_fee_cents ? ` · frais de paiement ${eur(o.stripe_fee_cents)}` : ""})` : ""}{o.transfer_id ? " · virement envoyé" : o.status === "livree" ? " · disponible : demandez votre virement" : " · disponible une fois la commande remise"}</div>
                 </div>
                 {o.orders?.status === "payee" && o.status !== "livree" && (
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-ligne pt-4">

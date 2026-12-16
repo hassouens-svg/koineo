@@ -63,4 +63,22 @@ async function markPaid(st: Stripe, db: ReturnType<typeof admin>, s: Stripe.Chec
   // La part de chaque vendeur reste sur le compte KOINÉO : il demande son virement,
   // l'équipe le valide (voir api/payout.ts).
   await db.from("order_shops").update({ status: "a_preparer" }).eq("order_id", id).eq("status", "en_attente");
+
+  // Frais Stripe réels de ce paiement, répartis entre les vendeurs au prorata et déduits de leur part.
+  try {
+    const { data: settings } = await db.from("marketplace_settings").select("*").eq("id", 1).single();
+    if (charge && settings?.pass_stripe_fees) {
+      const ch = await st.charges.retrieve(charge, { expand: ["balance_transaction"] });
+      const fee = typeof ch.balance_transaction === "object" && ch.balance_transaction ? ch.balance_transaction.fee : 0;
+      const { data: parts } = await db.from("order_shops").select("id,subtotal_cents,shipping_cents,payout_cents,stripe_fee_cents").eq("order_id", id).order("created_at");
+      const list = (parts ?? []).filter((p) => !p.stripe_fee_cents);
+      const base = list.reduce((n, p) => n + p.subtotal_cents + p.shipping_cents, 0);
+      let left = fee;
+      for (const [i, p] of list.entries()) {
+        const share = i === list.length - 1 ? left : Math.round((fee * (p.subtotal_cents + p.shipping_cents)) / (base || 1));
+        left -= share;
+        if (share > 0) await db.from("order_shops").update({ stripe_fee_cents: share, payout_cents: Math.max(0, p.payout_cents - share) }).eq("id", p.id).eq("stripe_fee_cents", 0);
+      }
+    }
+  } catch (e) { console.error("frais Stripe", (e as Error).message); }
 }

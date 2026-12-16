@@ -18,7 +18,7 @@ async function state(db: ReturnType<typeof admin>, shopId: string) {
   const [{ data: parts }, { data: reqs }, { data: settings }] = await Promise.all([
     db.from("order_shops").select("id,payout_cents,status,transfer_id,created_at,orders!inner(status,charge_id,paid_at)").eq("shop_id", shopId).eq("orders.status", "payee"),
     db.from("payout_requests").select("*").eq("shop_id", shopId).order("created_at", { ascending: false }),
-    db.from("marketplace_settings").select("payout_limit_cents").eq("id", 1).single(),
+    db.from("marketplace_settings").select("*").eq("id", 1).single(),
   ]);
   const all = ((parts ?? []) as unknown as Part[]).filter((p) => p.status !== "annulee");
   const requests = (reqs ?? []) as Req[];
@@ -35,6 +35,7 @@ async function state(db: ReturnType<typeof admin>, shopId: string) {
     paid_cents: sum(all.filter((p) => p.transfer_id)),
     used_cents: used,
     limit: Number(settings?.payout_limit_cents ?? 200000),
+    payoutFee: Number(settings?.payout_fee_cents ?? 0),
   };
 }
 
@@ -57,12 +58,17 @@ export default handler(async (req) => {
     const st = stripe();
     const { data: parts } = await db.from("order_shops").select("id,order_id,payout_cents,transfer_id,orders(charge_id,status)").in("id", pr.parts);
     let error = "";
-    for (const p of (parts ?? []) as unknown as { id: string; order_id: string; payout_cents: number; transfer_id: string | null; orders: { charge_id: string | null; status: string } }[]) {
-      if (p.transfer_id || p.payout_cents <= 0) continue;
+    // Frais de virement : retenus sur la plus grosse part de la demande.
+    const list = ((parts ?? []) as unknown as { id: string; order_id: string; payout_cents: number; transfer_id: string | null; orders: { charge_id: string | null; status: string } }[]).sort((a, b) => b.payout_cents - a.payout_cents);
+    const feeOn = list[0]?.id;
+    const reqFee = Number((pr as Req & { fee_cents?: number }).fee_cents ?? 0);
+    for (const p of list) {
+      const amount = p.payout_cents - (p.id === feeOn ? reqFee : 0);
+      if (p.transfer_id || amount <= 0) continue;
       try {
         if (p.orders.status !== "payee" || !p.orders.charge_id) throw new Error("commande non payée");
         const tr = await st.transfers.create(
-          { amount: p.payout_cents, currency: "eur", destination: shop.stripe_account_id, source_transaction: p.orders.charge_id, transfer_group: p.order_id, metadata: { order_shop_id: p.id, payout_request: pr.id } },
+          { amount, currency: "eur", destination: shop.stripe_account_id, source_transaction: p.orders.charge_id, transfer_group: p.order_id, metadata: { order_shop_id: p.id, payout_request: pr.id } },
           { idempotencyKey: `transfer-${p.id}` },
         );
         await db.from("order_shops").update({ transfer_id: tr.id, transfer_error: null }).eq("id", p.id);
@@ -91,11 +97,14 @@ export default handler(async (req) => {
     const take: Part[] = [];
     for (const p of s.available) if (p.payout_cents <= room) { take.push(p); room -= p.payout_cents; }
     if (!take.length) throw new HttpError(409, `Vous avez atteint le plafond de ${euros(s.limit)} sans justificatif. Déposez vos justificatifs dans « Mon statut » : l'équipe les vérifie et débloque vos virements.`);
-    const amount = take.reduce((n, p) => n + p.payout_cents, 0);
-    const { error } = await db.from("payout_requests").insert({ shop_id: shop.id, amount_cents: amount, parts: take.map((p) => p.id) });
+    const gross = take.reduce((n, p) => n + p.payout_cents, 0);
+    const maxPart = Math.max(...take.map((p) => p.payout_cents));
+    const fee = s.payoutFee > 0 && maxPart > s.payoutFee ? s.payoutFee : 0;
+    const amount = gross - fee;
+    const { error } = await db.from("payout_requests").insert({ shop_id: shop.id, amount_cents: amount, parts: take.map((p) => p.id), ...(fee ? { fee_cents: fee } : {}) });
     if (error) throw new Error(error.message);
     const left = s.available.length - take.length;
-    return { ok: true, amount_cents: amount, message: left ? `Demande de ${euros(amount)} envoyée. Le reste dépasse votre plafond sans justificatif.` : `Demande de ${euros(amount)} envoyée. L'équipe la valide en général sous 48 h.` };
+    return { ok: true, amount_cents: amount, message: left ? `Demande de ${euros(amount)} envoyée${fee ? ` (${euros(fee)} de frais de virement déduits)` : ""}. Le reste dépasse votre plafond sans justificatif.` : `Demande de ${euros(amount)} envoyée${fee ? ` (${euros(fee)} de frais de virement déduits)` : ""}. L'équipe la valide en général sous 48 h.` };
   }
 
   let bank: string | null = null;
@@ -108,6 +117,6 @@ export default handler(async (req) => {
   }
   return {
     available_cents: s.available_cents, pending_cents: s.pending_cents, requested_cents: s.requested_cents, paid_cents: s.paid_cents,
-    limit_cents: verified ? null : s.limit, used_cents: s.used_cents, verified, rib: !!shop.charges_enabled, bank, requests: s.requests,
+    limit_cents: verified ? null : s.limit, used_cents: s.used_cents, payout_fee_cents: s.payoutFee, verified, rib: !!shop.charges_enabled, bank, requests: s.requests,
   };
 });

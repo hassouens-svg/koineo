@@ -45,7 +45,7 @@ export type Product = {
 export type ProductOption = { name: string; values: string[] };
 export type OrderItem = { id: string; product_id: string | null; title: string; photo: string | null; unit_cents: number; qty: number; order_shop_id: string; variant?: string | null };
 export type OrderShop = {
-  id: string; order_id: string; shop_id: string; subtotal_cents: number; shipping_cents: number; fee_cents: number; payout_cents: number;
+  id: string; order_id: string; shop_id: string; subtotal_cents: number; shipping_cents: number; fee_cents: number; payout_cents: number; stripe_fee_cents?: number;
   delivery: "retrait" | "livraison" | "prestation"; status: string; tracking: string | null; transfer_id: string | null; transfer_error: string | null; created_at: string;
   shops?: Pick<Shop, "name" | "slug" | "pickup_info" | "city">; order_items?: OrderItem[];
   orders?: Pick<Order, "number" | "buyer_email" | "status" | "shipping_address" | "paid_at" | "created_at">;
@@ -176,7 +176,7 @@ export async function getOrder(id: string): Promise<Order | null> {
 export type PayoutRequest = { id: string; shop_id: string; amount_cents: number; parts: string[]; status: "demandee" | "payee" | "refusee" | "erreur"; note: string | null; created_at: string; decided_at: string | null; shops?: Pick<Shop, "name" | "slug" | "verification" | "legal_status" | "charges_enabled"> };
 export type PayoutSummary = {
   available_cents: number; pending_cents: number; requested_cents: number; paid_cents: number;
-  limit_cents: number | null; used_cents: number; verified: boolean; rib: boolean; bank?: string | null;
+  limit_cents: number | null; used_cents: number; verified: boolean; rib: boolean; bank?: string | null; payout_fee_cents?: number;
   requests: PayoutRequest[];
 };
 
