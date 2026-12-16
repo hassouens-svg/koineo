@@ -9,7 +9,7 @@ import { useSession } from "../lib/session";
 import { supabase } from "../lib/supabase";
 import {
   CONTACT_RULE, LEGAL, ORDER_STATUS, PAYOUT_STATUS, PLACE, THEMES, addToCart, api, cartCount, clearCart, dbError, eur, getOrder, getProduct, getShop, hasContact, listProducts, listShops, myOrders, myProducts, myShop,
-  orderMessages, lineKey, hasAgenda, type ProductOption, partStatus, setQty, share, shopLink, shopOrders, slugify, toCents, uploadPhoto, useCart, useQuery, type LegalStatus, type Order, type OrderMessage, type OrderShop, type PayoutSummary, type Product, type Shop, type Theme,
+  orderMessages, lineKey, serviceFee, feeSettings, hasAgenda, type ProductOption, partStatus, setQty, share, shopLink, shopOrders, slugify, toCents, uploadPhoto, useCart, useQuery, type LegalStatus, type Order, type OrderMessage, type OrderShop, type PayoutSummary, type Product, type Shop, type Theme,
 } from "../lib/shop";
 
 const Spinner = () => <div className="grid place-items-center py-20 text-nuit-300"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -288,7 +288,10 @@ export function CartPage() {
     const ship = shop && mode === "livraison" && !(shop.free_from_cents && subtotal >= shop.free_from_cents) ? shop.delivery_cents : 0;
     return { id, lines, shop, subtotal, mode, ship, svcOnly };
   });
-  const total = groups.reduce((n, g) => n + g.subtotal + g.ship, 0);
+  const [fs] = useQuery(feeSettings, []);
+  const clientBase = groups.filter((g) => g.shop && (g.shop.fees_payer ?? "client") === "client").reduce((n, g) => n + g.subtotal + g.ship, 0);
+  const service = serviceFee(clientBase, fs);
+  const total = groups.reduce((n, g) => n + g.subtotal + g.ship, 0) + service;
 
   const pay = async () => {
     if (!s) { nav("/connexion?next=/panier"); return; }
@@ -331,7 +334,9 @@ export function CartPage() {
           <div className="card p-6">
             <div className="flex justify-between text-[14px] text-nuit-500"><span>Articles</span><span>{eur(groups.reduce((n, g) => n + g.subtotal, 0))}</span></div>
             <div className="mt-2 flex justify-between text-[14px] text-nuit-500"><span>Livraison</span><span>{eur(groups.reduce((n, g) => n + g.ship, 0))}</span></div>
+            {!!service && <div className="mt-2 flex justify-between text-[14px] text-nuit-500"><span title="Paiement sécurisé et fonctionnement de KOINÉO">Frais de service</span><span>{eur(service)}</span></div>}
             <div className="mt-4 flex justify-between border-t border-ligne pt-4 text-[18px] font-semibold"><span>Total</span><span>{eur(total)}</span></div>
+            {!!service && <p className="mt-2 text-[12px] text-nuit-400">Les frais de service couvrent le paiement sécurisé par carte et le fonctionnement de KOINÉO. Le vendeur reçoit le prix affiché.</p>}
             <button onClick={pay} disabled={busy} className="btn-accent mt-5 w-full disabled:opacity-60">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <CreditCard className="h-4 w-4" />}{s ? "Payer" : "Se connecter pour payer"}</button>
             <p className="mt-3 flex items-center gap-1.5 text-[12px] text-nuit-400"><ShieldCheck className="h-4 w-4 text-ciel" />Paiement protégé par KOINÉO (Stripe) : le vendeur n'est payé qu'une fois la commande remise.</p>
           </div>
@@ -599,6 +604,29 @@ function ShopForm({ shop, onSaved }: { shop?: Shop; onSaved: () => void }) {
   );
 }
 
+function FeesChoice({ shop, reload }: { shop: Shop; reload: () => void }) {
+  const [fs] = useQuery(feeSettings, []);
+  const [busy, setBusy] = useState(false);
+  if (!fs || fs.stripe_pct === undefined || shop.fees_payer === undefined) return null;
+  const ex = 5000, sv = serviceFee(ex, fs), pct = Number(fs.fee_percent);
+  const set = async (v: "client" | "vendeur") => {
+    setBusy(true);
+    const { error } = await supabase!.from("shops").update({ fees_payer: v }).eq("id", shop.id);
+    setBusy(false);
+    if (error) toast(dbError(error.message), "error"); else { toast("Choix enregistré"); reload(); }
+  };
+  const opts: ["client" | "vendeur", string, string][] = [
+    ["client", "Le client paie les frais (conseillé)", `Vous recevez 100 % de votre prix. Le client voit des frais de service au panier : ${eur(sv)} pour un achat de ${eur(ex)}.`],
+    ["vendeur", "Je prends les frais à ma charge", `Le client paie seulement votre prix. KOINÉO retient ${pct} % et les frais de carte (environ ${fs.stripe_pct} % + ${eur(fs.stripe_fixed_cents ?? 25)}) sur votre part.`],
+  ];
+  return (
+    <section className="border border-ligne p-5">
+      <h3 className="text-[15px] font-semibold">Qui paie les frais ?</h3>
+      <div className="mt-3 grid gap-2">{opts.map(([k, l, d]) => <button key={k} disabled={busy} onClick={() => set(k)} className={`flex items-start gap-3 border p-3 text-left ${shop.fees_payer === k ? "border-nuit bg-nuit-50" : "border-ligne hover:border-nuit-200"}`}><span className={`mt-1 grid h-4 w-4 shrink-0 place-items-center rounded-full border ${shop.fees_payer === k ? "border-nuit" : "border-nuit-200"}`}>{shop.fees_payer === k && <span className="h-2 w-2 rounded-full bg-nuit" />}</span><span><span className="block text-[14px] font-medium">{l}</span><span className="block text-[12px] text-nuit-400">{d}</span></span></button>)}</div>
+    </section>
+  );
+}
+
 function Payments({ shop, reload, goStatus }: { shop: Shop; reload: () => void; goStatus: () => void }) {
   const [busy, setBusy] = useState("");
   const [sum, reloadSum, loading] = useQuery(() => api<PayoutSummary>("payout", { action: "summary" }), [shop.id]);
@@ -618,6 +646,7 @@ function Payments({ shop, reload, goStatus }: { shop: Shop; reload: () => void; 
   const pct = limit ? Math.min(100, Math.round(((sum?.used_cents ?? 0) / limit) * 100)) : 0;
   return (
     <div className="grid gap-5">
+      <FeesChoice shop={shop} reload={reload} />
       {/* Messages automatiques */}
       {shop.verification === "refusee" && <Notice tone="red" title="Justificatif refusé">{shop.verification_note || "Votre justificatif n'a pas pu être validé."} <button onClick={goStatus} className="font-medium underline">Déposer un nouveau justificatif</button></Notice>}
       {limit !== null && sum && pct >= 100 && <Notice tone="red" title="Plafond sans justificatif atteint">Vous avez encaissé {eur(sum.used_cents)} sur {eur(limit)} autorisés. Pour continuer à recevoir vos virements, déposez vos justificatifs. <button onClick={goStatus} className="font-medium underline">Mon statut</button></Notice>}

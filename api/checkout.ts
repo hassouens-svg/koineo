@@ -4,7 +4,7 @@ import { SITE, HttpError, admin, body, handler, stripe, user } from "./_lib.js";
 type Line = { id: string; qty: number; choice?: Record<string, string>; booking?: string };
 type Opt = { name: string; values: string[] };
 type Product = { id: string; shop_id: string; title: string; price_cents: number; stock: number | null; photos: string[]; active: boolean; kind: string; options: Opt[] | null };
-type Shop = { id: string; name: string; status: string; published: boolean; pickup: boolean; delivery: boolean; delivery_cents: number; free_from_cents: number | null; owner_id: string; availability: Record<string, string[]> | null };
+type Shop = { id: string; name: string; status: string; published: boolean; pickup: boolean; delivery: boolean; delivery_cents: number; free_from_cents: number | null; owner_id: string; availability: Record<string, string[]> | null; fees_payer?: "client" | "vendeur" };
 
 /**
  * Crée la commande à partir du panier, en recalculant tous les prix côté serveur,
@@ -22,6 +22,10 @@ export default handler(async (req) => {
   const { data: settings } = await db.from("marketplace_settings").select("*").eq("id", 1).single();
   if (settings && !settings.enabled) throw new HttpError(503, "Les achats sont momentanément fermés.");
   const feePct = Number(settings?.fee_percent ?? 0);
+  // Frais de service payés par le client (si la base est à jour et que le vendeur l'a choisi).
+  const clientFees = settings?.stripe_pct !== undefined;
+  const stripePct = Number(settings?.stripe_pct ?? 1.5) / 100;
+  const stripeFixed = Number(settings?.stripe_fixed_cents ?? 25);
 
   const { data: products } = await db.from("products").select("*").in("id", lines.map((l) => l.id));
   const byId = new Map((products as Product[] | null ?? []).map((p) => [p.id, p]));
@@ -67,7 +71,7 @@ export default handler(async (req) => {
   }
 
   const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [];
-  const parts: { shop: Shop; mode: "retrait" | "livraison" | "prestation"; subtotal: number; shipping: number; fee: number; payout: number; lines: L[] }[] = [];
+  const parts: { shop: Shop; mode: "retrait" | "livraison" | "prestation"; subtotal: number; shipping: number; fee: number; payout: number; service: number; lines: L[] }[] = [];
   let needsAddress = false;
   for (const { shop, lines: gl } of groups.values()) {
     let mode: "retrait" | "livraison" | "prestation" = delivery[shop.id] ?? (shop.pickup ? "retrait" : "livraison");
@@ -76,8 +80,9 @@ export default handler(async (req) => {
     if (gl.every((l) => l.p.kind === "prestation")) mode = "prestation";
     const subtotal = gl.reduce((n, l) => n + l.p.price_cents * l.qty, 0);
     const shipping = mode === "livraison" && !(shop.free_from_cents && subtotal >= shop.free_from_cents) ? shop.delivery_cents : 0;
-    const fee = Math.round(((subtotal + shipping) * feePct) / 100);
-    parts.push({ shop, mode, subtotal, shipping, fee, payout: subtotal + shipping - fee, lines: gl });
+    const byClient = clientFees && (shop.fees_payer ?? "client") === "client";
+    const fee = byClient ? 0 : Math.round(((subtotal + shipping) * feePct) / 100);
+    parts.push({ shop, mode, subtotal, shipping, fee, payout: subtotal + shipping - fee, service: 0, lines: gl });
     if (mode === "livraison") needsAddress = true;
     for (const { p, qty, variant } of gl) {
       const img = p.photos?.[0];
@@ -85,15 +90,23 @@ export default handler(async (req) => {
     }
     if (shipping) lineItems.push({ quantity: 1, price_data: { currency: "eur", unit_amount: shipping, product_data: { name: `Livraison — ${shop.name}` } } });
   }
-  const total = parts.reduce((n, p) => n + p.subtotal + p.shipping, 0);
-  const totalFee = parts.reduce((n, p) => n + p.fee, 0);
+  // Frais de service : commission KOINÉO + frais Stripe estimés, calculés pour être couverts après prélèvement Stripe.
+  const cp = parts.filter((p) => clientFees && (p.shop.fees_payer ?? "client") === "client");
+  const base = cp.reduce((n, p) => n + p.subtotal + p.shipping, 0);
+  let service = base ? Math.ceil((base * (feePct / 100 + stripePct) + stripeFixed) / (1 - stripePct)) : 0;
+  let left = service;
+  cp.forEach((p, i) => { const sh = i === cp.length - 1 ? left : Math.round((service * (p.subtotal + p.shipping)) / base); p.service = sh; left -= sh; });
+  if (service) lineItems.push({ quantity: 1, price_data: { currency: "eur", unit_amount: service, product_data: { name: "Frais de service KOINÉO", description: "Paiement sécurisé et fonctionnement de la plateforme" } } });
+  service = cp.reduce((n, p) => n + p.service, 0);
+  const total = parts.reduce((n, p) => n + p.subtotal + p.shipping, 0) + service;
+  const totalFee = parts.reduce((n, p) => n + p.fee + p.service, 0);
 
   // Enregistrement de la commande (en attente de paiement)
-  const { data: order, error } = await db.from("orders").insert({ buyer_id: u.id, buyer_email: u.email, total_cents: total, fee_cents: totalFee }).select().single();
+  const { data: order, error } = await db.from("orders").insert({ buyer_id: u.id, buyer_email: u.email, total_cents: total, fee_cents: totalFee, ...(service ? { service_cents: service } : {}) }).select().single();
   if (error || !order) throw new Error(error?.message || "Commande impossible");
   for (const part of parts) {
     const { data: os, error: e2 } = await db.from("order_shops").insert({
-      order_id: order.id, shop_id: part.shop.id, subtotal_cents: part.subtotal, shipping_cents: part.shipping, fee_cents: part.fee, payout_cents: part.payout, delivery: part.mode,
+      order_id: order.id, shop_id: part.shop.id, subtotal_cents: part.subtotal, shipping_cents: part.shipping, fee_cents: part.fee, payout_cents: part.payout, delivery: part.mode, ...(part.service ? { service_cents: part.service } : {}),
     }).select().single();
     if (e2 || !os) throw new Error(e2?.message || "Commande impossible");
     const { error: e3 } = await db.from("order_items").insert(part.lines.map(({ p, qty, variant, booking }) => ({ order_id: order.id, order_shop_id: os.id, product_id: p.id, title: p.title, photo: p.photos?.[0] ?? null, unit_cents: p.price_cents, qty, ...(variant ? { variant } : {}), ...(booking ? { booking_id: booking } : {}) })));

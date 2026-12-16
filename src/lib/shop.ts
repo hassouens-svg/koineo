@@ -11,7 +11,7 @@ export type Shop = {
   theme: Theme; highlights: string[]; published: boolean;
   legal_status: LegalStatus; siret: string | null; verification: "aucune" | "en_attente" | "validee" | "refusee"; verification_note: string | null;
   documents: { path: string; name: string; at: string }[];
-  availability?: Record<string, string[]>; slot_minutes?: number; booking_mode?: "demande" | "direct"; booking_notice_hours?: number;
+  fees_payer?: "client" | "vendeur"; availability?: Record<string, string[]>; slot_minutes?: number; booking_mode?: "demande" | "direct"; booking_notice_hours?: number;
 };
 export type Theme = "nuit" | "bordeaux" | "or" | "ciel";
 export type LegalStatus = "particulier" | "micro" | "societe" | "association";
@@ -226,3 +226,16 @@ export async function takenSlots(shopId: string): Promise<Set<number>> {
   return new Set(((data ?? []) as string[]).map((x) => new Date(x).getTime()));
 }
 export const fmtSlot = (d: string | Date) => new Date(d).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+
+/* ─── Frais de service payés par le client (même calcul que le serveur) ─── */
+export type FeeSettings = { fee_percent: number; stripe_pct?: number; stripe_fixed_cents?: number };
+export function serviceFee(base: number, st?: FeeSettings | null) {
+  if (!st || st.stripe_pct === undefined || !base) return 0;
+  const p = Number(st.stripe_pct) / 100;
+  return Math.ceil((base * (Number(st.fee_percent) / 100 + p) + Number(st.stripe_fixed_cents ?? 25)) / (1 - p));
+}
+export async function feeSettings(): Promise<FeeSettings | null> {
+  if (!supabase) return null;
+  const { data } = await supabase.from("marketplace_settings").select("*").eq("id", 1).maybeSingle();
+  return data as FeeSettings | null;
+}

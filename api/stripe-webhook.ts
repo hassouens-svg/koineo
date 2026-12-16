@@ -70,13 +70,12 @@ async function markPaid(st: Stripe, db: ReturnType<typeof admin>, s: Stripe.Chec
     if (charge && settings?.pass_stripe_fees) {
       const ch = await st.charges.retrieve(charge, { expand: ["balance_transaction"] });
       const fee = typeof ch.balance_transaction === "object" && ch.balance_transaction ? ch.balance_transaction.fee : 0;
-      const { data: parts } = await db.from("order_shops").select("id,subtotal_cents,shipping_cents,payout_cents,stripe_fee_cents").eq("order_id", id).order("created_at");
-      const list = (parts ?? []).filter((p) => !p.stripe_fee_cents);
-      const base = list.reduce((n, p) => n + p.subtotal_cents + p.shipping_cents, 0);
-      let left = fee;
-      for (const [i, p] of list.entries()) {
-        const share = i === list.length - 1 ? left : Math.round((fee * (p.subtotal_cents + p.shipping_cents)) / (base || 1));
-        left -= share;
+      // Seules les parts dont le vendeur paie les frais sont concernées ; sinon le client les a déjà payés (frais de service).
+      const { data: parts } = await db.from("order_shops").select("*").eq("order_id", id).order("created_at");
+      const list = (parts ?? []).filter((p) => !p.stripe_fee_cents && !p.service_cents);
+      const charged = Number(order.total_cents) || 1;
+      for (const p of list) {
+        const share = Math.round((fee * (p.subtotal_cents + p.shipping_cents)) / charged);
         if (share > 0) await db.from("order_shops").update({ stripe_fee_cents: share, payout_cents: Math.max(0, p.payout_cents - share) }).eq("id", p.id).eq("stripe_fee_cents", 0);
       }
     }
