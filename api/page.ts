@@ -39,7 +39,7 @@ export default async function page(req: VercelRequest, res: VercelResponse) {
   let image = `${SITE}/icon-512.png`;
   try {
     if (kind === "s" && /^[a-z0-9-]+$/i.test(id)) {
-      const s = await rest(`shops?slug=eq.${encodeURIComponent(id)}&select=name,tagline,description,city,cover_url,logo_url,site`);
+      const s = await rest(`shops?slug=eq.${encodeURIComponent(id)}&select=*`);
       if (s) {
         const site = (s.site ?? {}) as { hero?: { title?: string; subtitle?: string; image?: string } };
         title = `${s.name}${s.city ? ` · ${s.city}` : ""}`;
@@ -67,7 +67,7 @@ export default async function page(req: VercelRequest, res: VercelResponse) {
     `<meta property="og:image" content="${esc(image)}" />`, `<meta property="og:url" content="${esc(url)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
   ].join("\n    ");
-  html = html.replace(/<title>[^<]*<\/title>/, "").replace(/<meta name="description"[^>]*>/, "").replace("</head>", `    ${meta}\n  </head>`);
+  html = html.replace(/<title>[^<]*<\/title>/, "").replace(/\s*<meta (name="description"|property="og:[^"]*"|name="twitter:[^"]*")[^>]*>/g, "").replace("</head>", `    ${meta}\n  </head>`);
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
   res.status(200).send(html);
