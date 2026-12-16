@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Check, Eye, EyeOff, Loader2, Mail, Rocket } from "lucide-react";
 import { toast } from "../../lib/demo";
-import { saveExamples, useExamples } from "../../lib/site";
+import { saveExamples, saveVitrine, useExamples, useVitrine, VITRINE_SEUIL, type Vitrine } from "../../lib/site";
 import { useQuery } from "../../lib/shop";
 import { supabase } from "../../lib/supabase";
 
@@ -47,12 +47,14 @@ export default function LaunchAdmin() {
           </div>
         </section>
 
+        <VitrineBox />
+
         <section className="border border-ligne bg-white">
           <div className="border-b border-ligne px-5 py-3.5"><h2 className="flex items-center gap-2 text-[14px] font-semibold"><Rocket className="h-4 w-4 text-bordeaux" />Avant d'ouvrir</h2></div>
           <ol className="grid gap-3 p-5 text-[13px]">
             {([
               ["Paiements prêts (4 coches vertes)", "/admin/boutiques"],
-              ["Faire un achat test avec la carte 4242 4242 4242 4242", "/boutiques"],
+              ["Faire un achat test avec la carte 4242 4242 4242 4242", "/marketplace"],
               ["Retirer les contenus fictifs (ci-contre)", null],
               ["Relire l'aide et la foire aux questions", "/aide"],
               ["Compléter les mentions légales (SIRET) et les CGV", "/legal"],
@@ -91,6 +93,37 @@ function Messages() {
           ))}
         </div>
       )}
+    </section>
+  );
+}
+
+function VitrineBox() {
+  const v = useVitrine();
+  const [busy, setBusy] = useState(false);
+  const pick = async (x: Vitrine) => {
+    setBusy(true);
+    const err = await saveVitrine(x);
+    setBusy(false);
+    if (err) toast(err === "colonne" ? "Il manque la mise à jour de la base : lancez le fichier 0010_solidarite.sql dans Supabase → SQL Editor." : "Enregistrement impossible : " + err, "error");
+    else toast("Réglage enregistré pour tous les visiteurs");
+  };
+  const opts: [Vitrine, string, string][] = [
+    ["auto", "Automatique (conseillé)", `Les exemples s'affichent tant qu'une recherche compte moins de ${VITRINE_SEUIL} vraies offres, puis disparaissent d'eux-mêmes.`],
+    ["on", "Toujours afficher", "Les exemples restent visibles, même quand les vraies offres sont nombreuses."],
+    ["off", "Ne jamais afficher", "Seules les vraies offres, boutiques, dons et missions sont visibles."],
+  ];
+  return (
+    <section className="border border-ligne bg-white">
+      <div className="border-b border-ligne px-5 py-3.5"><h2 className="text-[14px] font-semibold">Exemples de la Marketplace et de Solidarité</h2></div>
+      <div className="grid gap-2 p-5">
+        <p className="mb-2 text-[13px] text-nuit-400">Des offres, boutiques, dons, collectes et missions d'exemple montrent aux visiteurs ce qu'ils peuvent faire. Ils portent toujours l'étiquette « Exemple » et ne peuvent être ni achetés ni contactés.</p>
+        {opts.map(([k, l, d]) => (
+          <button key={k} disabled={busy} onClick={() => pick(k)} className={`flex items-start gap-3 border p-3 text-left ${v === k ? "border-nuit bg-nuit-50" : "border-ligne hover:border-nuit-200"}`}>
+            <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border ${v === k ? "border-nuit" : "border-nuit-200"}`}>{v === k && <span className="h-2 w-2 rounded-full bg-nuit" />}</span>
+            <span><span className="block text-[14px] font-medium">{l}</span><span className="block text-[12px] text-nuit-400">{d}</span></span>
+          </button>
+        ))}
+      </div>
     </section>
   );
 }

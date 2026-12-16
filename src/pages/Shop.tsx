@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { AlertTriangle, ArrowRight, BadgeCheck, Banknote, Check, Clock, Copy, CreditCard, ExternalLink, Eye, FileText, ImagePlus, Loader2, MapPin, MessageSquare, Minus, Package, Palette, Pencil, Plus, Search, Send, Share2, ShieldCheck, ShoppingBag, Sparkles, Store, Trash2, Truck, Upload, X } from "lucide-react";
 import { Drawer, Empty, Toggle } from "../components/ui";
+import { CATS } from "../data/vitrine";
 import { toast } from "../lib/demo";
 import { useSession } from "../lib/session";
 import { supabase } from "../lib/supabase";
@@ -100,7 +101,7 @@ export function ShopPage() {
   const [products] = useQuery(() => (shop ? (shop.owner_id === me?.id ? myProducts(shop.id).then((l) => l.filter((p) => p.active)) : listProducts({ shop: shop.id, limit: 200 })) : Promise.resolve([])), [shop?.id, me?.id]);
   if (!supabase) return <NotLive />;
   if (l1) return <Spinner />;
-  if (!shop) return <div className="wrap py-16"><Empty title="Page introuvable">Cette page n'existe pas ou n'est pas encore publiée. <Link to="/boutiques" className="text-ciel-600">Voir les boutiques</Link></Empty></div>;
+  if (!shop) return <div className="wrap py-16"><Empty title="Page introuvable">Cette page n'existe pas ou n'est pas encore publiée. <Link to="/marketplace" className="text-ciel-600">Voir la Marketplace</Link></Empty></div>;
   const th = THEMES[shop.theme] ?? THEMES.nuit;
   const services = (products ?? []).filter((p) => p.kind === "prestation");
   const goods = (products ?? []).filter((p) => p.kind !== "prestation");
@@ -208,14 +209,14 @@ export function ProductPage() {
   const [qty, setQ] = useState(1);
   if (!supabase) return <NotLive />;
   if (loading) return <Spinner />;
-  if (!p) return <div className="wrap py-16"><Empty title="Produit introuvable"><Link to="/boutiques" className="text-ciel-600">Voir les boutiques</Link></Empty></div>;
+  if (!p) return <div className="wrap py-16"><Empty title="Produit introuvable"><Link to="/marketplace" className="text-ciel-600">Voir la Marketplace</Link></Empty></div>;
   const own = !!s?.id && (p.shops as { owner_id?: string } | undefined)?.owner_id === s.id;
   const svc = p.kind === "prestation";
   const buyable = (p.shops as { published?: boolean } | undefined)?.published !== false && p.stock !== 0 && p.active;
   const add = (go: boolean) => { addToCart(p, qty); toast("Ajouté au panier"); if (go) nav("/panier"); };
   return (
     <div className="wrap py-8">
-      <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-[12px] text-nuit-300"><Link to="/boutiques">Boutiques</Link> / <Link to={`/boutiques/${p.shops?.slug}`}>{p.shops?.name}</Link> / <span className="text-nuit-500">{p.title}</span></nav>
+      <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-[12px] text-nuit-300"><Link to="/marketplace">Marketplace</Link> / <Link to={`/boutiques/${p.shops?.slug}`}>{p.shops?.name}</Link> / <span className="text-nuit-500">{p.title}</span></nav>
       <div className="grid gap-10 lg:grid-cols-[1fr_400px] grid-cols-1 [&>*]:min-w-0">
         <div>
           <div className="aspect-square overflow-hidden rounded bg-nuit-50 sm:aspect-[4/3]">{p.photos[img] ? <img src={p.photos[img]} alt={p.title} className="h-full w-full object-contain" /> : <div className="grid h-full place-items-center text-nuit-200"><Package className="h-14 w-14" /></div>}</div>
@@ -291,7 +292,7 @@ export function CartPage() {
     } catch (e) { toast((e as Error).message, "error"); setBusy(false); }
   };
 
-  if (!cart.length) return <div className="wrap py-16"><Empty title="Votre panier est vide"><Link to="/boutiques" className="btn-primary mt-4">Voir les boutiques</Link></Empty></div>;
+  if (!cart.length) return <div className="wrap py-16"><Empty title="Votre panier est vide"><Link to="/marketplace" className="btn-primary mt-4">Voir la Marketplace</Link></Empty></div>;
   return (
     <div className="wrap py-8">
       <h1 className="title text-[28px]">Mon panier <span className="text-nuit-300">({cartCount(cart)})</span></h1>
@@ -421,7 +422,7 @@ export function MyOrdersTab() {
   if (!supabase || !s?.id) return <Empty title="Aucune commande">Vos achats dans les boutiques apparaîtront ici.</Empty>;
   if (loading) return <Spinner />;
   const list = (orders ?? []).filter((o) => o.status !== "en_attente" || Date.now() - +new Date(o.created_at) < 3600e3);
-  if (!list.length) return <Empty title="Aucune commande"><Link to="/boutiques" className="text-ciel-600">Découvrir les boutiques</Link></Empty>;
+  if (!list.length) return <Empty title="Aucune commande"><Link to="/marketplace" className="text-ciel-600">Découvrir la Marketplace</Link></Empty>;
   return <div>{list.map((o) => <OrderCard key={o.id} o={o} />)}</div>;
 }
 
@@ -736,14 +737,14 @@ function StatusTab({ shop, reload }: { shop: Shop; reload: () => void }) {
   );
 }
 
-const EMPTY_P = { title: "", description: "", price: "", stock: "", photos: [] as string[], active: true, kind: "produit" as "produit" | "prestation", duration: "", place: "sur_place" };
+const EMPTY_P = { title: "", description: "", price: "", stock: "", photos: [] as string[], active: true, kind: "produit" as "produit" | "prestation", duration: "", place: "sur_place", category: "" };
 function ProductsTab({ shop }: { shop: Shop }) {
   const s = useSession();
   const [list, reload, loading] = useQuery(() => myProducts(shop.id), [shop.id]);
   const [edit, setEdit] = useState<Product | "new" | null>(null);
   const [f, setF] = useState(EMPTY_P);
   const [busy, setBusy] = useState(false);
-  const open = (p: Product | "new") => { setEdit(p); setF(p === "new" ? EMPTY_P : { title: p.title, description: p.description ?? "", price: (p.price_cents / 100).toString().replace(".", ","), stock: p.stock === null ? "" : String(p.stock), photos: p.photos, active: p.active, kind: p.kind ?? "produit", duration: p.duration ?? "", place: p.place ?? "sur_place" }); };
+  const open = (p: Product | "new") => { setEdit(p); setF(p === "new" ? EMPTY_P : { title: p.title, description: p.description ?? "", price: (p.price_cents / 100).toString().replace(".", ","), stock: p.stock === null ? "" : String(p.stock), photos: p.photos, active: p.active, kind: p.kind ?? "produit", duration: p.duration ?? "", place: p.place ?? "sur_place", category: p.category ?? "" }); };
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const price_cents = toCents(f.price);
@@ -751,7 +752,7 @@ function ProductsTab({ shop }: { shop: Shop }) {
     if (hasContact(f.title, f.description, f.duration)) { toast(CONTACT_RULE, "error"); return; }
     setBusy(true);
     const svc = f.kind === "prestation";
-    const row = { shop_id: shop.id, title: f.title.trim(), description: f.description || null, price_cents, stock: f.stock === "" ? null : Math.max(0, parseInt(f.stock) || 0), photos: f.photos, active: f.active, kind: f.kind, duration: svc ? f.duration.trim() || null : null, place: svc ? f.place : null };
+    const row = { shop_id: shop.id, title: f.title.trim(), description: f.description || null, price_cents, stock: f.stock === "" ? null : Math.max(0, parseInt(f.stock) || 0), photos: f.photos, active: f.active, kind: f.kind, duration: svc ? f.duration.trim() || null : null, place: svc ? f.place : null, category: f.category || null };
     const { error } = edit === "new" ? await supabase!.from("products").insert(row) : await supabase!.from("products").update(row).eq("id", (edit as Product).id);
     setBusy(false);
     if (error) { toast("Enregistrement impossible : " + dbError(error.message), "error"); return; }
@@ -800,6 +801,7 @@ function ProductsTab({ shop }: { shop: Shop }) {
           </div>
           <div><label className="label">{f.kind === "prestation" ? "Nom de la prestation *" : "Nom du produit *"}</label><input required minLength={2} maxLength={100} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} className="input" placeholder={f.kind === "prestation" ? "Ex. Tresses africaines, cours de piano (1 h)" : ""} /></div>
           <div><label className="label">Description</label><textarea rows={4} maxLength={3000} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className="input resize-none" placeholder={f.kind === "prestation" ? "Ce qui est compris, comment ça se passe, ce qu'il faut prévoir…" : "Taille, matière, état, conditions…"} /></div>
+          <div><label className="label">Catégorie</label><select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} className="input"><option value="">Choisir…</option>{CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><p className="mt-1 text-[12px] text-nuit-400">Elle aide les membres à vous trouver dans la Marketplace.</p></div>
           {f.kind === "prestation" && <div className="grid grid-cols-2 gap-3"><div><label className="label">Durée</label><input maxLength={60} value={f.duration} onChange={(e) => setF({ ...f, duration: e.target.value })} className="input" placeholder="Ex. 1 h 30" /></div><div><label className="label">Où ?</label><select value={f.place} onChange={(e) => setF({ ...f, place: e.target.value })} className="input">{Object.entries(PLACE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></div>}
           <div className="grid grid-cols-2 gap-3"><div><label className="label">Prix (€) *</label><input required inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} className="input" placeholder="12,50" /></div><div><label className="label">{f.kind === "prestation" ? "Places" : "Stock"}</label><input inputMode="numeric" value={f.stock} onChange={(e) => setF({ ...f, stock: e.target.value.replace(/\D/g, "") })} className="input" placeholder="Illimité" /></div></div>
           <div className="flex items-center justify-between"><span className="text-[14px]">En vente</span><Toggle on={f.active} onChange={(v) => setF({ ...f, active: v })} /></div>

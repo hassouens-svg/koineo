@@ -11,8 +11,7 @@ import { cartCount, useCart } from "../lib/shop";
 import { useExamples } from "../lib/site";
 
 export const POLES = [
-  { to: "/annonces", label: "Marketplace" },
-  { to: "/boutiques", label: "Boutiques" },
+  { to: "/marketplace", label: "Marketplace" },
   { to: "/business", label: "Business" },
   { to: "/tremplin", label: "Tremplin" },
   { to: "/emploi", label: "Emploi" },

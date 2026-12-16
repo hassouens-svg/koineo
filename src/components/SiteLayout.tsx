@@ -16,7 +16,7 @@ export function Footer() {
   const examples = useExamples();
   const cols: [string, [string, string][]][] = [
     ["Les pôles", POLES.map((p) => [p.label, p.to])],
-    examples ? ["Services", CATEGORIES.slice(0, 6).map((c) => [c.short, `/annonces?cat=${c.slug}`])] : ["Boutiques", [["Toutes les boutiques", "/boutiques"], ["Ouvrir ma boutique", "/ma-boutique"], ["Mon panier", "/panier"], ["Mes commandes", "/mon-espace?tab=commandes"]]],
+    examples ? ["Services", CATEGORIES.slice(0, 6).map((c) => [c.short, `/annonces?cat=${c.slug}`])] : ["Marketplace", [["Produits et prestations", "/marketplace"], ["Les boutiques", "/marketplace?tab=boutiques"], ["Ouvrir ma boutique", "/ma-boutique"], ["Donner un objet", "/solidarite"], ["Mon panier", "/panier"], ["Mes commandes", "/mon-espace?tab=commandes"]]],
     ["KOINÉO", [["La vision", "/a-propos"], ["Événements", "/evenements"], ["Entreprises", "/entreprises"], ["KOINÉO Tremplin", "/tremplin"], ["Aide et FAQ", "/aide"], ["Nous contacter", "/contact"], ...(examples ? [["Proposer un service", "/proposer"] as [string, string]] : []), ["Créer la page de mon église", "/inscription"]]],
     ["Informations", [["Confidentialité et RGPD", "/legal#confidentialite"], ["Conditions d'utilisation", "/legal#cgu"], ["Mentions légales", "/legal#mentions"], ["Charte de la communauté", "/legal#charte"]]],
   ];
@@ -90,7 +90,7 @@ function TabBar() {
       { to: "/annonces", l: "Services", I: Compass, on: pathname.startsWith("/annonces") || pathname.startsWith("/professionnels") || pathname.startsWith("/categories") },
       { to: "/carte", l: "Carte", I: MapPin, on: pathname.startsWith("/carte") },
     ] : [
-      { to: "/boutiques", l: "Boutiques", I: Store, on: pathname.startsWith("/boutiques") || pathname.startsWith("/produits") },
+      { to: "/marketplace", l: "Marketplace", I: Store, on: pathname.startsWith("/marketplace") || pathname.startsWith("/boutiques") || pathname.startsWith("/produits") || pathname.startsWith("/s/") },
       { to: "/panier", l: n ? `Panier (${n})` : "Panier", I: ShoppingBag, on: pathname.startsWith("/panier") },
     ]),
     { to: "/tremplin", l: "Tremplin", I: Rocket, on: pathname.startsWith("/tremplin") },

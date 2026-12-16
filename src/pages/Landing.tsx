@@ -52,7 +52,7 @@ function Hero({ launch = false }: { launch?: boolean }) {
         <div className="wrap relative z-10 -mt-[60px]">
           <div className="mx-auto flex max-w-3xl flex-col gap-3 bg-white p-5 shadow-bar sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div><div className="text-[17px] font-semibold">Rejoignez la communauté</div><div className="text-[14px] text-nuit-400">Gratuit, avec Google en un clic.</div></div>
-            <div className="flex flex-wrap gap-2"><Link to="/inscription" className="btn-accent">Créer mon compte</Link><Link to="/boutiques" className="btn-ghost">Voir les boutiques</Link></div>
+            <div className="flex flex-wrap gap-2"><Link to="/inscription" className="btn-accent">Créer mon compte</Link><Link to="/marketplace" className="btn-ghost">Voir les boutiques</Link></div>
           </div>
         </div>
       )}

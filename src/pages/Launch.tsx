@@ -1,7 +1,7 @@
 // Pages du mode lancement : uniquement des contenus réels, et l'aide aux membres.
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, ChevronDown, HelpCircle, Mail, Rocket, ShoppingBag, Store, User } from "lucide-react";
+import { ArrowRight, ChevronDown, HeartHandshake, HelpCircle, Mail, Rocket, ShoppingBag, Store } from "lucide-react";
 import { useSession } from "../lib/session";
 import { listProducts, useQuery } from "../lib/shop";
 import { useTremplin } from "../lib/tremplin";
@@ -33,10 +33,10 @@ export function ComingSoon({ pole }: { pole: string }) {
         <p className="mt-4 text-[16px] text-nuit-400">{SOON[pole] ?? "Cette rubrique ouvre très prochainement."} Nous l'ouvrons dès que les premiers membres sont là.</p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           {!s && <Link to="/inscription" className="btn-accent">Créer mon compte</Link>}
-          <Link to="/boutiques" className="btn-primary"><ShoppingBag className="h-4 w-4" />Voir les boutiques</Link>
+          <Link to="/marketplace" className="btn-primary"><ShoppingBag className="h-4 w-4" />Voir la Marketplace</Link>
           <Link to="/tremplin" className="btn-ghost"><Rocket className="h-4 w-4" />KOINÉO Tremplin</Link>
         </div>
-        <p className="mt-6 text-[13px] text-nuit-300">Déjà ouverts : les boutiques, KOINÉO Tremplin et votre espace membre.</p>
+        <p className="mt-6 text-[13px] text-nuit-300">Déjà ouverts : la Marketplace, Solidarité, KOINÉO Tremplin et votre espace membre.</p>
       </div>
     </div>
   );
@@ -47,7 +47,7 @@ export function LatestProducts({ title = "Dernières nouveautés des boutiques" 
   const [products] = useQuery(() => listProducts({ limit: 10 }), []);
   return (
     <section className="wrap pt-12 sm:pt-16">
-      <div className="flex items-end justify-between gap-4"><h2 className="title text-[24px] sm:text-[30px]">{title}</h2><Link to="/boutiques" className="flex shrink-0 items-center gap-1 text-[14px] font-medium text-ciel-600">Tout voir <ArrowRight className="h-4 w-4" /></Link></div>
+      <div className="flex items-end justify-between gap-4"><h2 className="title text-[24px] sm:text-[30px]">{title}</h2><Link to="/marketplace" className="flex shrink-0 items-center gap-1 text-[14px] font-medium text-ciel-600">Tout voir <ArrowRight className="h-4 w-4" /></Link></div>
       {products?.length ? (
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 [&>*]:min-w-0">{products.map((p) => <ProductCard key={p.id} p={p} />)}</div>
       ) : (
@@ -78,10 +78,10 @@ export function LiveProjects() {
 export function LaunchHome() {
   const s = useSession()!;
   const tiles: [string, string, string, typeof Store][] = [
-    ["/boutiques", "Boutiques", "Acheter chez les membres", ShoppingBag],
+    ["/marketplace", "Marketplace", "Produits et prestations de membres", ShoppingBag],
     ["/ma-boutique", "Ma boutique", "Vendre vos produits ou services", Store],
+    ["/solidarite", "Solidarité", "Donner un objet, aider, participer", HeartHandshake],
     ["/tremplin", "Tremplin", "Présenter ou accompagner un projet", Rocket],
-    ["/mon-espace", "Mon espace", "Profil et commandes", User],
   ];
   return (
     <div className="pb-16">
@@ -105,7 +105,7 @@ const FAQ: [string, [string, string][]][] = [
     ["Comment modifier mon profil ?", "Ouvrez « Mon espace » (en haut à droite, ou en bas sur téléphone), onglet « Mon profil ». Modifiez votre nom, votre ville ou votre présentation, puis cliquez sur « Enregistrer »."],
     ["Comment supprimer mon compte ?", "Dans « Mon espace », onglet « Confidentialité », cliquez sur « Supprimer mon compte ». Vous pouvez aussi télécharger vos données avant."],
   ]],
-  ["Acheter dans les boutiques", [
+  ["Acheter sur la Marketplace", [
     ["Comment acheter ?", "Ouvrez « Boutiques », choisissez un article, puis « Ajouter au panier » ou « Acheter maintenant ». Dans le panier, choisissez le retrait ou la livraison pour chaque boutique, puis cliquez sur « Payer »."],
     ["Le paiement est-il sécurisé ?", "Oui. Le paiement se fait sur la page sécurisée de Stripe, un des leaders mondiaux du paiement en ligne. KOINÉO ne voit jamais votre numéro de carte. Vous pouvez payer par carte bancaire, Apple Pay ou Google Pay."],
     ["Puis-je acheter dans plusieurs boutiques en une fois ?", "Oui. Votre panier peut contenir des articles de plusieurs boutiques : vous payez une seule fois, et chaque vendeur est payé une fois votre commande remise."],
@@ -125,6 +125,13 @@ const FAQ: [string, [string, string][]][] = [
     ["Que faire quand je reçois une commande ?", "Elle apparaît dans « Ma boutique » → « Commandes ». Écrivez à l'acheteur avec « Écrire à l'acheteur » pour convenir du retrait ou du rendez-vous. Puis marquez-la « remise » ou « réalisée » : c'est ce qui rend l'argent disponible."],
     ["Faut-il être une entreprise pour vendre ?", "Pour vendre vos affaires personnelles de temps en temps, non. Pour proposer des services ou vendre régulièrement, oui : c'est une activité à déclarer. Le plus simple est la micro-entreprise, gratuite et créée en ligne sur autoentrepreneur.urssaf.fr. Comme toutes les plateformes, KOINÉO déclare chaque année aux impôts les vendeurs qui dépassent 30 ventes ou 2 000 € (règle européenne DAC7)."],
     ["Pourquoi mon texte est refusé ?", "Il contient sans doute un numéro de téléphone, un e-mail ou un lien WhatsApp. Ce n'est pas autorisé : vos clients vous écrivent dans la messagerie de la commande. C'est ce qui donne confiance et protège acheteurs et vendeurs."],
+  ]],
+  ["Solidarité et dons", [
+    ["Comment donner un objet ?", "Allez dans Solidarité → « Donner un objet », ajoutez une photo, la ville et l'état. Les personnes intéressées vous écrivent sur KOINÉO. Vous choisissez à qui donner, puis vous marquez l'objet « Donné »."],
+    ["Comment se passe la remise ?", "Vous convenez d'un lieu dans la messagerie de KOINÉO, de préférence un lieu public ou votre église. Les numéros de téléphone et e-mails ne sont pas autorisés dans les messages."],
+    ["Qui peut lancer une collecte ou une mission de bénévolat ?", "Tout membre, une église ou une association. Chaque collecte et chaque mission est relue par l'équipe avant d'être publiée."],
+    ["Je traverse une période difficile, comment demander de l'aide ?", "Dans Solidarité → « Demandes d'aide ». Votre nom n'est jamais affiché, la demande est relue par l'équipe, et seuls les membres connectés la voient. Ceux qui veulent aider vous écrivent sur KOINÉO."],
+    ["Que sont les annonces marquées « Exemple » ?", "Ce sont des exemples qui montrent ce que l'on peut proposer sur KOINÉO. Ils ne sont pas réels : on ne peut ni les acheter ni contacter quelqu'un. Ils disparaissent à mesure que les vraies annonces arrivent."],
   ]],
   ["KOINÉO Tremplin", [
     ["À quoi sert Tremplin ?", "À faire avancer des projets : vous présentez ce que vous avez déjà et ce qui vous manque, et des membres proposent de vous aider (rejoindre l'équipe, conseiller, soutenir financièrement, ouvrir leur réseau, prêter un lieu ou du matériel)."],

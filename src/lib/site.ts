@@ -35,3 +35,30 @@ export async function saveExamples(v: boolean): Promise<string | null> {
   set(v);
   return null;
 }
+
+/* ─── Exemples de vitrine (Marketplace et Solidarité) : auto / on / off ─── */
+export type Vitrine = "auto" | "on" | "off";
+const vsubs = new Set<() => void>();
+let vitrine: Vitrine = "auto";
+let vloaded = false;
+function vload() {
+  if (vloaded || !supabase) return;
+  vloaded = true;
+  supabase.from("marketplace_settings").select("vitrine").eq("id", 1).single().then(({ data, error }) => {
+    if (!error && data && ["auto", "on", "off"].includes(data.vitrine)) { vitrine = data.vitrine; vsubs.forEach((f) => f()); }
+  });
+}
+export function useVitrine(): Vitrine {
+  vload();
+  return useSyncExternalStore((f) => { vsubs.add(f); return () => vsubs.delete(f); }, () => vitrine);
+}
+/** Nombre de vraies offres à partir duquel les exemples se retirent (mode auto). */
+export const VITRINE_SEUIL = 6;
+export const showVitrine = (mode: Vitrine, real: number) => mode === "on" || (mode === "auto" && real < VITRINE_SEUIL);
+export async function saveVitrine(v: Vitrine): Promise<string | null> {
+  if (!supabase) return "Base de données non reliée";
+  const { error } = await supabase.from("marketplace_settings").update({ vitrine: v, updated_at: new Date().toISOString() }).eq("id", 1);
+  if (error) return /vitrine/.test(error.message) ? "colonne" : error.message;
+  vitrine = v; vsubs.forEach((f) => f());
+  return null;
+}

@@ -9,7 +9,7 @@ import Landing from "./pages/Landing";
 import Home from "./pages/Home";
 const MapPage = lazy(() => import("./pages/MapPage"));
 import { Categories, ListingDetail, Listings, ProProfile, Pros } from "./pages/Marketplace";
-import { Business, ChurchPage, Churches, Favorites, Jobs, Messages, Notifications, Solidarity } from "./pages/Sections";
+import { Business, ChurchPage, Churches, Favorites, Jobs, Messages, Notifications } from "./pages/Sections";
 import { MySpace, ProSpace, Publish } from "./pages/Account";
 import { ForgotPassword, Login, Register } from "./pages/Auth";
 import { About, Contact, Legal } from "./pages/PublicPages";
@@ -17,7 +17,10 @@ import AdminLayout from "./pages/admin/AdminLayout";
 import * as A from "./pages/admin/Admin";
 import PopupsAdmin from "./pages/admin/Popups";
 import ShopsAdmin from "./pages/admin/ShopsAdmin";
-import { CartPage, MyShop, OrderPage, ProductPage, ShopPage, Shops } from "./pages/Shop";
+import SolidariteAdmin from "./pages/admin/SolidariteAdmin";
+import Marketplace, { ExampleOffer, ExampleShop } from "./pages/Market";
+import Solidarite, { SolidariteDetail, SolidariteExample, ThreadPage, Threads } from "./pages/Dons";
+import { CartPage, MyShop, OrderPage, ProductPage, ShopPage } from "./pages/Shop";
 import { useSession } from "./lib/session";
 import { useExamples } from "./lib/site";
 import { ComingSoon, Help, LaunchHome } from "./pages/Launch";
@@ -71,10 +74,13 @@ export default function App() {
         <Route element={<SiteLayout />}>
           <Route index element={s ? (examples ? <Home /> : <LaunchHome />) : <Landing />} />
           <Route path="decouvrir" element={<Landing />} />
-          <Route path="annonces" element={<Ex pole="Marketplace"><Listings /></Ex>} />
-          <Route path="annonces/:id" element={<Ex pole="Marketplace"><ListingDetail /></Ex>} />
-          <Route path="categories" element={<Ex pole="Marketplace"><Categories /></Ex>} />
-          <Route path="boutiques" element={<Shops />} />
+          <Route path="marketplace" element={<Marketplace />} />
+          <Route path="marketplace/exemple/:id" element={<ExampleOffer />} />
+          <Route path="marketplace/vitrine/:id" element={<ExampleShop />} />
+          <Route path="annonces" element={examples ? <Listings /> : <Navigate to="/marketplace" replace />} />
+          <Route path="annonces/:id" element={examples ? <ListingDetail /> : <Navigate to="/marketplace" replace />} />
+          <Route path="categories" element={examples ? <Categories /> : <Navigate to="/marketplace" replace />} />
+          <Route path="boutiques" element={<Navigate to="/marketplace?tab=boutiques" replace />} />
           <Route path="boutiques/:slug" element={<ShopPage />} />
           <Route path="s/:slug" element={<ShopPage />} />
           <Route path="produits/:id" element={<ProductPage />} />
@@ -88,7 +94,11 @@ export default function App() {
           <Route path="tremplin/:id" element={<ProjectPage />} />
           <Route path="associes/*" element={<Navigate to="/tremplin" replace />} />
           <Route path="emploi" element={<Ex pole="Emploi"><Jobs /></Ex>} />
-          <Route path="solidarite" element={<Ex pole="Solidarité"><Solidarity /></Ex>} />
+          <Route path="solidarite" element={<Solidarite />} />
+          <Route path="solidarite/exemple/:kind/:id" element={<SolidariteExample />} />
+          <Route path="solidarite/:kind/:id" element={<SolidariteDetail />} />
+          <Route path="echanges" element={<Member><Threads /></Member>} />
+          <Route path="echanges/:id" element={<Member><ThreadPage /></Member>} />
           <Route path="eglises" element={<Ex pole="Églises"><Churches /></Ex>} />
           <Route path="eglises/:id" element={<Ex pole="Églises"><ChurchPage /></Ex>} />
           <Route path="evenements" element={<Ex pole="Événements"><Events /></Ex>} />
@@ -130,6 +140,7 @@ export default function App() {
           <Route path="editorial" element={<A.Editorial />} />
           <Route path="popups" element={<PopupsAdmin />} />
           <Route path="boutiques" element={<ShopsAdmin />} />
+          <Route path="solidarite" element={<SolidariteAdmin />} />
           <Route path="categories" element={<A.CategoriesAdmin />} />
           <Route path="zones" element={<A.Zones />} />
           <Route path="suspect" element={<A.Suspicious />} />
