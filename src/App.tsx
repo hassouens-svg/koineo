@@ -19,6 +19,7 @@ import PopupsAdmin from "./pages/admin/Popups";
 import ShopsAdmin from "./pages/admin/ShopsAdmin";
 import SolidariteAdmin from "./pages/admin/SolidariteAdmin";
 import ReportsAdmin from "./pages/admin/ReportsAdmin";
+import * as R from "./pages/admin/RealAdmin";
 import Marketplace, { ExampleOffer, ExampleShop } from "./pages/Market";
 import Solidarite, { SolidariteDetail, SolidariteExample, ThreadPage, Threads } from "./pages/Dons";
 import { CartPage, MyShop, OrderPage, ProductPage, ShopPage } from "./pages/Shop";
@@ -133,28 +134,28 @@ export default function App() {
         <Route path="mot-de-passe" element={<ForgotPassword />} />
         <Route path="nouveau-mot-de-passe" element={<NewPassword />} />
         <Route path="admin" element={<AdminLayout />}>
-          <Route index element={examples ? <A.Dashboard /> : <Navigate to="/admin/lancement" replace />} />
+          <Route index element={<R.RDashboard />} />
           <Route path="lancement" element={<LaunchAdmin />} />
-          <Route path="statistiques" element={<A.Statistics />} />
-          <Route path="utilisateurs" element={<A.UsersPage />} />
-          <Route path="professionnels" element={<A.ProsPage />} />
-          <Route path="verifications" element={<A.Verifications />} />
-          <Route path="entreprises" element={<A.Companies />} />
-          <Route path="structures" element={<A.Orgs />} />
-          <Route path="annonces" element={<A.ListingsPage />} />
-          <Route path="publications" element={<A.PostsPage />} />
+          <Route path="statistiques" element={<R.RStatistics />} />
+          <Route path="utilisateurs" element={<R.RUsers />} />
+          <Route path="professionnels" element={<ShopsAdmin key="pro" initial="boutiques" />} />
+          <Route path="verifications" element={<ShopsAdmin key="verifs" initial="verifs" />} />
+          <Route path="entreprises" element={<R.Soon title="Entreprises" what="Les fiches entreprises vérifiées (SIRET, équipe, offres d'emploi et appels d'offres) se géreront ici." />} />
+          <Route path="structures" element={<R.Soon title="Églises et associations" what="Les pages des églises et associations (vérification, responsables, événements) se géreront ici." />} />
+          <Route path="annonces" element={<R.RListings />} />
+          <Route path="publications" element={<R.Soon title="Publications" what="Le fil d'actualité des membres et sa modération arriveront ici." />} />
           <Route path="tremplin" element={<A.TremplinAdmin />} />
           <Route path="signalements" element={<ReportsAdmin />} />
-          <Route path="editorial" element={<A.Editorial />} />
+          <Route path="editorial" element={<R.Soon title="Contenus éditoriaux" what="Articles, témoignages et pages de la vitrine se rédigeront ici. En attendant, utilisez les pop-ups pour vos annonces." />} />
           <Route path="popups" element={<PopupsAdmin />} />
-          <Route path="boutiques" element={<ShopsAdmin />} />
+          <Route path="boutiques" element={<ShopsAdmin key="pay" />} />
           <Route path="solidarite" element={<SolidariteAdmin />} />
-          <Route path="categories" element={<A.CategoriesAdmin />} />
-          <Route path="zones" element={<A.Zones />} />
-          <Route path="suspect" element={<A.Suspicious />} />
-          <Route path="roles" element={<A.Roles />} />
-          <Route path="journal" element={<A.AuditLog />} />
-          <Route path="parametres" element={<A.Settings />} />
+          <Route path="categories" element={<R.RCategories />} />
+          <Route path="zones" element={<R.RZones />} />
+          <Route path="suspect" element={<R.RSuspicious />} />
+          <Route path="roles" element={<R.RUsers key="roles" staffOnly />} />
+          <Route path="journal" element={<R.RJournal />} />
+          <Route path="parametres" element={<ShopsAdmin key="config" initial="config" />} />
         </Route>
         {/* Anciennes adresses */}
         <Route path="app/*" element={<Navigate to="/" replace />} />

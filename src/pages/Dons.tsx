@@ -1,8 +1,9 @@
 // Solidarité : donner un objet, collectes, demandes d'aide, bénévolat, et les échanges entre membres.
+import { useExampleGate } from "../components/ExampleGate";
 import { ReportButton } from "../components/Report";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Calendar, Check, Gift, HandHeart, HeartHandshake, ImagePlus, Info, Loader2, MapPin, MessageSquare, Package, Plus, Send, ShieldCheck, Sparkles, Users, X } from "lucide-react";
+import { ArrowLeft, Calendar, Check, Gift, HandHeart, HeartHandshake, ImagePlus, Info, Loader2, MapPin, MessageSquare, Package, Plus, Send, ShieldCheck, Users, X } from "lucide-react";
 import { Drawer, Empty } from "../components/ui";
 import { toast } from "../lib/demo";
 import { useSession } from "../lib/session";
@@ -450,17 +451,15 @@ function Signup({ mission, done }: { mission: Mission; done: () => void }) {
 /* ─── Exemples de Solidarité ─── */
 export function SolidariteExample() {
   const { kind, id } = useParams();
-  const s = useSession();
+  const [gate, modal] = useExampleGate("solidarite");
   const g = kind === "don" ? VGIFTS.find((x) => x.id === id) : undefined;
   const d = kind === "collecte" ? VDRIVES.find((x) => x.id === id) : undefined;
   const m = kind === "mission" ? VMISSIONS.find((x) => x.id === id) : undefined;
   const v = g ?? d ?? m;
   if (!v) return <div className="wrap py-16"><Empty title="Exemple introuvable"><Link to="/solidarite" className="text-ciel-600">Retour à Solidarité</Link></Empty></div>;
-  const cta = g ? ["Donner un objet", "dons"] : d ? ["Lancer une collecte", "collectes"] : ["Proposer une mission", "benevolat"];
   return (
     <div>
-      <div className="bg-or text-nuit"><div className="wrap flex items-center gap-2 py-3 text-[14px]"><Sparkles className="h-4 w-4 shrink-0" /><span><b>Exemple</b> : cette annonce montre comment fonctionne Solidarité. Elle n'est pas réelle.</span></div></div>
-      <Layout photo={g?.photo ?? d?.photo ?? m?.photo} ex aside={<div className="border border-ligne bg-ivoire p-5"><div className="text-[16px] font-semibold">À vous de jouer</div><p className="mt-1 text-[14px] text-nuit-500">Publiez la vôtre en deux minutes. C'est gratuit.</p><Link to={s ? `/solidarite?tab=${cta[1]}` : "/inscription"} className="btn-primary mt-4 w-full justify-center"><Plus className="h-4 w-4" />{cta[0]}</Link></div>}>
+      <Layout photo={g?.photo ?? d?.photo ?? m?.photo} ex aside={<><button onClick={gate} className="btn-accent justify-center">{g ? "Je suis intéressé(e)" : d ? "Je participe" : "Je m'inscris"}</button><button onClick={gate} className="btn-ghost justify-center"><MessageSquare className="h-4 w-4" />Poser une question</button>{modal}</>}>
         <div className="text-[13px] text-nuit-400">{g ? `${GIFT_CAT[g.cat]} · ${CONDITION[g.condition]}` : d ? `Collecte · ${d.organizer}` : `Bénévolat · ${m!.organizer}`}</div>
         <h1 className="title mt-1 text-[26px] sm:text-[32px]">{v.title}</h1>
         <div className="mt-2 flex items-center gap-1.5 text-[14px] text-nuit-400"><MapPin className="h-4 w-4" />{v.city}{d ? ` · ${d.place}` : m ? ` · ${m.when}` : ""}</div>

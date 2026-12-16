@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { Handshake, HeartHandshake, Megaphone, Rocket, ShoppingBag } from "lucide-react";
-import { useExamples } from "../../lib/site";
 import { Activity, BadgeCheck, BarChart3, Bell, Building2, Church, ExternalLink, FileText, Flag, FolderTree, Gauge, Globe2, KeyRound, LayoutList, Menu, MessagesSquare, ScrollText, Search, Settings, ShieldAlert, Shield, Users, UserCheck, X } from "lucide-react";
 import { LogoMark } from "../../components/Logo";
 import { Avatar } from "../../components/ui";
@@ -10,15 +9,13 @@ import { signIn, useSession } from "../../lib/session";
 
 export const ADMIN_NAV: [string, [string, string, typeof Gauge, number?][]][] = [
   ["Pilotage", [["lancement", "Lancement", Rocket], ["", "Tableau de bord", Gauge], ["statistiques", "Statistiques", BarChart3], ["boutiques", "Boutiques et paiements", ShoppingBag]]],
-  ["Comptes", [["utilisateurs", "Utilisateurs", Users], ["professionnels", "Professionnels", UserCheck], ["verifications", "Vérifications", BadgeCheck, 6], ["entreprises", "Entreprises", Building2], ["structures", "Églises et associations", Church]]],
-  ["Contenus", [["annonces", "Annonces", LayoutList, 4], ["publications", "Publications", MessagesSquare], ["tremplin", "Projets Tremplin", Handshake], ["solidarite", "Solidarité", HeartHandshake], ["signalements", "Signalements", Flag], ["editorial", "Contenus éditoriaux", FileText], ["popups", "Pop-ups", Megaphone], ["categories", "Catégories", FolderTree]]],
-  ["Plateforme", [["zones", "Pays et villes", Globe2], ["suspect", "Activités suspectes", ShieldAlert, 3], ["roles", "Rôles et accès", KeyRound], ["journal", "Journal d'administration", ScrollText], ["parametres", "Paramètres", Settings]]],
+  ["Comptes", [["utilisateurs", "Utilisateurs", Users], ["professionnels", "Professionnels", UserCheck], ["verifications", "Vérifications", BadgeCheck], ["entreprises", "Entreprises", Building2], ["structures", "Églises et associations", Church]]],
+  ["Contenus", [["annonces", "Offres en ligne", LayoutList], ["publications", "Publications", MessagesSquare], ["tremplin", "Projets Tremplin", Handshake], ["solidarite", "Solidarité", HeartHandshake], ["signalements", "Signalements", Flag], ["editorial", "Contenus éditoriaux", FileText], ["popups", "Pop-ups", Megaphone], ["categories", "Catégories", FolderTree]]],
+  ["Plateforme", [["zones", "Pays et villes", Globe2], ["suspect", "Activités suspectes", ShieldAlert], ["roles", "Rôles et accès", KeyRound], ["journal", "Journal d'administration", ScrollText], ["parametres", "Paramètres", Settings]]],
 ];
 
-const REAL = ["lancement", "boutiques", "tremplin", "solidarite", "signalements", "popups"];
 function Side({ onNav }: { onNav?: () => void }) {
-  const examples = useExamples();
-  const nav = examples ? ADMIN_NAV : ADMIN_NAV.map(([g, items]) => [g, items.filter(([to]) => REAL.includes(to))] as (typeof ADMIN_NAV)[number]).filter(([, items]) => items.length);
+  const nav = ADMIN_NAV;
   return (
     <div className="flex h-full flex-col bg-nuit-900 text-white">
       <Link to="/admin" className="flex items-center gap-2.5 border-b border-white/10 px-5 py-4" onClick={onNav}>

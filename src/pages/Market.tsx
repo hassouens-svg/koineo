@@ -1,7 +1,8 @@
 // Marketplace unifiée : produits, prestations et boutiques au même endroit.
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ArrowRight, Info, MapPin, Package, Search, Sparkles, Store } from "lucide-react";
+import { ArrowLeft, ArrowRight, CreditCard, Info, MapPin, MessageSquare, Package, Search, ShieldCheck, ShoppingBag, Store } from "lucide-react";
+import { useExampleGate } from "../components/ExampleGate";
 import { Empty } from "../components/ui";
 import { useSession } from "../lib/session";
 import { supabase } from "../lib/supabase";
@@ -14,7 +15,7 @@ type Tab = "tout" | "produits" | "prestations" | "boutiques";
 const TABS: [Tab, string][] = [["tout", "Tout"], ["produits", "Produits"], ["prestations", "Prestations"], ["boutiques", "Boutiques"]];
 const norm = (s?: string | null) => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-export const ExampleTag = ({ className = "" }: { className?: string }) => <span className={`tag bg-or text-nuit ${className}`} title="Exemple de ce que vous pouvez proposer sur KOINÉO">Exemple</span>;
+export const ExampleTag = ({ className = "" }: { className?: string }) => <span className={`bg-white/85 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide text-nuit-400 ${className}`} title="Annonce d'exemple : KOINÉO démarre">Exemple</span>;
 
 function ExampleCard({ o }: { o: VOffer }) {
   const shop = VSHOPS.find((s) => s.id === o.shop)!;
@@ -133,8 +134,7 @@ export default function Marketplace() {
             {!!real.length && <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 [&>*]:min-w-0">{real.map((p: Product) => <ProductCard key={p.id} p={p} />)}</div>}
             {!!examples.length && (
               <>
-                <VitrineNote />
-                <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 [&>*]:min-w-0">{examples.map((o) => <ExampleCard key={o.id} o={o} />)}</div>
+                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 [&>*]:min-w-0">{examples.map((o) => <ExampleCard key={o.id} o={o} />)}</div>
               </>
             )}
           </>
@@ -144,7 +144,7 @@ export default function Marketplace() {
   );
 }
 
-function VitrineNote() {
+export function VitrineNote() {
   return (
     <div className="mt-8 flex flex-col gap-3 border border-or/50 bg-or-50 p-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="flex items-start gap-2 text-[13px] text-nuit-600"><Info className="mt-0.5 h-4 w-4 shrink-0 text-or-700" /><span>Les offres marquées <b>Exemple</b> montrent ce que vous pouvez proposer sur KOINÉO. Elles ne sont pas en vente et disparaissent à mesure que les vrais vendeurs arrivent.</span></p>
@@ -153,18 +153,33 @@ function VitrineNote() {
   );
 }
 
-function ExampleBanner() {
+
+function ExampleActions({ kind }: { kind: VOffer["kind"] }) {
+  const [gate, modal] = useExampleGate("offre");
   return (
-    <div className="bg-or text-nuit">
-      <div className="wrap flex flex-col gap-2 py-3 text-[14px] sm:flex-row sm:items-center sm:justify-between">
-        <span className="flex items-center gap-2"><Sparkles className="h-4 w-4 shrink-0" /><span><b>Exemple</b> : cette page montre ce que vous pouvez créer sur KOINÉO. Elle n'est pas en vente.</span></span>
-        <Link to="/ma-boutique" className="flex shrink-0 items-center gap-1 font-semibold underline underline-offset-4">Créer la mienne <ArrowRight className="h-4 w-4" /></Link>
-      </div>
+    <div className="mt-6 grid gap-2">
+      <button onClick={gate} className="btn-accent w-full justify-center"><CreditCard className="h-4 w-4" />{kind === "prestation" ? "Réserver et payer" : "Acheter maintenant"}</button>
+      <button onClick={gate} className="btn-ghost w-full justify-center"><ShoppingBag className="h-4 w-4" />Ajouter au panier</button>
+      <button onClick={gate} className="flex items-center justify-center gap-1.5 py-2 text-[13px] font-medium text-ciel-600"><MessageSquare className="h-4 w-4" />Poser une question au vendeur</button>
+      <ul className="mt-3 grid gap-2 border-t border-ligne pt-4 text-[13px] text-nuit-400"><li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-ciel" />Paiement protégé : le vendeur est payé après la remise</li></ul>
+      {modal}
     </div>
   );
 }
 
-function OpenShopBox({ kind }: { kind: VOffer["kind"] }) {
+function ShopContact() {
+  const [gate, modal] = useExampleGate("boutique");
+  return (
+    <div className="border border-ligne bg-white p-5">
+      <div className="text-[15px] font-semibold">Une question ?</div>
+      <p className="mt-1 text-[13px] text-nuit-500">Écrivez au vendeur dans la messagerie KOINÉO, sans donner votre numéro.</p>
+      <button onClick={gate} className="btn-primary mt-4 w-full justify-center"><MessageSquare className="h-4 w-4" />Écrire au vendeur</button>
+      {modal}
+    </div>
+  );
+}
+
+export function OpenShopBox({ kind }: { kind: VOffer["kind"] }) {
   const s = useSession();
   return (
     <div className="border border-ligne bg-ivoire p-5">
@@ -183,7 +198,6 @@ export function ExampleOffer() {
   const shop = VSHOPS.find((x) => x.id === o.shop)!;
   return (
     <div>
-      <ExampleBanner />
       <div className="wrap py-6">
         <button onClick={() => nav(-1)} className="flex items-center gap-1 text-[13px] text-nuit-400 hover:text-nuit"><ArrowLeft className="h-4 w-4" />Retour</button>
         <div className="mt-4 grid gap-8 lg:grid-cols-[1.1fr_1fr]">
@@ -199,7 +213,7 @@ export function ExampleOffer() {
               <div className="min-w-0"><div className="truncate text-[14px] font-medium">{shop.name}</div><div className="text-[12px] text-nuit-400">{shop.city}</div></div>
               <ArrowRight className="ml-auto h-4 w-4 text-nuit-300" />
             </Link>
-            <div className="mt-6"><OpenShopBox kind={o.kind} /></div>
+            <ExampleActions kind={o.kind} />
           </div>
         </div>
       </div>
@@ -215,7 +229,6 @@ export function ExampleShop() {
   const offers = VOFFERS.filter((o) => o.shop === b.id);
   return (
     <div>
-      <ExampleBanner />
       <div className={`relative h-40 sm:h-56 ${t.bg}`}><img src={b.cover} alt="" className="img-cover opacity-70" /></div>
       <div className="wrap">
         <div className="relative z-[1] -mt-12 flex flex-col gap-4 sm:flex-row sm:items-end">
@@ -231,7 +244,7 @@ export function ExampleShop() {
             <h2 className="mt-10 text-[18px] font-semibold">À propos</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-nuit-600">{b.about}</p>
           </div>
-          <div><OpenShopBox kind="prestation" /><p className="mt-3 flex items-start gap-2 text-[12px] text-nuit-400"><Package className="mt-0.5 h-4 w-4 shrink-0" />Votre page aura la même allure : couleur, logo, bannière, points forts, offres et lien à partager.</p></div>
+          <div><ShopContact /><p className="mt-3 flex items-start gap-2 text-[12px] text-nuit-400"><Package className="mt-0.5 h-4 w-4 shrink-0" />Votre page aura la même allure : couleur, logo, bannière, points forts, offres et lien à partager.</p></div>
         </div>
       </div>
     </div>

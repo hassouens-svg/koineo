@@ -13,8 +13,8 @@ const Box = ({ title, action, children }: { title: string; action?: React.ReactN
 );
 const Dot = ({ ok }: { ok: boolean }) => <span className={`grid h-5 w-5 place-items-center rounded-full ${ok ? "bg-ciel-50 text-ciel-700" : "bg-bordeaux-50 text-bordeaux"}`}>{ok ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}</span>;
 
-export default function ShopsAdmin() {
-  const [tab, setTab] = useState<"virements" | "verifs" | "config" | "boutiques" | "commandes">("virements");
+export default function ShopsAdmin({ initial = "virements" }: { initial?: "virements" | "verifs" | "config" | "boutiques" | "commandes" }) {
+  const [tab, setTab] = useState<"virements" | "verifs" | "config" | "boutiques" | "commandes">(initial);
   return (
     <>
       <div className="mb-6"><h1 className="title text-[24px]">Boutiques et paiements</h1><p className="mt-0.5 text-[13px] text-nuit-400">Les acheteurs paient KOINÉO. Chaque vendeur demande son virement, vous le validez ici.</p></div>
