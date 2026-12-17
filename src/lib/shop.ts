@@ -63,9 +63,22 @@ export type Product = {
   id: string; shop_id: string; title: string; description: string | null; price_cents: number; stock: number | null;
   photos: string[]; category: string | null; active: boolean; created_at: string; kind: "produit" | "prestation"; duration: string | null; place: string | null;
   options?: ProductOption[];
+  /** Stock par combinaison d'options : { "Taille : M": 3 }. Absente = stock global. */
+  variant_stock?: Record<string, number> | null;
   shops?: Pick<Shop, "name" | "slug" | "city" | "charges_enabled" | "logo_url">;
 };
 export type ProductOption = { name: string; values: string[] };
+/** Clé d'une combinaison (même format que le serveur) : « Taille : M · Couleur : Noir ». */
+export const variantKey = (options: ProductOption[], choice: Record<string, string>) => options.map((o) => `${o.name} : ${choice[o.name] ?? ""}`).join(" · ");
+/** Stock disponible pour un choix : null = illimité. */
+export function stockFor(p: Product, choice?: Record<string, string>) {
+  const opts = (p.options ?? []).filter((o) => o.name && o.values?.length);
+  if (choice && opts.length && p.variant_stock && opts.every((o) => choice[o.name])) {
+    const v = p.variant_stock[variantKey(opts, choice)];
+    if (typeof v === "number") return p.stock === null ? v : Math.min(v, p.stock);
+  }
+  return p.stock;
+}
 export type OrderItem = { id: string; product_id: string | null; title: string; photo: string | null; unit_cents: number; qty: number; order_shop_id: string; variant?: string | null };
 export type OrderShop = {
   id: string; order_id: string; shop_id: string; subtotal_cents: number; shipping_cents: number; fee_cents: number; payout_cents: number; stripe_fee_cents?: number;
@@ -103,13 +116,14 @@ export function useCart() {
 }
 export const cartCount = (c: CartLine[]) => c.reduce((n, l) => n + l.qty, 0);
 export function addToCart(p: Product, qty = 1, extra: { choice?: Record<string, string>; booking?: string; when?: string } = {}) {
-  const max = extra.booking ? 1 : p.stock ?? 99;
+  const lim = extra.booking ? 1 : stockFor(p, extra.choice);
+  const max = lim ?? 99;
   const variant = [Object.entries(extra.choice ?? {}).map(([k, v]) => `${k} : ${v}`).join(" · "), extra.when].filter(Boolean).join(" · ") || undefined;
   const key = [p.id, variant ?? "", extra.booking ?? ""].join("|");
   const cur = cart.find((l) => lineKey(l) === key);
   const next = cur
     ? cart.map((l) => (lineKey(l) === key ? { ...l, qty: Math.min(l.qty + qty, max) } : l))
-    : [...cart, { id: p.id, key, qty: Math.min(qty, max), title: p.title, price_cents: p.price_cents, photo: p.photos[0], shop_id: p.shop_id, shop_name: p.shops?.name ?? "Boutique", stock: extra.booking ? 1 : p.stock, kind: p.kind, choice: extra.choice, variant, booking: extra.booking }];
+    : [...cart, { id: p.id, key, qty: Math.min(qty, max), title: p.title, price_cents: p.price_cents, photo: p.photos[0], shop_id: p.shop_id, shop_name: p.shops?.name ?? "Boutique", stock: lim, kind: p.kind, choice: extra.choice, variant, booking: extra.booking }];
   save(next);
 }
 export const setQty = (key: string, qty: number) => save(qty <= 0 ? cart.filter((l) => lineKey(l) !== key) : cart.map((l) => (lineKey(l) === key ? { ...l, qty: Math.min(qty, l.stock ?? 99) } : l)));

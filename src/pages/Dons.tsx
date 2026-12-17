@@ -471,7 +471,8 @@ export function SolidariteExample() {
 }
 
 /* ─── Mes échanges ─── */
-const KIND_LABEL: Record<string, string> = { don: "Don", aide: "Demande d'aide", mission: "Bénévolat", collecte: "Collecte" };
+const KIND_LABEL: Record<string, string> = { don: "Don", aide: "Demande d'aide", mission: "Bénévolat", collecte: "Collecte", entreprise: "Entreprise", eglise: "Église", emploi: "Candidature", evenement: "Événement" };
+const DIR_PATH: Record<string, string> = { entreprise: "/business", eglise: "/eglises", emploi: "/emploi", evenement: "/evenements" };
 export function Threads() {
   const s = useSession();
   const [list, , loading] = useQuery(async () => ((await supabase!.from("threads").select("*").order("created_at", { ascending: false }).limit(100)).data ?? []) as Thread[], [s?.id]);
@@ -522,7 +523,7 @@ export function ThreadPage() {
     notify("thread_message", (data as Msg).id);
   };
   if (thread === null) return <div className="wrap py-16"><Empty title="Échange introuvable"><Link to="/echanges" className="text-ciel-600">Mes échanges</Link></Empty></div>;
-  const path = thread ? `/solidarite/${thread.kind}/${thread.ref_id}` : "/solidarite";
+  const path = thread ? (DIR_PATH[thread.kind] ? `${DIR_PATH[thread.kind]}/${thread.ref_id}` : `/solidarite/${thread.kind}/${thread.ref_id}`) : "/solidarite";
   return (
     <div className="wrap max-w-3xl py-6">
       <Link to="/echanges" className="flex items-center gap-1 text-[13px] text-nuit-400 hover:text-nuit"><ArrowLeft className="h-4 w-4" />Mes échanges</Link>

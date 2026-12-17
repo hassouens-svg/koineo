@@ -6,7 +6,7 @@ import { Empty } from "../components/ui";
 import { toast } from "../lib/demo";
 import { useSession } from "../lib/session";
 import { supabase } from "../lib/supabase";
-import { BOOKING_STATUS, CONTACT_RULE, DAYS, addToCart, daySlots, dbError, eur, fmtSlot, getProduct, hasContact, notify, shopOrders, takenSlots, useQuery, type Booking, type Product, type ProductOption, type Shop } from "../lib/shop";
+import { BOOKING_STATUS, CONTACT_RULE, DAYS, addToCart, daySlots, dbError, eur, fmtSlot, getProduct, hasContact, notify, shopOrders, takenSlots, useQuery, variantKey, type Booking, type Product, type ProductOption, type Shop } from "../lib/shop";
 
 const SQL = "Il manque la mise à jour de la base : lancez le fichier 0011_pro.sql dans Supabase → SQL Editor.";
 const Spinner = () => <div className="grid place-items-center py-12 text-nuit-300"><Loader2 className="h-6 w-6 animate-spin" /></div>;
@@ -254,12 +254,37 @@ export function OptionsEditor({ value, onChange }: { value: ProductOption[]; onC
     </div>
   );
 }
-export function OptionsPicker({ options, value, onChange }: { options: ProductOption[]; value: Record<string, string>; onChange: (v: Record<string, string>) => void }) {
+/** Combinaisons possibles (limitées à 60) : [{ Taille: "M", Couleur: "Noir" }, …] */
+export function combos(options: ProductOption[]) {
+  let out: Record<string, string>[] = [{}];
+  for (const o of options.filter((x) => x.name.trim() && x.values.some((v) => v.trim()))) out = out.flatMap((c) => o.values.filter((v) => v.trim()).map((v) => ({ ...c, [o.name.trim()]: v.trim() }))).slice(0, 60);
+  return out.length === 1 && !Object.keys(out[0]).length ? [] : out;
+}
+/** Stock par taille / combinaison. Case vide = illimité. */
+export function VariantStockEditor({ options, value, onChange }: { options: ProductOption[]; value: Record<string, number> | null; onChange: (v: Record<string, number> | null) => void }) {
+  const opts = options.map((o) => ({ name: o.name.trim(), values: o.values.map((v) => v.trim()).filter(Boolean) })).filter((o) => o.name && o.values.length);
+  const list = combos(opts);
+  if (!list.length) return null;
+  const on = value !== null;
+  return (
+    <div className="border border-ligne bg-nuit-50/50 p-3">
+      <label className="flex items-center gap-2 text-[14px] font-medium"><input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked ? {} : null)} className="h-4 w-4 accent-nuit" />Gérer le stock par {opts.length === 1 ? opts[0].name.toLowerCase() : "combinaison"}</label>
+      {on && <>
+        <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">{list.map((c) => { const k = variantKey(opts, c); return (
+          <label key={k} className="flex items-center justify-between gap-2 border border-ligne bg-white px-2.5 py-1.5 text-[13px]"><span className="truncate">{Object.values(c).join(" / ")}</span>
+            <input inputMode="numeric" value={value?.[k] ?? ""} onChange={(e) => { const n = e.target.value.replace(/\D/g, ""); const next = { ...(value ?? {}) }; if (n === "") delete next[k]; else next[k] = Math.min(99999, parseInt(n)); onChange(next); }} className="w-14 border border-ligne px-1.5 py-1 text-right" placeholder="∞" aria-label={`Stock ${Object.values(c).join(" / ")}`} /></label>
+        ); })}</div>
+        <p className="mt-2 text-[12px] text-nuit-400">Mettez 0 pour une taille épuisée. Case vide = illimité. Le stock baisse tout seul à chaque vente.</p>
+      </>}
+    </div>
+  );
+}
+export function OptionsPicker({ options, value, onChange, out }: { options: ProductOption[]; value: Record<string, string>; onChange: (v: Record<string, string>) => void; out?: (choice: Record<string, string>) => boolean }) {
   return (
     <div className="mt-5 grid gap-3">
       {options.map((o) => (
         <div key={o.name}><div className="text-[13px] font-semibold">{o.name}{value[o.name] ? ` : ${value[o.name]}` : ""}</div>
-          <div className="mt-1.5 flex flex-wrap gap-2">{o.values.map((v) => <button key={v} type="button" onClick={() => onChange({ ...value, [o.name]: v })} className={`min-w-[44px] border px-3 py-2 text-[13px] ${value[o.name] === v ? "border-nuit bg-nuit text-white" : "border-ligne hover:border-nuit-200"}`}>{v}</button>)}</div>
+          <div className="mt-1.5 flex flex-wrap gap-2">{o.values.map((v) => { const ko = !!out?.({ ...value, [o.name]: v }); return <button key={v} type="button" disabled={ko} title={ko ? "Épuisé" : undefined} onClick={() => onChange({ ...value, [o.name]: v })} className={`min-w-[44px] border px-3 py-2 text-[13px] ${ko ? "cursor-not-allowed border-ligne text-nuit-200 line-through" : value[o.name] === v ? "border-nuit bg-nuit text-white" : "border-ligne hover:border-nuit-200"}`}>{v}</button>; })}</div>
         </div>
       ))}
     </div>

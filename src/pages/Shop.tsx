@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import { CalendarDays, TrendingUp, AlertTriangle, ArrowRight, BadgeCheck, Banknote, Check, Clock, Copy, CreditCard, ExternalLink, Eye, FileText, ImagePlus, Loader2, MapPin, MessageSquare, Minus, Package, Palette, Pencil, Plus, Search, Send, Share2, ShieldCheck, ShoppingBag, Sparkles, Store, Trash2, Truck, Upload, X } from "lucide-react";
 import { Drawer, Empty, Toggle } from "../components/ui";
 import { CATS } from "../data/vitrine";
-import { AgendaTab, Dashboard, OptionsEditor, OptionsPicker, SlotPicker } from "./Agenda";
+import { AgendaTab, Dashboard, OptionsEditor, OptionsPicker, SlotPicker, VariantStockEditor } from "./Agenda";
+import { stockFor } from "../lib/shop";
 import { PremiumSite, ReviewForm, ReviewsBlock, SiteEditor, useSiteDraft } from "./SiteTemplates";
 import { ReportButton } from "../components/Report";
 import { toast } from "../lib/demo";
@@ -235,8 +236,10 @@ export function ProductPage() {
   const buyable = (p.shops as { published?: boolean } | undefined)?.published !== false && p.stock !== 0 && p.active;
   const options = (p.options ?? []).filter((o: ProductOption) => o.name && o.values?.length);
   const missing = options.find((o) => !choice[o.name]);
+  const left = stockFor(p, missing ? undefined : choice);
+  const outOf = (c: Record<string, string>) => options.every((o) => c[o.name]) && stockFor(p, c) === 0;
   const agenda = svc && hasAgenda(shopFull);
-  const add = (go: boolean) => { if (missing) { toast(`Choisissez « ${missing.name} »`, "error"); return; } addToCart(p, qty, { choice: options.length ? choice : undefined }); toast("Ajouté au panier"); if (go) nav("/panier"); };
+  const add = (go: boolean) => { if (missing) { toast(`Choisissez « ${missing.name} »`, "error"); return; } if (left === 0) { toast("Ce choix est épuisé", "error"); return; } addToCart(p, qty, { choice: options.length ? choice : undefined }); toast("Ajouté au panier"); if (go) nav("/panier"); };
   return (
     <div className="wrap py-8">
       <nav className="mb-5 flex flex-wrap items-center gap-1.5 text-[12px] text-nuit-300"><Link to="/marketplace">Marketplace</Link> / <Link to={`/boutiques/${p.shops?.slug}`}>{p.shops?.name}</Link> / <span className="text-nuit-500">{p.title}</span></nav>
@@ -256,10 +259,11 @@ export function ProductPage() {
             ) : <div className="mt-1 text-[13px] text-nuit-400">{p.stock === null ? "En stock" : p.stock === 0 ? "Épuisé" : `${p.stock} disponible${p.stock > 1 ? "s" : ""}`}</div>}
             {buyable && !own && agenda && shopFull ? <SlotPicker p={p} shop={shopFull} btn="btn-accent" /> : buyable && !own ? (
               <>
-                {!!options.length && <OptionsPicker options={options} value={choice} onChange={setChoice} />}
+                {!!options.length && <OptionsPicker options={options} value={choice} onChange={(c) => { setChoice(c); setQ(1); }} out={p.variant_stock ? outOf : undefined} />}
+                {!missing && p.variant_stock && left !== null && <p className={`mt-2 text-[13px] ${left === 0 ? "text-bordeaux" : "text-nuit-400"}`}>{left === 0 ? "Épuisé dans ce choix" : `${left} disponible${left > 1 ? "s" : ""} dans ce choix`}</p>}
                 <div className="mt-5 flex items-center gap-3">
                   <span className="text-[13px] text-nuit-400">Quantité</span>
-                  <div className="flex items-center border border-ligne"><button onClick={() => setQ(Math.max(1, qty - 1))} className="grid h-10 w-10 place-items-center" aria-label="Moins"><Minus className="h-4 w-4" /></button><span className="w-8 text-center text-[15px] font-medium">{qty}</span><button onClick={() => setQ(Math.min(p.stock ?? 99, qty + 1))} className="grid h-10 w-10 place-items-center" aria-label="Plus"><Plus className="h-4 w-4" /></button></div>
+                  <div className="flex items-center border border-ligne"><button onClick={() => setQ(Math.max(1, qty - 1))} className="grid h-10 w-10 place-items-center" aria-label="Moins"><Minus className="h-4 w-4" /></button><span className="w-8 text-center text-[15px] font-medium">{qty}</span><button onClick={() => setQ(Math.min(left ?? 99, qty + 1))} className="grid h-10 w-10 place-items-center" aria-label="Plus"><Plus className="h-4 w-4" /></button></div>
                 </div>
                 <div className="mt-5 grid gap-2">
                   <button onClick={() => add(true)} className="btn-accent w-full"><CreditCard className="h-4 w-4" />{svc ? "Réserver et payer" : "Acheter maintenant"}</button>
@@ -797,14 +801,14 @@ function StatusTab({ shop, reload }: { shop: Shop; reload: () => void }) {
   );
 }
 
-const EMPTY_P = { title: "", description: "", price: "", stock: "", photos: [] as string[], active: true, kind: "produit" as "produit" | "prestation", duration: "", place: "sur_place", category: "", options: [] as ProductOption[] };
+const EMPTY_P = { title: "", description: "", price: "", stock: "", photos: [] as string[], active: true, kind: "produit" as "produit" | "prestation", duration: "", place: "sur_place", category: "", options: [] as ProductOption[], variant_stock: null as Record<string, number> | null };
 function ProductsTab({ shop }: { shop: Shop }) {
   const s = useSession();
   const [list, reload, loading] = useQuery(() => myProducts(shop.id), [shop.id]);
   const [edit, setEdit] = useState<Product | "new" | null>(null);
   const [f, setF] = useState(EMPTY_P);
   const [busy, setBusy] = useState(false);
-  const open = (p: Product | "new") => { setEdit(p); setF(p === "new" ? EMPTY_P : { title: p.title, description: p.description ?? "", price: (p.price_cents / 100).toString().replace(".", ","), stock: p.stock === null ? "" : String(p.stock), photos: p.photos, active: p.active, kind: p.kind ?? "produit", duration: p.duration ?? "", place: p.place ?? "sur_place", category: p.category ?? "", options: p.options ?? [] }); };
+  const open = (p: Product | "new") => { setEdit(p); setF(p === "new" ? EMPTY_P : { title: p.title, description: p.description ?? "", price: (p.price_cents / 100).toString().replace(".", ","), stock: p.stock === null ? "" : String(p.stock), photos: p.photos, active: p.active, kind: p.kind ?? "produit", duration: p.duration ?? "", place: p.place ?? "sur_place", category: p.category ?? "", options: p.options ?? [], variant_stock: p.variant_stock ?? null }); };
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     const price_cents = toCents(f.price);
@@ -812,7 +816,7 @@ function ProductsTab({ shop }: { shop: Shop }) {
     if (hasContact(f.title, f.description, f.duration)) { toast(CONTACT_RULE, "error"); return; }
     setBusy(true);
     const svc = f.kind === "prestation";
-    const row = { shop_id: shop.id, title: f.title.trim(), description: f.description || null, price_cents, stock: f.stock === "" ? null : Math.max(0, parseInt(f.stock) || 0), photos: f.photos, active: f.active, kind: f.kind, duration: svc ? f.duration.trim() || null : null, place: svc ? f.place : null, category: f.category || null, ...(f.options.length || (edit !== "new" && (edit as Product).options?.length) ? { options: f.options.map((o) => ({ name: o.name.trim(), values: o.values.map((v) => v.trim()).filter(Boolean) })).filter((o) => o.name && o.values.length) } : {}) };
+    const row = { shop_id: shop.id, title: f.title.trim(), description: f.description || null, price_cents, stock: f.stock === "" ? null : Math.max(0, parseInt(f.stock) || 0), photos: f.photos, active: f.active, kind: f.kind, duration: svc ? f.duration.trim() || null : null, place: svc ? f.place : null, category: f.category || null, ...(f.options.length || (edit !== "new" && (edit as Product).options?.length) ? { options: f.options.map((o) => ({ name: o.name.trim(), values: o.values.map((v) => v.trim()).filter(Boolean) })).filter((o) => o.name && o.values.length), variant_stock: f.options.length ? f.variant_stock : null } : {}) };
     const { error } = edit === "new" ? await supabase!.from("products").insert(row) : await supabase!.from("products").update(row).eq("id", (edit as Product).id);
     setBusy(false);
     if (error) { toast("Enregistrement impossible : " + dbError(error.message), "error"); return; }
@@ -863,6 +867,7 @@ function ProductsTab({ shop }: { shop: Shop }) {
           <div><label className="label">Description</label><textarea rows={4} maxLength={3000} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} className="input resize-none" placeholder={f.kind === "prestation" ? "Ce qui est compris, comment ça se passe, ce qu'il faut prévoir…" : "Taille, matière, état, conditions…"} /></div>
           <div><label className="label">Catégorie</label><select value={f.category} onChange={(e) => setF({ ...f, category: e.target.value })} className="input"><option value="">Choisir…</option>{CATS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><p className="mt-1 text-[12px] text-nuit-400">Elle aide les membres à vous trouver dans la Marketplace.</p></div>
           {f.kind === "produit" && <OptionsEditor value={f.options} onChange={(options) => setF({ ...f, options })} />}
+          {f.kind === "produit" && <VariantStockEditor options={f.options} value={f.variant_stock} onChange={(variant_stock) => setF({ ...f, variant_stock })} />}
           {f.kind === "prestation" && <div className="grid grid-cols-2 gap-3"><div><label className="label">Durée</label><input maxLength={60} value={f.duration} onChange={(e) => setF({ ...f, duration: e.target.value })} className="input" placeholder="Ex. 1 h 30" /></div><div><label className="label">Où ?</label><select value={f.place} onChange={(e) => setF({ ...f, place: e.target.value })} className="input">{Object.entries(PLACE).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div></div>}
           <div className="grid grid-cols-2 gap-3"><div><label className="label">Prix (€) *</label><input required inputMode="decimal" value={f.price} onChange={(e) => setF({ ...f, price: e.target.value })} className="input" placeholder="12,50" /></div><div><label className="label">{f.kind === "prestation" ? "Places" : "Stock"}</label><input inputMode="numeric" value={f.stock} onChange={(e) => setF({ ...f, stock: e.target.value.replace(/\D/g, "") })} className="input" placeholder="Illimité" /></div></div>
           <div className="flex items-center justify-between"><span className="text-[14px]">En vente</span><Toggle on={f.active} onChange={(v) => setF({ ...f, active: v })} /></div>

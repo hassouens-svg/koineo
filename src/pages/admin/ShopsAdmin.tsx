@@ -117,7 +117,17 @@ function ShopList() {
 }
 
 function Orders() {
-  const [list, , loading] = useQuery(async () => {
+  const [busy, setBusy] = useState("");
+  const refund = async (o: AdminOrder, p: AdminOrder["order_shops"][number]) => {
+    const amount = p.subtotal_cents + p.shipping_cents + ((p as unknown as { service_cents?: number }).service_cents ?? 0);
+    const reason = prompt(`Rembourser ${eur(amount)} au client (commande n° ${o.number}, ${p.shops?.name}) ?\n\nMotif envoyé au client et au vendeur (facultatif) :`);
+    if (reason === null) return;
+    setBusy(p.id);
+    try { await api("stripe-admin", { action: "refund", order_shop_id: p.id, reason }); toast("Remboursement envoyé, client et vendeur prévenus par e-mail"); reload(); }
+    catch (e) { toast((e as Error).message, "error"); }
+    setBusy("");
+  };
+  const [list, reload, loading] = useQuery(async () => {
     const { data } = await supabase!.from("orders").select("*, order_shops(*, shops(name,slug))").order("created_at", { ascending: false }).limit(300);
     return (data ?? []) as AdminOrder[];
   }, []);
@@ -144,7 +154,7 @@ function Orders() {
                 <td className="py-3">{new Date(o.created_at).toLocaleDateString("fr-FR")}</td>
                 <td className="py-3">{o.buyer_email}</td>
                 <td className="py-3">{eur(o.total_cents)}</td>
-                <td className="py-3">{o.order_shops.map((p) => <div key={p.id} className="mb-1">{p.shops?.name} · {eur(p.payout_cents)} · {PART_STATUS[p.status]}{p.transfer_id ? " · virée" : ""}</div>)}</td>
+                <td className="py-3">{o.order_shops.map((p) => <div key={p.id} className="mb-1.5 flex flex-wrap items-center gap-2">{p.shops?.name} · {eur(p.payout_cents)} · {p.status === "annulee" && o.status !== "annulee" ? "Remboursée" : PART_STATUS[p.status]}{p.transfer_id ? " · virée" : ""}{o.status === "payee" && p.status !== "annulee" && !p.transfer_id && <button onClick={() => refund(o, p)} disabled={busy === p.id} className="btn-ghost btn-sm !px-2 !py-1 text-bordeaux">{busy === p.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : "Rembourser"}</button>}</div>)}</td>
                 <td className="py-3 pr-4">{ORDER_STATUS[o.status]}</td>
               </tr>
             ))}</tbody>

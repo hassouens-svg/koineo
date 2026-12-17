@@ -7,9 +7,11 @@ import Splash from "./components/Splash";
 import Cursor from "./components/Cursor";
 import Landing from "./pages/Landing";
 import Home from "./pages/Home";
-const MapPage = lazy(() => import("./pages/MapPage"));
+const RealMap = lazy(() => import("./pages/RealMap"));
+import { Directory, DirectoryPage } from "./pages/Annuaire";
+import DirectoryAdmin from "./pages/admin/DirectoryAdmin";
 import { Categories, ListingDetail, Listings, ProProfile, Pros } from "./pages/Marketplace";
-import { Business, ChurchPage, Churches, Favorites, Jobs, Messages, Notifications } from "./pages/Sections";
+import { Favorites, Messages, Notifications } from "./pages/Sections";
 import { MySpace, ProSpace, Publish } from "./pages/Account";
 import { ForgotPassword, Login, Register } from "./pages/Auth";
 import { About, Contact, Legal } from "./pages/PublicPages";
@@ -32,7 +34,7 @@ import { supabase } from "./lib/supabase";
 import { useLocation, useNavigate } from "react-router-dom";
 import Welcome from "./pages/Welcome";
 import { Toaster } from "./lib/demo";
-import { Companies, CompanyPage, EventPage, Events, SearchPage, TenderPage } from "./pages/More";
+import { SearchPage, TenderPage } from "./pages/More";
 
 function shouldSplash() {
   try {
@@ -97,22 +99,24 @@ export default function App() {
           <Route path="ma-boutique" element={<Member><MyShop /></Member>} />
           <Route path="professionnels" element={<Ex pole="Annuaire des pros"><Pros /></Ex>} />
           <Route path="professionnels/:id" element={<Ex pole="Annuaire des pros"><ProProfile /></Ex>} />
-          <Route path="business" element={<Ex pole="Business"><Business /></Ex>} />
+          <Route path="business" element={<Directory key="entreprise" kind="entreprise" />} />
+          <Route path="business/:id" element={<DirectoryPage key="entreprise" kind="entreprise" />} />
           <Route path="tremplin" element={<Tremplin />} />
           <Route path="tremplin/:id" element={<ProjectPage />} />
           <Route path="associes/*" element={<Navigate to="/tremplin" replace />} />
-          <Route path="emploi" element={<Ex pole="Emploi"><Jobs /></Ex>} />
+          <Route path="emploi" element={<Directory key="emploi" kind="emploi" />} />
+          <Route path="emploi/:id" element={<DirectoryPage key="emploi" kind="emploi" />} />
           <Route path="solidarite" element={<Solidarite />} />
           <Route path="solidarite/exemple/:kind/:id" element={<SolidariteExample />} />
           <Route path="solidarite/:kind/:id" element={<SolidariteDetail />} />
           <Route path="echanges" element={<Member><Threads /></Member>} />
           <Route path="echanges/:id" element={<Member><ThreadPage /></Member>} />
-          <Route path="eglises" element={<Ex pole="Églises"><Churches /></Ex>} />
-          <Route path="eglises/:id" element={<Ex pole="Églises"><ChurchPage /></Ex>} />
-          <Route path="evenements" element={<Ex pole="Événements"><Events /></Ex>} />
-          <Route path="evenements/:id" element={<Ex pole="Événements"><EventPage /></Ex>} />
-          <Route path="entreprises" element={<Ex pole="Entreprises"><Companies /></Ex>} />
-          <Route path="entreprises/:id" element={<Ex pole="Entreprises"><CompanyPage /></Ex>} />
+          <Route path="eglises" element={<Directory key="eglise" kind="eglise" />} />
+          <Route path="eglises/:id" element={<DirectoryPage key="eglise" kind="eglise" />} />
+          <Route path="evenements" element={<Directory key="evenement" kind="evenement" />} />
+          <Route path="evenements/:id" element={<DirectoryPage key="evenement" kind="evenement" />} />
+          <Route path="entreprises" element={<Navigate to="/business" replace />} />
+          <Route path="entreprises/:id" element={<Navigate to="/business" replace />} />
           <Route path="appels-offres/:id" element={<Ex pole="Business"><TenderPage /></Ex>} />
           <Route path="recherche" element={<Ex pole="Recherche"><SearchPage /></Ex>} />
           <Route path="a-propos" element={<About />} />
@@ -127,7 +131,7 @@ export default function App() {
           <Route path="espace-pro" element={<Member><Ex pole="Espace professionnel"><ProSpace /></Ex></Member>} />
           <Route path="proposer" element={<Member><Ex pole="Marketplace"><Publish /></Ex></Member>} />
         </Route>
-        <Route element={<SiteLayout footer={false} />}><Route path="carte" element={<Ex pole="KOINÉO Map"><Suspense fallback={<div className="h-[calc(100dvh-120px)] bg-nuit-50" />}><MapPage /></Suspense></Ex>} /></Route>
+        <Route element={<SiteLayout footer={false} />}><Route path="carte" element={<Suspense fallback={<div className="h-[calc(100dvh-120px)] bg-nuit-50" />}><RealMap /></Suspense>} /></Route>
         <Route path="bienvenue" element={<Member><Welcome /></Member>} />
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Register />} />
@@ -140,8 +144,8 @@ export default function App() {
           <Route path="utilisateurs" element={<R.RUsers />} />
           <Route path="professionnels" element={<ShopsAdmin key="pro" initial="boutiques" />} />
           <Route path="verifications" element={<ShopsAdmin key="verifs" initial="verifs" />} />
-          <Route path="entreprises" element={<R.Soon title="Entreprises" what="Les fiches entreprises vérifiées (SIRET, équipe, offres d'emploi et appels d'offres) se géreront ici." />} />
-          <Route path="structures" element={<R.Soon title="Églises et associations" what="Les pages des églises et associations (vérification, responsables, événements) se géreront ici." />} />
+          <Route path="entreprises" element={<DirectoryAdmin key="biz" kinds={["entreprise", "emploi"]} title="Entreprises et emploi" />} />
+          <Route path="structures" element={<DirectoryAdmin key="egl" kinds={["eglise", "evenement"]} title="Églises et événements" />} />
           <Route path="annonces" element={<R.RListings />} />
           <Route path="publications" element={<R.Soon title="Publications" what="Le fil d'actualité des membres et sa modération arriveront ici." />} />
           <Route path="tremplin" element={<A.TremplinAdmin />} />

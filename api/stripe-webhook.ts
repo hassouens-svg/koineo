@@ -33,7 +33,11 @@ export default handler(async (req) => {
     }
     case "charge.refunded": {
       const c = event.data.object as Stripe.Charge;
-      if (c.refunded) await db.from("orders").update({ status: "remboursee" }).eq("charge_id", c.id);
+      if (c.refunded) {
+        // Remboursement total (même fait depuis Stripe) : la commande ne compte plus dans les soldes vendeurs.
+        const { data: o } = await db.from("orders").update({ status: "remboursee" }).eq("charge_id", c.id).select("id").maybeSingle();
+        if (o) await db.from("order_shops").update({ status: "annulee" }).eq("order_id", o.id).is("transfer_id", null);
+      }
       break;
     }
     case "account.updated": {
@@ -56,8 +60,11 @@ async function markPaid(st: Stripe, db: ReturnType<typeof admin>, s: Stripe.Chec
     .eq("id", id).eq("status", "en_attente").select().single();
   if (!order) return;
 
-  const { data: items } = await db.from("order_items").select("product_id,qty,booking_id").eq("order_id", id);
-  for (const it of items ?? []) if (it.product_id) await db.rpc("take_stock", { p: it.product_id, n: it.qty });
+  const { data: items } = await db.from("order_items").select("product_id,qty,booking_id,variant").eq("order_id", id);
+  for (const it of items ?? []) if (it.product_id) {
+    await db.rpc("take_stock", { p: it.product_id, n: it.qty });
+    if (it.variant) await db.rpc("take_variant_stock", { p: it.product_id, v: String(it.variant).split(" · Rendez-vous")[0], n: it.qty }).then(() => null, () => null);
+  }
   const bookings = (items ?? []).map((it) => it.booking_id).filter(Boolean);
   if (bookings.length) await db.from("bookings").update({ status: "payee" }).in("id", bookings).eq("status", "acceptee");
 

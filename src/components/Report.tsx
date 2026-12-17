@@ -16,7 +16,7 @@ export const REPORT_REASONS: Record<string, string> = {
   avis: "Faux avis ou avis injurieux",
   autre: "Autre raison",
 };
-export const REPORT_KINDS: Record<string, string> = { boutique: "Boutique", produit: "Offre", avis: "Avis", don: "Don", aide: "Demande d'aide", collecte: "Collecte", mission: "Mission", message: "Message", membre: "Membre" };
+export const REPORT_KINDS: Record<string, string> = { boutique: "Boutique", produit: "Offre", avis: "Avis", don: "Don", aide: "Demande d'aide", collecte: "Collecte", mission: "Mission", message: "Message", membre: "Membre", entreprise: "Entreprise", eglise: "Église", emploi: "Offre d'emploi", evenement: "Événement" };
 
 /** Petit lien « Signaler » : ouvre un formulaire, envoyé à l'équipe de modération. */
 export function ReportButton({ kind, refId, className = "", label = "Signaler" }: { kind: string; refId: string; className?: string; label?: string }) {

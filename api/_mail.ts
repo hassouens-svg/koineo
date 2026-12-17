@@ -3,7 +3,7 @@ import { admin } from "./_lib.js";
 type DB = ReturnType<typeof admin>;
 const FROM = process.env.MAIL_FROM || "KOINÉO <notification@koineo-connect.com>";
 
-const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+export const esc = (s: unknown) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 export const euros = (c: number) => (c / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
 
 const WEB = "https://www.koineo-connect.com";
@@ -11,7 +11,7 @@ const F = "Poppins,'Segoe UI',Helvetica,Arial,sans-serif";
 
 /** Encadré récapitulatif (montant, commande, date…) à glisser dans les paragraphes. */
 export function box(rows: [string, string][]) {
-  const r = rows.map(([k, v]) => `<tr><td style="padding:7px 0;font-size:13px;color:#6b7686;font-family:${F}">${esc(k)}</td><td align="right" style="padding:7px 0;font-size:14px;font-weight:600;color:#182B45;font-family:${F}">${v}</td></tr>`).join("");
+  const r = rows.map(([k, v]) => `<tr><td style="padding:7px 0;font-size:13px;color:#6b7686;font-family:${F}">${esc(k)}</td><td align="right" style="padding:7px 0;font-size:14px;font-weight:600;color:#182B45;font-family:${F}">${esc(v)}</td></tr>`).join("");
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F3EF;border-left:3px solid #C7A66A;padding:8px 16px;margin:4px 0 6px">${r}</table>`;
 }
 

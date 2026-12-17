@@ -97,19 +97,90 @@ export function Contact() {
 }
 
 /* ───────────── INFORMATIONS LÉGALES ───────────── */
+/* ───────────── INFORMATIONS LÉGALES ─────────────
+   Les champs entre crochets sont à compléter par l'éditeur (identité, adresse, SIRET dès l'immatriculation). */
+export const EDITOR = {
+  name: "AO Solutions Digital",
+  status: "Entreprise en cours d'immatriculation (SIRET communiqué dès son attribution)",
+  manager: "[Prénom Nom du responsable]",
+  address: "[Adresse postale de l'éditeur]",
+  email: "contact@koineo-connect.com",
+};
+type Block = [string, string, (string | [string, string[]])[]];
+const LEGAL_SECTIONS: Block[] = [
+  ["mentions", "Mentions légales", [
+    `Le site koineo-connect.com et l'application KOINÉO sont édités, conçus et développés par ${EDITOR.name}. ${EDITOR.status}.`,
+    `Responsable de la publication : ${EDITOR.manager}. Adresse : ${EDITOR.address}. Contact : ${EDITOR.email} ou la page Contact du site.`,
+    ["Hébergement et prestataires techniques", [
+      "Site et serveur : Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis (vercel.com).",
+      "Base de données, comptes et fichiers : Supabase Inc., 970 Toa Payoh North #07-04, Singapour, serveurs situés dans l'Union européenne (supabase.com).",
+      "Paiements : Stripe Payments Europe Ltd, 1 Grand Canal Street Lower, Dublin 2, Irlande (stripe.com). KOINÉO ne voit ni ne stocke jamais les numéros de carte.",
+      "E-mails automatiques : Resend (resend.com), envoi depuis des serveurs situés dans l'Union européenne.",
+      "Fonds de carte : OpenFreeMap et les contributeurs d'OpenStreetMap. Recherche de villes : Base adresse nationale (adresse.data.gouv.fr).",
+    ]],
+    "Propriété intellectuelle : le nom KOINÉO, le logo, les textes et la présentation du site sont protégés. Les contenus publiés par les membres (photos, textes, fiches) restent leur propriété ; ils accordent à KOINÉO le droit de les afficher sur le site pour le fonctionnement du service.",
+  ]],
+  ["cgu", "Conditions générales d'utilisation", [
+    "KOINÉO est une plateforme communautaire qui permet à ses membres de se rencontrer, d'acheter et de vendre des produits et des prestations, de donner et de recevoir de l'aide, de trouver une église, une entreprise, un emploi ou un événement.",
+    "Inscription : gratuite, réservée aux personnes de 16 ans et plus (18 ans pour vendre). Chaque membre s'engage à donner des informations exactes et à garder son mot de passe secret. Un compte est personnel.",
+    "Tout se passe sur KOINÉO : pour protéger les membres contre les arnaques, les numéros de téléphone, adresses e-mail et liens de messagerie sont refusés dans les annonces, fiches et messages. Les paiements se font uniquement par le site.",
+    "Contenus interdits : contenus illégaux, haineux, discriminatoires, violents, à caractère sexuel, trompeurs, contrefaçons, armes, médicaments, animaux, produits dangereux, collectes d'argent non autorisées. Toute annonce ou fiche peut être signalée en un clic ; l'équipe la vérifie et peut la retirer.",
+    "Modération : les fiches de l'annuaire (entreprises, églises, emplois, événements) et certaines annonces sont vérifiées avant publication. KOINÉO peut suspendre ou supprimer un compte qui ne respecte pas ces règles, après information du membre sauf urgence.",
+    "Avis : seul un client ayant reçu sa commande peut laisser un avis. Les avis doivent être sincères ; le vendeur peut y répondre publiquement. Les avis ne sont pas rémunérés et peuvent être masqués s'ils ne respectent pas la charte.",
+    "Responsabilité : KOINÉO met en relation les membres. Chaque membre est responsable de ce qu'il publie, vend ou propose. KOINÉO fait ses meilleurs efforts pour que le service soit disponible et sûr mais ne garantit pas une disponibilité permanente.",
+    "Les présentes conditions peuvent évoluer ; les membres sont informés des changements importants. Elles sont soumises au droit français.",
+  ]],
+  ["cgv", "Conditions générales de vente (Marketplace)", [
+    "Rôle de KOINÉO : KOINÉO est une place de marché. Le contrat de vente ou de prestation est conclu directement entre l'acheteur et le vendeur. Sur chaque fiche, le vendeur est identifié comme professionnel ou particulier.",
+    "Prix et frais : les prix sont indiqués en euros, toutes taxes comprises le cas échéant. Des frais de service peuvent s'ajouter au moment du paiement : ils couvrent les frais bancaires (environ 1,5 % + 0,25 €) et la commission de fonctionnement de KOINÉO (3 %). Le vendeur peut choisir de les prendre à sa charge ; dans ce cas aucun frais ne s'ajoute pour l'acheteur. Le montant total est toujours affiché avant de payer.",
+    "Paiement protégé : l'acheteur paie par carte via Stripe. L'argent est conservé par KOINÉO et n'est versé au vendeur qu'après la remise ou la livraison de la commande. Chaque virement au vendeur entraîne 1 € de frais, à sa charge.",
+    "Livraison et retrait : le vendeur indique les modes proposés (retrait, remise en main propre, livraison) et leurs délais. L'acheteur suit sa commande et échange avec le vendeur dans la messagerie de la commande.",
+    "Prestations et rendez-vous : les prestations peuvent être réservées sur un créneau de l'agenda du vendeur. Un rendez-vous demandé doit être accepté par le vendeur avant d'être payé. Des rappels automatiques sont envoyés la veille.",
+    "Droit de rétractation : lorsque le vendeur est un professionnel, l'acheteur particulier dispose de 14 jours après réception pour se rétracter, sauf exceptions prévues par la loi (biens personnalisés, denrées périssables, prestations pleinement exécutées ou datées, etc.). Ce droit ne s'applique pas aux ventes entre particuliers.",
+    "Remboursement et litiges : en cas de problème (commande non reçue, non conforme), l'acheteur contacte d'abord le vendeur dans la messagerie de la commande, puis l'équipe KOINÉO via la page Contact. Tant que le vendeur n'a pas reçu son virement, KOINÉO peut rembourser l'acheteur. Le consommateur peut aussi recourir gratuitement à un médiateur de la consommation (coordonnées communiquées sur demande) ou à la plateforme européenne de règlement des litiges.",
+    "Obligations des vendeurs : ils décrivent honnêtement leurs produits et prestations, respectent les lois applicables (déclaration de leurs revenus, statut, assurances, règles d'hygiène) et fournissent les justificatifs demandés. Conformément à la loi, KOINÉO peut transmettre à l'administration fiscale les informations sur les vendeurs dépassant certains seuils (directive DAC7).",
+  ]],
+  ["confidentialite", "Confidentialité et données personnelles (RGPD)", [
+    `Responsable du traitement : ${EDITOR.name}. Pour toute question ou pour exercer vos droits : ${EDITOR.email} ou la page Contact.`,
+    ["Données utilisées et pourquoi", [
+      "Compte : e-mail, nom affiché, ville, photo (facultative) — pour créer et sécuriser votre compte.",
+      "Achats et ventes : commandes, adresses de livraison, messages liés aux commandes — pour exécuter les ventes. Les données bancaires sont traitées uniquement par Stripe.",
+      "Annonces, fiches, avis et messages — pour faire fonctionner le service et la modération.",
+      "Statistiques simples et journaux techniques — pour la sécurité et l'amélioration du site.",
+    ]],
+    "Bases légales : exécution du contrat (compte, ventes), obligations légales (comptabilité, lutte contre la fraude, DAC7), intérêt légitime (sécurité, modération) et consentement lorsque c'est nécessaire.",
+    "Convictions religieuses : l'appartenance à une église n'est jamais déduite ni affichée sans votre accord explicite (article 9 du RGPD). La localisation sur la carte est toujours approximative (ville ou lieu public), jamais l'adresse d'un particulier.",
+    "Durées de conservation : le temps de l'utilisation du compte, puis 3 ans pour les comptes inactifs ; 10 ans pour les pièces comptables liées aux ventes.",
+    "Destinataires : l'équipe KOINÉO et les prestataires techniques listés dans les mentions légales, uniquement pour le fonctionnement du service. Aucune donnée n'est vendue.",
+    "Vos droits : accès, rectification, effacement, opposition, limitation et portabilité. Vous pouvez supprimer votre compte depuis votre espace. Vous pouvez aussi saisir la CNIL (cnil.fr).",
+  ]],
+  ["cookies", "Cookies", [
+    "KOINÉO n'utilise ni cookie publicitaire ni traceur de réseaux sociaux. Seuls des éléments strictement nécessaires sont enregistrés dans votre navigateur : votre session de connexion, votre panier et quelques préférences d'affichage. Ils ne nécessitent pas de consentement.",
+  ]],
+  ["charte", "Charte de la communauté", [
+    "Respect, honnêteté et bienveillance dans tous les échanges.",
+    "Pas de prosélytisme agressif, pas de jugement : chacun est accueilli tel qu'il est.",
+    "On paie et on échange sur KOINÉO, pour la sécurité de tous.",
+    "Chaque annonce, fiche, avis ou membre peut être signalé ; l'équipe répond rapidement.",
+  ]],
+];
 export function Legal() {
-  const S = [
-    ["confidentialite", "Confidentialité et RGPD", ["La géolocalisation est facultative et contrôlée par l'utilisateur : activation explicite, invisibilité à tout moment, aucune adresse exacte, localisation approximative, pas de suivi permanent en arrière-plan.", "Aucune révélation automatique de l'appartenance religieuse. Tout traitement permettant d'identifier les convictions religieuses fait l'objet d'un consentement explicite et distinct (RGPD, article 9).", "Chaque membre peut exporter ou supprimer ses données personnelles depuis son espace."]],
-    ["cgu", "Conditions d'utilisation", ["L'inscription est ouverte aux particuliers, professionnels, entreprises, églises et associations.", "Les avis doivent être associés à une interaction authentifiée.", "L'assistant IA ne prétend pas vérifier la qualité ou la foi d'un membre."]],
-    ["charte", "Charte de la communauté", ["Respect, honnêteté et bienveillance dans les échanges.", "Signalement et blocage disponibles dans chaque conversation.", "Les contenus contraires à la charte sont modérés."]],
-    ["mentions", "Mentions légales", ["Éditeur : KOINÉO (en cours d'immatriculation).", "Hébergement : Vercel Inc. et Supabase (Union européenne)."]],
-  ] as const;
   return (
     <>
-      <PageTop crumbs={[["Informations légales"]]} title="Informations légales" />
-      <div className="wrap grid gap-10 py-12 lg:grid-cols-[220px_1fr] grid-cols-1 [&>*]:min-w-0">
-        <nav className="hidden space-y-1 lg:block lg:sticky lg:top-[140px] lg:self-start">{S.map(([id, t]) => <a key={id} href={`#${id}`} className="block py-1.5 text-[14px] text-nuit-400 hover:text-nuit">{t}</a>)}</nav>
-        <div className="max-w-3xl space-y-12">{S.map(([id, t, ps]) => <section key={id} id={id} className="scroll-mt-40"><h2 className="text-[22px] font-semibold">{t}</h2>{ps.map((p) => <p key={p} className="mt-3 text-[15px] leading-relaxed text-nuit-500">{p}</p>)}</section>)}</div>
+      <PageTop crumbs={[["Informations légales"]]} title="Informations légales" subtitle="Mentions légales, conditions d'utilisation et de vente, confidentialité." />
+      <div className="wrap grid gap-10 py-12 lg:grid-cols-[240px_1fr] grid-cols-1 [&>*]:min-w-0">
+        <nav className="hidden space-y-1 lg:block lg:sticky lg:top-[140px] lg:self-start">{LEGAL_SECTIONS.map(([id, t]) => <a key={id} href={`#${id}`} className="block py-1.5 text-[14px] text-nuit-400 hover:text-nuit">{t}</a>)}</nav>
+        <div className="max-w-3xl space-y-12">
+          {LEGAL_SECTIONS.map(([id, t, ps]) => (
+            <section key={id} id={id} className="scroll-mt-40">
+              <h2 className="text-[22px] font-semibold">{t}</h2>
+              {ps.map((p, i) => typeof p === "string"
+                ? <p key={i} className="mt-3 text-[15px] leading-relaxed text-nuit-500">{p}</p>
+                : <div key={i} className="mt-4"><h3 className="text-[15px] font-semibold">{p[0]}</h3><ul className="mt-2 list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-nuit-500">{p[1].map((x) => <li key={x}>{x}</li>)}</ul></div>)}
+            </section>
+          ))}
+          <p className="text-[13px] text-nuit-400">Dernière mise à jour : {new Date(2026, 11, 17).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.</p>
+        </div>
       </div>
     </>
   );

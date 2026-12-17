@@ -3,7 +3,7 @@ import { SITE, HttpError, admin, body, handler, stripe, user } from "./_lib.js";
 
 type Line = { id: string; qty: number; choice?: Record<string, string>; booking?: string };
 type Opt = { name: string; values: string[] };
-type Product = { id: string; shop_id: string; title: string; price_cents: number; stock: number | null; photos: string[]; active: boolean; kind: string; options: Opt[] | null };
+type Product = { id: string; shop_id: string; title: string; price_cents: number; stock: number | null; photos: string[]; active: boolean; kind: string; options: Opt[] | null; variant_stock: Record<string, number> | null };
 type Shop = { id: string; name: string; status: string; published: boolean; pickup: boolean; delivery: boolean; delivery_cents: number; free_from_cents: number | null; owner_id: string; availability: Record<string, string[]> | null; fees_payer?: "client" | "vendeur" };
 
 /**
@@ -54,6 +54,8 @@ export default handler(async (req) => {
         parts.push(`${o.name} : ${v}`);
       }
       variant = parts.join(" · ");
+      const vs = p.variant_stock?.[variant];
+      if (typeof vs === "number" && vs < l.qty) throw new HttpError(409, vs <= 0 ? `« ${p.title} » (${variant}) est épuisé.` : `Il ne reste que ${vs} « ${p.title} » (${variant}).`);
     }
     // Rendez-vous : obligatoire quand le vendeur a ouvert son agenda.
     let booking: string | null = null;
