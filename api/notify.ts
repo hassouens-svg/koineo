@@ -18,7 +18,7 @@ export default handler(async (req) => {
   if (type === "welcome") {
     if (!(await once(db, `welcome:${u.id}`))) return { sent: false };
     const first = await nameOf(db, u.id);
-    await sendMail(u.email, "Bienvenue sur KOINÉO", layout(`Bienvenue${first ? " " + esc(first) : ""} !`, [
+    await sendMail(u.email, "Bienvenue sur KOINÉO", layout(`Bienvenue${first ? " " + first : ""} !`, [
       "Votre compte KOINÉO est prêt. Vous pouvez dès maintenant acheter auprès des membres, ouvrir votre boutique, donner ou demander de l'aide.",
       "Rappel : tout se passe sur le site. Les paiements sont protégés et vous échangez dans la messagerie, sans donner votre numéro.",
     ], { label: "Découvrir la Marketplace", path: "/marketplace" }));
