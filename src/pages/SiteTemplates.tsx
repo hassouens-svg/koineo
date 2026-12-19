@@ -8,6 +8,7 @@ import { Toggle } from "../components/ui";
 import { catLabel } from "../data/vitrine";
 import { toast } from "../lib/demo";
 import { useSession } from "../lib/session";
+import { useBarePage } from "../lib/bare";
 import { supabase } from "../lib/supabase";
 import {
   CONTACT_RULE, PLACE, addToCart, avgRating, cartCount, dbError, eur, hasContact, notify, share, shopLink, uploadPhoto, useCart,
@@ -22,6 +23,10 @@ export const TEMPLATES: { key: SiteTemplate; name: string; for: string; desc: st
   { key: "atelier", name: "Atelier", for: "Artisans, travaux, services, cours", desc: "Inspire confiance : savoir-faire, étapes, réalisations et avis en avant.", accent: "#1F6F8B", font: "moderne" },
   { key: "gourmand", name: "Gourmand", for: "Traiteur, pâtisserie, épicerie, restauration", desc: "Ambiance chaleureuse : « La carte », grandes photos, horaires et retrait.", accent: "#B4452F", font: "elegante" },
   { key: "studio", name: "Studio", for: "Photo, vidéo, musique, design, créatifs", desc: "Fond sombre, grande typographie, portfolio en premier.", accent: "#C7A66A", font: "studio", dark: true },
+  { key: "conseil", name: "Expert", for: "Coachs, consultants, formateurs, juristes, comptables", desc: "Sérieux et rassurant : formules claires façon tarifs, parcours en étapes, avis en avant.", accent: "#1F3A5F", font: "moderne" },
+  { key: "sante", name: "Sérénité", for: "Bien-être, massage, soins, thérapeutes, sport", desc: "Douceur et calme : grands espaces, tons apaisants, prise de rendez-vous mise en avant.", accent: "#2F7D5B", font: "elegante" },
+  { key: "evenement", name: "Festif", for: "DJ, décoration, mariage, location, animation", desc: "Spectaculaire : grande image plein écran, portfolio, demande de date en un clic.", accent: "#D16B8A", font: "studio", dark: true },
+  { key: "domicile", name: "Proximité", for: "Ménage, dépannage, jardinage, aide à domicile, travaux", desc: "Confiance d'abord : zone d'intervention, garanties, réservation rapide d'un créneau.", accent: "#1F6F8B", font: "moderne" },
   { key: "boutique", name: "Boutique", for: "Vente de produits, créateurs, e-commerce", desc: "Un vrai site marchand : catalogue, filtres, recherche, ajout rapide au panier.", accent: "#182B45", font: "moderne" },
 ];
 const tpl = (k?: string) => TEMPLATES.find((t) => t.key === k) ?? TEMPLATES[0];
@@ -70,6 +75,7 @@ export function useSiteDraft() {
 
 export function PremiumSite({ shop, products, reviews, reloadReviews, own, draft }: { shop: Shop; products: Product[]; reviews: Review[]; reloadReviews: () => void; own: boolean; draft?: SiteConfig | null }) {
   const r = resolveSite(shop, draft);
+  useBarePage();
   const services = products.filter((p) => p.kind === "prestation");
   const goods = products.filter((p) => p.kind !== "prestation");
   const s = r.sections;
@@ -84,7 +90,7 @@ export function PremiumSite({ shop, products, reviews, reloadReviews, own, draft
     services: show.services && <Services key="services" c={ctx} />,
     products: show.products && <Products key="products" c={ctx} />,
     gallery: show.gallery && <Gallery key="gallery" c={ctx} />,
-    steps: show.steps && (r.template === "atelier" || (r.template === "elegance" && show.services)) && <Steps key="steps" c={ctx} />,
+    steps: show.steps && (["atelier", "conseil", "sante", "evenement", "domicile"].includes(r.template) || (r.template === "elegance" && show.services)) && <Steps key="steps" c={ctx} />,
     reviews: show.reviews && <Reviews key="reviews" c={ctx} />,
     faq: show.faq && <Faq key="faq" c={ctx} />,
     trust: show.trust && <TrustStrip key="trust" c={ctx} />,
@@ -96,9 +102,13 @@ export function PremiumSite({ shop, products, reviews, reloadReviews, own, draft
     gourmand: ["products", "services", "about", "gallery", "info", "reviews", "faq", "trust"],
     studio: ["gallery", "services", "products", "about", "reviews", "faq", "info"],
     boutique: ["trust", "products", "services", "about", "gallery", "reviews", "faq", "info"],
+    conseil: ["trust", "services", "steps", "about", "reviews", "gallery", "products", "faq", "info"],
+    sante: ["about", "services", "steps", "gallery", "reviews", "products", "faq", "info", "trust"],
+    evenement: ["gallery", "services", "steps", "reviews", "about", "products", "faq", "info"],
+    domicile: ["trust", "services", "steps", "reviews", "about", "gallery", "products", "faq", "info"],
   };
   return (
-    <div style={style} className={`site-${r.template} ${r.dark ? "bg-[#0f1722] text-white" : r.template === "elegance" || r.template === "gourmand" ? "bg-[#FBF8F3] text-nuit" : "bg-white text-nuit"}`}>
+    <div style={style} className={`site-${r.template} ${r.dark ? "bg-[#0f1722] text-white" : r.template === "elegance" || r.template === "gourmand" ? "bg-[#FBF8F3] text-nuit" : r.template === "sante" ? "bg-[#F4F7F5] text-nuit" : "bg-white text-nuit"}`}>
       <SiteNav c={ctx} />
       <Hero c={ctx} />
       {(ORDER[r.template] ?? ORDER.boutique).map((k) => B[k])}
@@ -122,9 +132,9 @@ const Sec = ({ id, children, className = "", tint }: { id?: string; children: Re
 function SiteNav({ c }: { c: Ctx }) {
   const cart = useCart();
   const { r, shop } = c;
-  const links = [c.services.length && r.sections.services && ["prestations", "Prestations"], c.goods.length && r.sections.products && ["produits", r.template === "gourmand" ? "La carte" : "Produits"], r.gallery.length && r.sections.gallery && ["galerie", r.template === "studio" ? "Portfolio" : "Réalisations"], r.sections.about && r.about && ["apropos", "À propos"], r.sections.reviews && ["avis", "Avis"], r.faq.length && r.sections.faq && ["faq", "FAQ"]].filter(Boolean) as [string, string][];
+  const links = [c.services.length && r.sections.services && ["prestations", "Prestations"], c.goods.length && r.sections.products && ["produits", r.template === "gourmand" ? "La carte" : "Produits"], r.gallery.length && r.sections.gallery && ["galerie", r.template === "studio" ? "Portfolio" : r.template === "sante" ? "Galerie" : "Réalisations"], r.sections.about && r.about && ["apropos", "À propos"], r.sections.reviews && ["avis", "Avis"], r.faq.length && r.sections.faq && ["faq", "FAQ"]].filter(Boolean) as [string, string][];
   return (
-    <div className={`sticky z-20 border-b backdrop-blur ${/[?&]apercu/.test(location.search) ? "top-0" : "top-[64px] lg:top-[72px]"} ${r.dark ? "border-white/10 bg-[#0f1722]/90" : "border-black/5 bg-white/90"}`}>
+    <div className={`sticky z-20 border-b backdrop-blur top-0 ${r.dark ? "border-white/10 bg-[#0f1722]/90" : "border-black/5 bg-white/90"}`}>
       <div className="wrap flex h-14 items-center gap-4">
         <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="flex min-w-0 items-center gap-2">
           {shop.logo_url && <img src={shop.logo_url} alt="" className="h-8 w-8 object-cover" />}
@@ -202,6 +212,68 @@ function Hero({ c }: { c: Ctx }) {
       {img && <div className="h-[260px] overflow-hidden sm:h-[420px]"><img src={img} alt="" className="h-full w-full object-cover opacity-90" /></div>}
     </header>
   );
+  if (r.template === "conseil") return (
+    <header style={{ background: "linear-gradient(to bottom, color-mix(in srgb, var(--acc) 7%, transparent), transparent)" }} className="border-b border-black/5">
+      <div className="wrap grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.15fr_1fr] grid-cols-1 [&>*]:min-w-0">
+        <div>
+          <Eyebrow>{shop.city ? `Accompagnement · ${shop.city} et à distance` : "Accompagnement sur mesure"}</Eyebrow>
+          <H as="h1" className="text-[36px] font-bold leading-[1.08] tracking-tight sm:text-[56px]">{r.hero.title}</H>
+          {sub}
+          <div className="mt-8 flex flex-wrap gap-3"><Btn onClick={() => go(c.first)}>{r.hero.cta || "Prendre rendez-vous"}<ArrowRight className="h-4 w-4" /></Btn>{r.sections.about && r.about && <Btn ghost onClick={() => go("apropos")}>Mon approche</Btn>}</div>
+          <div className="mt-10 grid max-w-md grid-cols-3 divide-x divide-black/10 border-y border-black/10 py-4 text-center">
+            <div><div className="text-[22px] font-bold">{c.services.length || "—"}</div><div className="text-[12px] opacity-60">formule{c.services.length > 1 ? "s" : ""}</div></div>
+            <div><div className="text-[22px] font-bold">{c.reviews.length ? avgRating(c.reviews).toFixed(1).replace(".", ",") : "Nouveau"}</div><div className="text-[12px] opacity-60">{c.reviews.length ? "note moyenne" : "sur KOINÉO"}</div></div>
+            <div><div className="flex justify-center text-[22px] font-bold">{shop.verification === "validee" ? <BadgeCheck className="h-7 w-7 text-[var(--acc)]" /> : <ShieldCheck className="h-7 w-7 text-[var(--acc)]" />}</div><div className="text-[12px] opacity-60">{shop.verification === "validee" ? "pro vérifié" : "paiement protégé"}</div></div>
+          </div>
+        </div>
+        <div className="relative mx-auto w-full max-w-md">
+          <div className="absolute -right-3 -top-3 h-full w-full border-2 border-[var(--acc)]" />
+          <div className="relative aspect-[4/5] overflow-hidden bg-nuit-50">{img ? <img src={img} alt="" className="h-full w-full object-cover" /> : <Sparkles className="m-auto mt-32 h-10 w-10 text-nuit-200" />}</div>
+        </div>
+      </div>
+    </header>
+  );
+  if (r.template === "sante") return (
+    <header className="relative">
+      <div className="wrap pb-10 pt-14 text-center sm:pt-20">
+        <Eyebrow>{shop.city ? `Prendre soin de soi · ${shop.city}` : "Prendre soin de soi"}</Eyebrow>
+        <H as="h1" className="mx-auto max-w-3xl text-[38px] font-medium leading-[1.12] sm:text-[60px]">{r.hero.title}</H>
+        {r.hero.subtitle && <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed opacity-75">{r.hero.subtitle}</p>}
+        <div className="mt-8 flex justify-center"><Btn onClick={() => go(c.first)}>{r.hero.cta || "Réserver une séance"}</Btn></div>
+        {r.hours && <p className="mx-auto mt-5 flex max-w-md items-start justify-center gap-2 whitespace-pre-line text-[14px] opacity-70"><Clock className="mt-0.5 h-4 w-4 shrink-0" />{r.hours}</p>}
+      </div>
+      {img && <div className="wrap"><div className="h-[300px] overflow-hidden sm:h-[480px]"><img src={img} alt="" className="h-full w-full object-cover" /></div></div>}
+    </header>
+  );
+  if (r.template === "evenement") return (
+    <header className="relative grid min-h-[560px] items-end overflow-hidden bg-[#0f1722] sm:min-h-[680px]">
+      {img && <img src={img} alt="" className="absolute inset-0 h-full w-full object-cover" />}<div className="absolute inset-0 bg-gradient-to-t from-[#0f1722] via-[#0f1722]/50 to-black/20" />
+      <div className="wrap relative pb-14 pt-32 sm:pb-20">
+        <Eyebrow>{shop.city ? `Événements · ${shop.city} et alentours` : "Événements"}</Eyebrow>
+        <H as="h1" className="max-w-4xl text-[44px] font-bold leading-[0.98] tracking-tight sm:text-[84px]">{r.hero.title}</H>
+        {r.hero.subtitle && <p className="mt-5 max-w-xl text-[17px] text-white/75">{r.hero.subtitle}</p>}
+        <div className="mt-8 flex flex-wrap gap-3"><Btn onClick={() => go(c.first)}>{r.hero.cta || "Réserver ma date"}<ArrowRight className="h-4 w-4" /></Btn>{r.gallery.length > 0 && r.sections.gallery && <Btn ghost dark onClick={() => go("galerie")}>Voir les réalisations</Btn>}</div>
+        {meta(true)}
+      </div>
+    </header>
+  );
+  if (r.template === "domicile") return (
+    <header className="border-b border-black/5">
+      <div className="wrap grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 grid-cols-1 [&>*]:min-w-0">
+        <div>
+          {shop.city && <span style={{ background: "color-mix(in srgb, var(--acc) 12%, transparent)" }} className="inline-flex items-center gap-2 px-3 py-1.5 text-[13px] font-semibold text-[var(--acc)]"><MapPin className="h-4 w-4" />Intervient à {shop.city} et alentours</span>}
+          <H as="h1" className="mt-5 text-[36px] font-bold leading-[1.1] sm:text-[52px]">{r.hero.title}</H>
+          {sub}
+          <ul className="mt-6 grid gap-2.5 text-[15px]">{(shop.highlights?.length ? shop.highlights : ["Réservation en ligne en 2 minutes", "Paiement protégé, versé après l'intervention", "Avis vérifiés de vrais clients"]).map((h) => <li key={h} className="flex items-center gap-2.5"><span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--acc)] text-[var(--on-acc)]"><Check className="h-3.5 w-3.5" /></span>{h}</li>)}</ul>
+          <div className="mt-8 flex flex-wrap gap-3"><Btn onClick={() => go(c.first)}>{r.hero.cta || "Réserver un créneau"}<ArrowRight className="h-4 w-4" /></Btn></div>
+          {meta()}
+        </div>
+        <div className="relative aspect-[4/3] overflow-hidden bg-nuit-50">{img ? <img src={img} alt="" className="h-full w-full object-cover" /> : <Sparkles className="m-auto mt-24 h-10 w-10 text-nuit-200" />}
+          <div className="absolute bottom-4 left-4 flex items-center gap-3 bg-white p-3 pr-5 text-nuit shadow-lift"><ShieldCheck className="h-8 w-8 text-[var(--acc)]" /><div><div className="text-[14px] font-semibold">Paiement protégé</div><div className="text-[12px] opacity-60">versé après l'intervention</div></div></div>
+        </div>
+      </div>
+    </header>
+  );
   // boutique
   return (
     <header className="relative overflow-hidden bg-nuit text-white">
@@ -234,7 +306,7 @@ function About({ c }: { c: Ctx }) {
         {r.about_image && <div className="aspect-[4/5] max-h-[520px] overflow-hidden bg-black/5"><img src={r.about_image} alt="" className="h-full w-full object-cover" /></div>}
         <div className={r.about_image ? "" : "mx-auto max-w-3xl text-center"}>
           <Eyebrow>À propos</Eyebrow>
-          <H className={`${r.template === "studio" ? "uppercase" : ""} text-[30px] font-semibold leading-tight sm:text-[38px]`}>{r.template === "gourmand" ? "Notre histoire" : r.template === "studio" ? "L'approche" : "Qui sommes-nous ?"}</H>
+          <H className={`${r.template === "studio" || r.template === "evenement" ? "uppercase" : ""} text-[30px] font-semibold leading-tight sm:text-[38px]`}>{r.template === "gourmand" ? "Notre histoire" : r.template === "studio" || r.template === "conseil" ? "Mon approche" : r.template === "sante" ? "Ma philosophie" : "Qui sommes-nous ?"}</H>
           <p className="mt-5 whitespace-pre-line text-[16px] leading-relaxed opacity-80">{r.about}</p>
           {!!c.shop.highlights?.length && r.template !== "atelier" && <div className={`mt-6 flex flex-wrap gap-2 ${r.about_image ? "" : "justify-center"}`}>{c.shop.highlights.map((h) => <span key={h} className="border border-[var(--acc)] px-3 py-1.5 text-[13px] font-medium">{h}</span>)}</div>}
         </div>
@@ -245,8 +317,26 @@ function About({ c }: { c: Ctx }) {
 
 function Services({ c }: { c: Ctx }) {
   const { r, services } = c;
-  const title = r.template === "studio" ? "Services" : r.template === "atelier" ? "Nos savoir-faire" : "Prestations";
-  if (r.template === "atelier") return (
+  const title = r.template === "studio" || r.template === "evenement" ? "Services" : r.template === "atelier" ? "Nos savoir-faire" : r.template === "conseil" ? "Mes formules" : r.template === "domicile" ? "Nos interventions" : "Prestations";
+  if (r.template === "conseil") return (
+    <Sec id="prestations" tint>
+      <div className="text-center"><Eyebrow>Tarifs clairs</Eyebrow><H className="text-[30px] font-bold sm:text-[40px]">{title}</H><p className="mx-auto mt-3 max-w-lg text-[15px] opacity-70">Choisissez la formule qui vous correspond, puis un créneau. Le paiement est protégé par KOINÉO.</p></div>
+      <div className={`mx-auto mt-10 grid max-w-5xl gap-5 grid-cols-1 [&>*]:min-w-0 ${services.length >= 3 ? "lg:grid-cols-3" : services.length === 2 ? "sm:grid-cols-2" : "max-w-md"}`}>{services.slice(0, 6).map((p, i) => {
+        const hot = services.length >= 3 && i === 1;
+        return (
+          <div key={p.id} className={`relative flex flex-col border bg-white p-7 text-nuit ${hot ? "border-[var(--acc)] shadow-lift lg:-translate-y-3" : "border-black/10"}`}>
+            {hot && <span className="absolute -top-3 left-7 bg-[var(--acc)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--on-acc)]">Le plus choisi</span>}
+            <h3 style={{ fontFamily: "var(--head)" }} className="text-[19px] font-semibold">{p.title}</h3>
+            <div className="mt-4 flex items-baseline gap-1"><span className="text-[34px] font-bold">{eur(p.price_cents)}</span>{p.duration && <span className="text-[14px] opacity-60">/ {p.duration}</span>}</div>
+            {p.description && <p className="mt-3 line-clamp-4 text-[14px] leading-relaxed opacity-75">{p.description}</p>}
+            <ul className="mt-5 grid gap-2 text-[14px]">{[p.place && PLACE[p.place], "Réservation en ligne", "Paiement protégé"].filter(Boolean).map((x) => <li key={String(x)} className="flex items-center gap-2"><Check className="h-4 w-4 text-[var(--acc)]" />{x}</li>)}</ul>
+            <Link to={`/produits/${p.id}`} className={`mt-auto flex items-center justify-center gap-2 pt-7`}><span className={`w-full py-3 text-center text-[15px] font-semibold ${hot ? "bg-[var(--acc)] text-[var(--on-acc)]" : "border border-nuit/20 hover:border-[var(--acc)]"}`}>Choisir cette formule</span></Link>
+          </div>
+        );
+      })}</div>
+    </Sec>
+  );
+  if (r.template === "atelier" || r.template === "domicile") return (
     <Sec id="prestations">
       <Eyebrow>Ce que nous faisons</Eyebrow><H className="text-[30px] font-bold sm:text-[38px]">{title}</H>
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 grid-cols-1 [&>*]:min-w-0">{services.map((p, i) => (
@@ -257,7 +347,7 @@ function Services({ c }: { c: Ctx }) {
       ))}</div>
     </Sec>
   );
-  if (r.template === "studio") return (
+  if (r.template === "studio" || r.template === "evenement") return (
     <Sec id="prestations">
       <H className="text-[34px] font-bold uppercase sm:text-[48px]">{title}</H>
       <div className="mt-8 border-t border-white/15">{services.map((p, i) => (
@@ -273,7 +363,7 @@ function Services({ c }: { c: Ctx }) {
   return (
     <Sec id="prestations" tint={r.template === "boutique"}>
       <div className="mx-auto max-w-3xl">
-        <div className="text-center"><Eyebrow>{r.template === "gourmand" ? "Sur commande" : "La carte"}</Eyebrow><H className="text-[30px] font-medium sm:text-[40px]">{title}</H></div>
+        <div className="text-center"><Eyebrow>{r.template === "gourmand" ? "Sur commande" : r.template === "sante" ? "Les soins" : "La carte"}</Eyebrow><H className="text-[30px] font-medium sm:text-[40px]">{title}</H></div>
         <div className="mt-10 grid gap-1">{services.map((p) => (
           <Link key={p.id} to={`/produits/${p.id}`} className="group flex items-center gap-4 py-4 hover:bg-black/[0.03]">
             {p.photos[0] && <img src={p.photos[0]} alt="" className="h-16 w-16 shrink-0 object-cover" />}
@@ -340,7 +430,7 @@ function Gallery({ c }: { c: Ctx }) {
   return (
     <Sec id="galerie" tint={r.template === "gourmand"}>
       <Eyebrow>{r.template === "studio" ? "Sélection" : "En images"}</Eyebrow>
-      <H className={`text-[30px] sm:text-[38px] ${r.template === "studio" ? "font-bold uppercase" : "font-semibold"}`}>{r.template === "studio" ? "Portfolio" : r.template === "atelier" ? "Nos réalisations" : "Galerie"}</H>
+      <H className={`text-[30px] sm:text-[38px] ${r.template === "studio" ? "font-bold uppercase" : "font-semibold"}`}>{r.template === "studio" ? "Portfolio" : r.template === "atelier" || r.template === "domicile" || r.template === "evenement" ? "Nos réalisations" : "Galerie"}</H>
       <div className="mt-8 columns-2 gap-3 sm:columns-3 [&>*]:mb-3">
         {r.gallery.map((u, i) => <button key={u + i} onClick={() => setOpen(i)} className="block w-full overflow-hidden"><img src={u} alt="" loading="lazy" className="w-full transition duration-500 hover:scale-[1.03]" /></button>)}
       </div>
@@ -355,7 +445,13 @@ function Gallery({ c }: { c: Ctx }) {
 }
 
 function Steps({ c }: { c: Ctx }) {
-  const steps = [["Vous choisissez", "Une prestation et un créneau dans l'agenda, en ligne."], ["Vous réglez en sécurité", "Le paiement est protégé par KOINÉO, rien en direct."], ["Nous réalisons", "Le jour J, puis vous laissez un avis si vous êtes satisfait."]];
+  const T: Record<string, string[][]> = {
+    conseil: [["Vous choisissez une formule", "Et un créneau dans l'agenda, en visio ou en présentiel."], ["On fait le point ensemble", "Vos objectifs, votre situation, un plan d'action concret."], ["Vous avancez", "Suivi, ressources et réponses à vos questions dans la messagerie."]],
+    sante: [["Vous réservez votre séance", "En ligne, au moment qui vous convient."], ["Vous prenez soin de vous", "Un moment rien que pour vous, dans le calme."], ["Vous repartez apaisé(e)", "Et vous laissez un avis si vous avez aimé."]],
+    evenement: [["Vous proposez votre date", "Choisissez la prestation et le jour de votre événement."], ["On prépare tout", "Échanges dans la messagerie pour caler chaque détail."], ["Le grand jour", "Vous profitez, nous nous occupons du reste."]],
+    domicile: [["Vous réservez un créneau", "En ligne, en 2 minutes, sans appel."], ["Nous intervenons chez vous", "À l'heure prévue, avec le matériel nécessaire."], ["Vous payez en sécurité", "L'argent est versé au pro après l'intervention."]],
+  };
+  const steps = T[c.r.template] ?? [["Vous choisissez", "Une prestation et un créneau dans l'agenda, en ligne."], ["Vous réglez en sécurité", "Le paiement est protégé par KOINÉO, rien en direct."], ["Nous réalisons", "Le jour J, puis vous laissez un avis si vous êtes satisfait."]];
   return (
     <Sec tint>
       <div className="text-center"><Eyebrow>Simple et sûr</Eyebrow><H className="text-[28px] font-semibold sm:text-[34px]">Comment ça se passe ?</H></div>
@@ -515,6 +611,10 @@ function MiniMock({ k }: { k: SiteTemplate }) {
   if (k === "atelier") return <div className="grid h-full grid-cols-2 gap-2 bg-white p-2"><div className="grid content-center gap-1"><div className="h-1.5 w-8" style={a} /><div className="h-2.5 w-full bg-nuit" /><div className="h-2.5 w-3/4 bg-nuit" /><div className="mt-1 h-2 w-10" style={a} /></div><div className="bg-nuit-100" /></div>;
   if (k === "gourmand") return <div className="relative h-full bg-[#8c5a3c]"><div className="absolute bottom-2 left-2 w-3/4 bg-[#FBF8F3] p-1.5"><div style={{ fontFamily: FONTS.elegante.head }} className="text-[11px] text-nuit">La carte</div><div className="mt-1 h-1.5 w-8" style={a} /></div></div>;
   if (k === "studio") return <div className="grid h-full content-center bg-[#0f1722] p-2"><div style={{ fontFamily: FONTS.studio.head }} className="text-[16px] font-bold uppercase leading-none text-white">Studio</div><div className="mt-2 grid grid-cols-3 gap-1"><div className="h-4 bg-white/20" /><div className="h-4" style={a} /><div className="h-4 bg-white/20" /></div></div>;
+  if (k === "conseil") return <div className="grid h-full grid-cols-[1.2fr_1fr] gap-2 bg-white p-2"><div className="grid content-center gap-1"><div className="h-2.5 w-full bg-nuit" /><div className="h-2.5 w-2/3 bg-nuit" /><div className="mt-1 h-2 w-10" style={a} /><div className="mt-1 grid grid-cols-3 gap-0.5"><div className="h-2 bg-nuit-100" /><div className="h-2 bg-nuit-100" /><div className="h-2 bg-nuit-100" /></div></div><div className="border-2 p-0.5" style={{ borderColor: t.accent }}><div className="h-full bg-nuit-100" /></div></div>;
+  if (k === "sante") return <div className="grid h-full grid-rows-[45%_1fr] gap-1 bg-[#F4F7F5] p-2 text-center"><div className="grid content-center"><div style={{ fontFamily: FONTS.elegante.head }} className="text-[12px] text-nuit">Sérénité</div><div className="mx-auto mt-1 h-1.5 w-8" style={a} /></div><div className="bg-[#cfdcd3]" /></div>;
+  if (k === "evenement") return <div className="relative h-full bg-gradient-to-t from-[#0f1722] to-[#5a3a4a] p-2"><div className="absolute bottom-2 left-2"><div style={{ fontFamily: FONTS.studio.head }} className="text-[14px] font-bold uppercase leading-none text-white">Festif</div><div className="mt-1.5 h-2 w-10" style={a} /></div></div>;
+  if (k === "domicile") return <div className="grid h-full grid-cols-2 gap-2 bg-white p-2"><div className="grid content-center gap-1"><div className="h-1.5 w-12 opacity-40" style={a} /><div className="h-2.5 w-full bg-nuit" /><div className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full" style={a} /><span className="h-1 w-8 bg-nuit-200" /></div><div className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full" style={a} /><span className="h-1 w-8 bg-nuit-200" /></div></div><div className="relative bg-nuit-100"><div className="absolute bottom-1 left-1 h-2 w-6 bg-white" /></div></div>;
   return <div className="grid h-full grid-rows-[35%_1fr] bg-white"><div className="bg-nuit" /><div className="grid grid-cols-4 gap-1 p-1.5">{[0, 1, 2, 3, 4, 5, 6, 7].map((i) => <div key={i} className="bg-nuit-50" />)}</div></div>;
 }
 

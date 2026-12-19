@@ -94,7 +94,7 @@ export function PopupFrame({ p, open, onClose, onCta }: { p: Popup; open: boolea
   return (
     <AnimatePresence>
       {open && (p.position === "bas" && !p.form ? (
-        <motion.div key="b" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-3 bottom-[72px] z-[950] mx-auto max-w-2xl md:bottom-5">
+        <motion.div key="b" initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} className="fixed inset-x-3 bottom-4 z-[950] mx-auto max-w-2xl md:bottom-5">
           <PopupCard p={p} onClose={onClose} onCta={onCta} />
         </motion.div>
       ) : (

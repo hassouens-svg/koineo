@@ -16,7 +16,7 @@ export type Shop = {
 };
 
 /* ─── Site premium du vendeur ─── */
-export type SiteTemplate = "simple" | "elegance" | "atelier" | "gourmand" | "studio" | "boutique";
+export type SiteTemplate = "simple" | "elegance" | "atelier" | "gourmand" | "studio" | "boutique" | "conseil" | "sante" | "evenement" | "domicile";
 export type SiteSections = { services: boolean; products: boolean; gallery: boolean; about: boolean; reviews: boolean; faq: boolean; steps: boolean; trust: boolean };
 export type SiteConfig = {
   template: SiteTemplate; accent?: string; font?: "moderne" | "elegante" | "studio";

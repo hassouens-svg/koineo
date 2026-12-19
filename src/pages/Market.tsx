@@ -101,7 +101,7 @@ export default function Marketplace() {
         </div>
       </section>
 
-      <div className="sticky top-[64px] z-30 border-b border-ligne bg-white/95 backdrop-blur md:top-[76px]">
+      <div className="sticky top-[65px] z-30 border-b border-ligne bg-white/95 backdrop-blur md:top-[110px] lg:top-[118px]">
         <div className="wrap flex gap-1 overflow-x-auto scrollbar-none">
           {TABS.map(([k, l]) => <button key={k} onClick={() => set("tab", k === "tout" ? "" : k)} className={`shrink-0 border-b-2 px-4 py-3.5 text-[14px] font-medium ${tab === k ? "border-bordeaux text-nuit" : "border-transparent text-nuit-400 hover:text-nuit"}`}>{l}</button>)}
           <button onClick={() => set("ville", s?.city && !city ? s.city : city ? "" : CITIES[0])} className={`ml-auto flex shrink-0 items-center gap-1.5 border-b-2 px-4 py-3.5 text-[14px] font-medium ${city ? "border-bordeaux text-nuit" : "border-transparent text-nuit-400 hover:text-nuit"}`}><MapPin className="h-4 w-4" />Près de chez moi</button>

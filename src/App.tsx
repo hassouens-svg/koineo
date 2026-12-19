@@ -131,7 +131,7 @@ export default function App() {
           <Route path="espace-pro" element={<Member><Ex pole="Espace professionnel"><ProSpace /></Ex></Member>} />
           <Route path="proposer" element={<Member><Ex pole="Marketplace"><Publish /></Ex></Member>} />
         </Route>
-        <Route element={<SiteLayout footer={false} />}><Route path="carte" element={<Suspense fallback={<div className="h-[calc(100dvh-120px)] bg-nuit-50" />}><RealMap /></Suspense>} /></Route>
+        <Route element={<SiteLayout footer={false} />}><Route path="carte" element={<Suspense fallback={<div className="h-[70vh] bg-nuit-50" />}><RealMap /></Suspense>} /></Route>
         <Route path="bienvenue" element={<Member><Welcome /></Member>} />
         <Route path="connexion" element={<Login />} />
         <Route path="inscription" element={<Register />} />

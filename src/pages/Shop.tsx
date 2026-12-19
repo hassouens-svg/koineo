@@ -156,7 +156,7 @@ export function ShopPage() {
         {!!shop.highlights?.length && <ul className="mt-4 flex flex-wrap gap-2">{shop.highlights.map((h) => <li key={h} className={`flex items-center gap-1.5 border-l-2 ${th.ring} bg-white px-3 py-1.5 text-[13px] font-medium shadow-sm`}><Check className={`h-3.5 w-3.5 ${th.text}`} />{h}</li>)}</ul>}
 
         {sections.length > 1 && (
-          <nav className="sticky top-[64px] z-10 -mx-4 mt-6 flex gap-1 overflow-x-auto border-b border-ligne bg-white/95 px-4 backdrop-blur scrollbar-none lg:top-[72px]">
+          <nav className="sticky top-[65px] z-10 -mx-4 md:top-[110px] lg:top-[118px] mt-6 flex gap-1 overflow-x-auto border-b border-ligne bg-white/95 px-4 backdrop-blur scrollbar-none lg:top-[72px]">
             {sections.map(([id, l]) => <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="shrink-0 px-3 py-3 text-[14px] font-medium text-nuit-500 hover:text-nuit">{l}</a>)}
           </nav>
         )}

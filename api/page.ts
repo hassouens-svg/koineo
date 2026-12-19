@@ -14,14 +14,20 @@ const eur = (c: number) => (c / 100).toLocaleString("fr-FR", { style: "currency"
 let shell: { html: string; at: number } | null = null;
 async function base(host: string) {
   if (shell && Date.now() - shell.at < 300000) return shell.html;
-  const r = await fetch(`https://${host}/index.html`);
-  shell = { html: await r.text(), at: Date.now() };
-  return shell.html;
+  for (const h of [host, "www.koineo-connect.com", "koineo.vercel.app"]) {
+    try {
+      const r = await fetch(`https://${h}/index.html`, { signal: AbortSignal.timeout(4000) });
+      const t = await r.text();
+      if (r.ok && t.includes('id="root"')) { shell = { html: t, at: Date.now() }; return t; }
+    } catch { /* hôte suivant */ }
+  }
+  if (shell) return shell.html;
+  throw new Error("index indisponible");
 }
 
 async function rest(path: string) {
   if (!SB || !KEY) return null;
-  const r = await fetch(`${SB}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
+  const r = await fetch(`${SB}/rest/v1/${path}`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` }, signal: AbortSignal.timeout(3000) });
   if (!r.ok) return null;
   const rows = (await r.json()) as Record<string, unknown>[];
   return rows[0] ?? null;
@@ -32,7 +38,10 @@ export default async function page(req: VercelRequest, res: VercelResponse) {
   const id = String(req.query.id || "").slice(0, 120);
   const host = String(req.headers["x-forwarded-host"] || req.headers.host || new URL(SITE).host);
   let html: string;
-  try { html = await base(host); } catch { res.status(302).setHeader("Location", "/").end(); return; }
+  try { html = await base(host); } catch {
+    // Secours : on laisse l'application ouvrir la bonne page elle-même.
+    res.status(302).setHeader("Location", `/?aller=${encodeURIComponent(kind === "p" ? `/produits/${id}` : `/s/${id}`)}`).end(); return;
+  }
 
   let title = "KOINÉO";
   let desc = "L'écosystème qui nous connecte : marketplace, prestations, solidarité.";

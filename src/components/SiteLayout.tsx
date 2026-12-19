@@ -1,16 +1,14 @@
 import { toast } from "../lib/demo";
 import { useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { Compass, Facebook, Home, Instagram, Linkedin, MapPin, Rocket, User, Youtube } from "lucide-react";
-import { useSession } from "../lib/session";
+import { Facebook, Instagram, Linkedin, Youtube } from "lucide-react";
 import Header, { POLES } from "./Header";
 import { LogoMark } from "./Logo";
 import PopupHost from "./Popup";
 import { CATEGORIES } from "../data/mock";
 import { useExamples } from "../lib/site";
-import { cartCount, useCart } from "../lib/shop";
 import { supabase } from "../lib/supabase";
-import { ShoppingBag, Store } from "lucide-react";
+import { useBareFlag } from "../lib/bare";
 
 export function Footer() {
   const examples = useExamples();
@@ -63,6 +61,7 @@ export function Footer() {
 export default function SiteLayout({ footer = true }: { footer?: boolean }) {
   const { pathname, hash, search } = useLocation();
   const apercu = new URLSearchParams(search).has("apercu");
+  const bare = useBareFlag();
   useEffect(() => {
     if (hash) setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" }), 50);
     else window.scrollTo(0, 0);
@@ -70,42 +69,12 @@ export default function SiteLayout({ footer = true }: { footer?: boolean }) {
   // Aperçu du site d'un vendeur (dans l'éditeur « Mon site ») : la page seule, sans le cadre KOINÉO.
   if (apercu) return <main className="min-h-screen bg-white"><Outlet /></main>;
   return (
-    <div className="flex min-h-screen flex-col pb-[60px] md:pb-0">
-      <Header />
+    <div className="flex min-h-screen flex-col">
+      {!bare && <Header />}
       <main className="flex-1"><Outlet /></main>
-      {footer && <Footer />}
-      <TabBar />
-      <PopupHost />
+      {footer && !bare && <Footer />}
+      {!bare && <PopupHost />}
     </div>
   );
 }
 
-/** Barre d'onglets en bas de l'écran sur téléphone : l'essentiel à portée de pouce. */
-function TabBar() {
-  const s = useSession();
-  const { pathname } = useLocation();
-  const examples = useExamples();
-  const cart = useCart();
-  const n = cartCount(cart);
-  const tabs = [
-    { to: "/", l: "Accueil", I: Home, on: pathname === "/" },
-    ...(examples ? [
-      { to: "/annonces", l: "Services", I: Compass, on: pathname.startsWith("/annonces") || pathname.startsWith("/professionnels") || pathname.startsWith("/categories") },
-      { to: "/carte", l: "Carte", I: MapPin, on: pathname.startsWith("/carte") },
-    ] : [
-      { to: "/marketplace", l: "Marketplace", I: Store, on: pathname.startsWith("/marketplace") || pathname.startsWith("/boutiques") || pathname.startsWith("/produits") || pathname.startsWith("/s/") },
-      { to: "/panier", l: n ? `Panier (${n})` : "Panier", I: ShoppingBag, on: pathname.startsWith("/panier") },
-    ]),
-    { to: "/tremplin", l: "Tremplin", I: Rocket, on: pathname.startsWith("/tremplin") },
-    { to: s ? "/mon-espace" : "/connexion", l: s ? "Mon espace" : "Connexion", I: User, on: pathname.startsWith("/mon-espace") || pathname.startsWith("/connexion") },
-  ];
-  return (
-    <nav className="fixed inset-x-0 bottom-0 z-[800] grid grid-cols-5 border-t border-ligne bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden" aria-label="Navigation principale">
-      {tabs.map(({ to, l, I, on }) => (
-        <Link key={l} to={to} className={`flex h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-medium ${on ? "text-nuit" : "text-nuit-300"}`}>
-          <I className={`h-[22px] w-[22px] ${on ? "text-bordeaux" : ""}`} strokeWidth={on ? 2 : 1.6} />{l}
-        </Link>
-      ))}
-    </nav>
-  );
-}

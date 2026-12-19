@@ -516,7 +516,7 @@ export function ProjectPage() {
       </section>
 
       {/* Barre d'action fixe sur téléphone */}
-      <div className="fixed inset-x-0 bottom-[60px] z-[700] flex gap-2 border-t border-ligne bg-white/95 p-3 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-[700] pb-[max(12px,env(safe-area-inset-bottom))] flex gap-2 border-t border-ligne bg-white/95 p-3 backdrop-blur md:hidden">
         <button onClick={() => gate(() => t.cheer(p))} className={`btn-ghost btn-sm ${cheered ? "!border-bordeaux !text-bordeaux" : ""}`} aria-label="Je soutiens"><Heart className={`h-4 w-4 ${cheered ? "fill-bordeaux" : ""}`} /></button>
         {o ? <Link to="/tremplin?onglet=suivi" className="btn-primary btn-sm flex-1">Voir mon suivi</Link> : <button onClick={() => gate(() => help.show(p))} className="btn-primary btn-sm flex-1"><Plus className="h-4 w-4" />Accompagner ce projet</button>}
       </div>

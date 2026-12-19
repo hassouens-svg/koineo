@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import maplibregl from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 import { Link } from "react-router-dom";
 import { LocateFixed, MapPin, Search, X } from "lucide-react";
 import { supabase } from "../lib/supabase";
@@ -21,25 +21,21 @@ const META: Record<Kind, { label: string; color: string; letter: string }> = {
   emploi: { label: "Emploi", color: "#4E95CF", letter: "€" },
   evenement: { label: "Événements", color: "#2E8B6A", letter: "★" },
 };
-const STYLE = (import.meta.env.VITE_MAP_STYLE as string | undefined) || "https://tiles.openfreemap.org/styles/liberty";
-const FRANCE: [number, number] = [2.6, 46.6];
-const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
-/** Secours si le fond vectoriel ne répond pas (réseau filtré…). */
-const RASTER: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: { base: { type: "raster", tiles: [ESRI + "World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: "Fond © Esri, © OpenStreetMap" }, ref: { type: "raster", tiles: [ESRI + "World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16 } },
-  layers: [{ id: "bg", type: "background", paint: { "background-color": "#E9EEF3" } }, { id: "base", type: "raster", source: "base" }, { id: "ref", type: "raster", source: "ref" }],
-};
+const FRANCE: [number, number] = [46.6, 2.6];
+/* Fond de carte en images (fonctionne sur tous les téléphones, sans WebGL). */
+const TILES = (import.meta.env.VITE_MAP_TILES as string | undefined) || "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+type Box = { contains: (ll: [number, number]) => boolean };
 
 export default function RealMap() {
   const examples = useExamples();
   const box = useRef<HTMLDivElement>(null);
-  const map = useRef<maplibregl.Map | null>(null);
-  const markers = useRef<maplibregl.Marker[]>([]);
+  const map = useRef<L.Map | null>(null);
+  const layer = useRef<L.LayerGroup | null>(null);
   const [on, setOn] = useState<Record<Kind, boolean>>({ boutique: true, entreprise: true, eglise: true, emploi: true, evenement: true });
   const [sel, setSel] = useState<Pin | null>(null);
   const [where, setWhere] = useState("");
-  const [bounds, setBounds] = useState<maplibregl.LngLatBounds | null>(null);
+  const [bounds, setBounds] = useState<Box | null>(null);
 
   const [pins] = useQuery(async () => {
     const out: Pin[] = [];
@@ -68,31 +64,31 @@ export default function RealMap() {
   // Carte
   useEffect(() => {
     if (!box.current || map.current) return;
-    const m = new maplibregl.Map({ container: box.current, style: STYLE, center: FRANCE, zoom: 5, attributionControl: { compact: true } });
-    m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-    m.on("moveend", () => setBounds(m.getBounds()));
-    m.on("load", () => setBounds(m.getBounds()));
-    let fell = false;
-    m.on("error", () => { if (!fell && !m.isStyleLoaded()) { fell = true; m.setStyle(RASTER); } });
+    const m = L.map(box.current, { center: FRANCE, zoom: 5, zoomControl: false, attributionControl: true, worldCopyJump: true });
+    L.tileLayer(TILES, { attribution: ATTR, subdomains: "abcd", maxZoom: 19, detectRetina: true }).addTo(m);
+    L.control.zoom({ position: "bottomright" }).addTo(m);
+    m.attributionControl.setPrefix(false);
+    const upd = () => { const b = m.getBounds(); setBounds({ contains: ([lng, lat]) => b.contains([lat, lng]) }); };
+    m.on("moveend", upd); upd();
+    layer.current = L.layerGroup().addTo(m);
     map.current = m;
-    return () => { m.remove(); map.current = null; };
+    // La carte prend la bonne taille même si la mise en page bouge après l'affichage (téléphone).
+    const ro = new ResizeObserver(() => m.invalidateSize());
+    ro.observe(box.current);
+    setTimeout(() => m.invalidateSize(), 300);
+    return () => { ro.disconnect(); m.remove(); map.current = null; };
   }, []);
 
   // Repères
   const visible = useMemo(() => (pins ?? []).filter((p) => on[p.type]), [pins, on]);
   useEffect(() => {
-    const m = map.current;
-    if (!m) return;
-    markers.current.forEach((k) => k.remove());
-    markers.current = visible.map((p) => {
-      const el = document.createElement("button");
-      el.type = "button";
-      el.setAttribute("aria-label", p.title);
-      el.style.cssText = `width:30px;height:30px;border-radius:50%;background:${META[p.type].color};color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(24,43,69,.35);font:600 13px Poppins,sans-serif;cursor:pointer;display:grid;place-items:center`;
-      el.textContent = META[p.type].letter;
-      el.onclick = (ev) => { ev.stopPropagation(); setSel(p); m.easeTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 11) }); };
-      return new maplibregl.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(m);
-    });
+    const m = map.current, g = layer.current;
+    if (!m || !g) return;
+    g.clearLayers();
+    for (const p of visible) {
+      const icon = L.divIcon({ className: "", iconSize: [30, 30], iconAnchor: [15, 15], html: `<span style="width:30px;height:30px;border-radius:50%;background:${META[p.type].color};color:#fff;border:2px solid #fff;box-shadow:0 2px 8px rgba(24,43,69,.35);font:600 13px Poppins,sans-serif;display:grid;place-items:center">${META[p.type].letter}</span>` });
+      L.marker([p.lat, p.lng], { icon, title: p.title, keyboard: true }).on("click", () => { setSel(p); m.flyTo([p.lat, p.lng], Math.max(m.getZoom(), 11), { duration: 0.6 }); }).addTo(g);
+    }
   }, [visible]);
 
   const inView = useMemo(() => (bounds ? visible.filter((p) => bounds.contains([p.lng, p.lat])) : visible).slice(0, 80), [visible, bounds]);
@@ -100,15 +96,15 @@ export default function RealMap() {
     e.preventDefault();
     const g = await geocode(where);
     if (!g) { toast("Ville introuvable", "error"); return; }
-    map.current?.flyTo({ center: [g.lng, g.lat], zoom: 11.5 });
+    map.current?.flyTo([g.lat, g.lng], 12);
   };
   const locate = () => {
     if (!navigator.geolocation) { toast("La localisation n'est pas disponible", "error"); return; }
-    navigator.geolocation.getCurrentPosition((pos) => map.current?.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 12 }), () => toast("Localisation refusée", "error"), { enableHighAccuracy: false, timeout: 8000 });
+    navigator.geolocation.getCurrentPosition((pos) => map.current?.flyTo([pos.coords.latitude, pos.coords.longitude], 12), () => toast("Localisation refusée", "error"), { enableHighAccuracy: false, timeout: 8000 });
   };
 
   return (
-    <div className="relative grid h-[calc(100dvh-120px)] grid-cols-1 lg:grid-cols-[380px_1fr]">
+    <div className="relative grid grid-cols-1 lg:h-[calc(100vh-118px)] lg:grid-cols-[380px_1fr]">
       <aside className="order-2 flex min-h-0 flex-col border-r border-ligne bg-white lg:order-1">
         <div className="border-b border-ligne p-4">
           <h1 className="title text-[22px]">KOINÉO Map</h1>
@@ -116,7 +112,7 @@ export default function RealMap() {
           <form onSubmit={go} className="mt-3 flex gap-2"><label className="relative flex-1"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-nuit-300" /><input value={where} onChange={(e) => setWhere(e.target.value)} className="input !py-2 !pl-9" placeholder="Une ville : Dijon, Lyon…" /></label><button className="btn-primary btn-sm">Aller</button><button type="button" onClick={locate} className="btn-ghost btn-sm" aria-label="Autour de moi"><LocateFixed className="h-4 w-4" /></button></form>
           <div className="mt-3 flex flex-wrap gap-1.5">{(Object.keys(META) as Kind[]).map((k) => <button key={k} onClick={() => setOn({ ...on, [k]: !on[k] })} className={`flex items-center gap-1.5 border px-2.5 py-1 text-[12px] ${on[k] ? "border-nuit bg-white" : "border-ligne bg-nuit-50 text-nuit-300"}`}><span className="h-2.5 w-2.5 rounded-full" style={{ background: META[k].color, opacity: on[k] ? 1 : 0.3 }} />{META[k].label}</button>)}</div>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 lg:overflow-y-auto">
           <div className="px-4 py-2 text-[12px] text-nuit-400">{inView.length} lieu{inView.length > 1 ? "x" : ""} dans cette zone</div>
           {inView.map((p) => (
             <Link key={p.id} to={p.href} onMouseEnter={() => setSel(p)} className="flex gap-3 border-t border-ligne px-4 py-3 hover:bg-nuit-50">
@@ -127,10 +123,10 @@ export default function RealMap() {
           {!inView.length && <p className="px-4 py-6 text-[14px] text-nuit-400">Rien dans cette zone pour l'instant. Dézoomez ou cherchez une autre ville.</p>}
         </div>
       </aside>
-      <div className="relative order-1 h-[55dvh] lg:order-2 lg:h-auto">
-        <div ref={box} className="absolute inset-0" />
+      <div className="relative order-1 h-[62vh] min-h-[340px] lg:order-2 lg:h-auto">
+        <div ref={box} className="absolute inset-0 z-0 bg-[#E9EEF3]" />
         {sel && (
-          <div className="absolute inset-x-3 bottom-3 z-10 mx-auto max-w-sm border border-ligne bg-white shadow-lift">
+          <div className="absolute inset-x-3 bottom-3 z-[500] mx-auto max-w-sm border border-ligne bg-white shadow-lift">
             <button onClick={() => setSel(null)} className="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center bg-white/90" aria-label="Fermer"><X className="h-4 w-4" /></button>
             <Link to={sel.href} className="flex gap-3 p-3">
               <div className="h-20 w-20 shrink-0 overflow-hidden bg-nuit-50">{sel.photo && <img src={sel.photo} alt="" className="img-cover" />}</div>
